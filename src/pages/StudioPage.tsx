@@ -15,10 +15,12 @@ import { SectionHeading } from '../components/ui/SectionHeading';
 import { SITE_CONFIG } from '../config/site';
 import { useContent } from '../context/ContentContext';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useTheme } from '../hooks/useTheme';
 import { getPortfolioImageUrl } from '../lib/supabase';
 
 export default function StudioPage() {
   usePageMeta('/studio');
+  const { theme } = useTheme();
   const { content, portfolioItems } = useContent();
   const { copy: studioCopy, disciplines } = content.studio;
   const hasPublishedWork = portfolioItems.length > 0;
@@ -197,7 +199,7 @@ export default function StudioPage() {
               const matchedImageUrl = matchingWork
                 ? getPortfolioImageUrl(matchingWork.imagePath)
                 : null;
-              const effectiveSrc = discipline.image?.src || matchedImageUrl;
+              const effectiveSrc = getPortfolioImageUrl(discipline.image?.src) || matchedImageUrl;
               const effectiveAlt =
                 matchedImageUrl && matchingWork
                   ? matchingWork.client
@@ -224,8 +226,9 @@ export default function StudioPage() {
                       alt={effectiveAlt}
                       tone="dark"
                       badgeLabel=""
+                      overlayLabel={discipline.title}
                       gradientStyle={SCENE_GRADIENTS[discipline.id]}
-                      artwork={renderDisciplineArtwork(discipline.id)}
+                      artwork={renderDisciplineArtwork(discipline.id, theme)}
                     />
                   </div>
 

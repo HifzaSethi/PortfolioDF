@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useContent } from '../../context/ContentContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useTheme } from '../../hooks/useTheme';
 import { getPortfolioImageUrl } from '../../lib/supabase';
 import { ImageSlot } from '../brand/ImageSlot';
+import { renderStudioArtwork } from '../brand/slotArtwork';
 
 type FilmTransitionType = 'wipe' | 'push' | 'letterbox' | 'lightleak' | 'whip';
 
@@ -30,99 +32,13 @@ export const SCENE_GRADIENTS: Record<string, string> = {
     'radial-gradient(circle at 74% 66%, rgba(0,87,255,0.64) 0%, transparent 54%), radial-gradient(circle at 32% 30%, rgba(226,51,137,0.54) 0%, transparent 54%), linear-gradient(135deg, #010102 0%, #09122e 100%)',
 };
 
-export function renderDisciplineArtwork(disciplineId: string): ReactNode {
-  switch (disciplineId) {
-    case 'copywriting':
-      return (
-        <svg viewBox="0 0 800 340" className="h-full w-full opacity-45" aria-hidden="true">
-          <g transform="skewX(-12)" fill="none" stroke="var(--off-white)" strokeOpacity="0.28">
-            <rect x="110" y="64" width="240" height="18" fill="var(--violet)" fillOpacity="0.32" stroke="none" />
-            <rect x="110" y="96" width="380" height="12" fill="var(--off-white)" fillOpacity="0.22" stroke="none" />
-            <rect x="110" y="120" width="310" height="12" fill="var(--magenta)" fillOpacity="0.35" stroke="none" />
-            <line x1="110" y1="168" x2="640" y2="168" strokeWidth="1" />
-            <rect x="490" y="54" width="160" height="74" strokeWidth="1.5" />
-          </g>
-        </svg>
-      );
-    case 'photography':
-      return (
-        <svg viewBox="0 0 800 340" className="h-full w-full opacity-55" aria-hidden="true">
-          <g stroke="var(--off-white)" strokeOpacity="0.32" fill="none" strokeWidth="1.25">
-            <line x1="266" y1="0" x2="266" y2="340" />
-            <line x1="533" y1="0" x2="533" y2="340" />
-            <line x1="0" y1="113" x2="800" y2="113" />
-            <line x1="0" y1="226" x2="800" y2="226" />
-            <circle cx="400" cy="170" r="88" stroke="var(--violet)" strokeOpacity="0.55" />
-            <circle cx="400" cy="170" r="44" stroke="var(--magenta)" strokeOpacity="0.65" />
-            <path d="M 180 78 H 208 M 180 78 V 106 M 620 78 H 592 M 620 78 V 106 M 180 262 H 208 M 180 262 V 234 M 620 262 H 592 M 620 262 V 234" strokeWidth="2" />
-          </g>
-        </svg>
-      );
-    case 'videography':
-      return (
-        <svg viewBox="0 0 800 340" className="h-full w-full opacity-50" aria-hidden="true">
-          <g fill="var(--off-white)" fillOpacity="0.22">
-            {Array.from({ length: 16 }).map((_, i) => (
-              <g key={i}>
-                <rect x={32 + i * 48} y="16" width="24" height="14" rx="2" />
-                <rect x={32 + i * 48} y="310" width="24" height="14" rx="2" />
-              </g>
-            ))}
-          </g>
-          <g stroke="var(--magenta)" strokeOpacity="0.45" fill="none" strokeWidth="1.5">
-            <rect x="140" y="54" width="520" height="232" />
-            <line x1="400" y1="138" x2="400" y2="202" />
-            <line x1="368" y1="170" x2="432" y2="170" />
-          </g>
-        </svg>
-      );
-    case 'graphic-design':
-      return (
-        <svg viewBox="0 0 800 340" className="h-full w-full opacity-55" aria-hidden="true">
-          <g transform="skewX(-12)">
-            <rect x="190" y="52" width="140" height="190" fill="none" stroke="var(--violet)" strokeOpacity="0.55" strokeWidth="2" />
-            <rect x="290" y="96" width="180" height="120" fill="var(--electric-blue)" fillOpacity="0.24" stroke="var(--off-white)" strokeOpacity="0.3" strokeWidth="1" />
-            <rect x="440" y="64" width="120" height="164" fill="var(--magenta)" fillOpacity="0.22" stroke="none" />
-          </g>
-        </svg>
-      );
-    case 'motion-graphics':
-      return (
-        <svg viewBox="0 0 800 340" className="h-full w-full opacity-60" aria-hidden="true">
-          <g transform="skewX(-12)" fill="none" strokeLinecap="square">
-            <line x1="80" y1="92" x2="620" y2="92" stroke="var(--violet)" strokeOpacity="0.55" strokeWidth="3" />
-            <line x1="160" y1="142" x2="720" y2="142" stroke="var(--off-white)" strokeOpacity="0.3" strokeWidth="1.5" />
-            <line x1="120" y1="192" x2="660" y2="192" stroke="var(--magenta)" strokeOpacity="0.65" strokeWidth="4" />
-            <line x1="210" y1="242" x2="580" y2="242" stroke="var(--electric-blue)" strokeOpacity="0.55" strokeWidth="2" />
-          </g>
-        </svg>
-      );
-    case 'ai-content':
-    default:
-      return (
-        <svg viewBox="0 0 800 340" className="h-full w-full opacity-60" aria-hidden="true">
-          <g stroke="var(--off-white)" strokeOpacity="0.24" strokeWidth="1">
-            <line x1="170" y1="88" x2="400" y2="170" />
-            <line x1="290" y1="248" x2="400" y2="170" />
-            <line x1="520" y1="74" x2="400" y2="170" />
-            <line x1="630" y1="224" x2="400" y2="170" />
-            <line x1="170" y1="88" x2="520" y2="74" />
-            <line x1="290" y1="248" x2="630" y2="224" />
-          </g>
-          <g transform="skewX(-12)">
-            <rect x="424" y="156" width="22" height="22" fill="var(--magenta)" />
-            <rect x="180" y="80" width="12" height="12" fill="var(--violet)" />
-            <rect x="330" y="242" width="12" height="12" fill="var(--electric-blue)" />
-            <rect x="530" y="68" width="12" height="12" fill="var(--off-white)" />
-            <rect x="664" y="218" width="12" height="12" fill="var(--violet)" />
-          </g>
-        </svg>
-      );
-  }
+export function renderDisciplineArtwork(disciplineId: string, theme: 'day' | 'night' = 'night') {
+  return renderStudioArtwork(disciplineId, theme);
 }
 
 export function StudioCinema() {
   const reducedMotion = useReducedMotion();
+  const { theme } = useTheme();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -300,7 +216,7 @@ export function StudioCinema() {
                 tone="dark"
                 badgeLabel=""
                 gradientStyle={SCENE_GRADIENTS[prevDiscipline.id]}
-                artwork={renderDisciplineArtwork(prevDiscipline.id)}
+                artwork={renderStudioArtwork(prevDiscipline.id, theme)}
                 hideCaption
                 className="h-full w-full border-0"
               />
@@ -325,7 +241,7 @@ export function StudioCinema() {
               tone="dark"
               badgeLabel=""
               gradientStyle={SCENE_GRADIENTS[activeDiscipline.id]}
-              artwork={renderDisciplineArtwork(activeDiscipline.id)}
+              artwork={renderStudioArtwork(activeDiscipline.id, theme)}
               hideCaption
               className="h-full w-full border-0"
             />

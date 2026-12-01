@@ -10,10 +10,18 @@ import {
   Save,
   Send,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { FieldSchema, ModuleSchema } from '../../lib/contentSchemas';
 import { sanitizeAppOrExternalPath, validateSiteSettingsInput } from '../../lib/cmsValidation';
+import {
+  PORTFOLIO_BUCKET,
+  buildPortfolioStoragePath,
+  getPortfolioImageUrl,
+  getSupabaseClient,
+  validateImageFile,
+} from '../../lib/supabase';
 import type { SiteContentRecord, SiteSettingsContent } from '../../types/cms';
 import { Button } from '../ui/Button';
 import { InlineStatus } from '../ui/InlineStatus';
@@ -128,6 +136,151 @@ function validateAgainstSchema(
       });
     }
   }
+}
+
+interface ImageFieldValue {
+  src: string | null;
+  alt: string;
+}
+
+function ImageFieldEditor({
+  inputId,
+  label,
+  hint,
+  value,
+  onChange,
+}: {
+  inputId: string;
+  label: string;
+  hint?: string;
+  value: ImageFieldValue;
+  onChange: (next: ImageFieldValue) => void;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const previewUrl = getPortfolioImageUrl(value.src);
+
+  const handleFileChange = async (file: File | null) => {
+    if (!file) return;
+    setUploadError(null);
+    const check = await validateImageFile(file);
+    if (!check.ok) {
+      setUploadError(check.error);
+      return;
+    }
+
+    const client = getSupabaseClient();
+    if (!client) {
+      setUploadError('Supabase client is not configured.');
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const storagePath = buildPortfolioStoragePath(check.extension);
+      const { error } = await client.storage.from(PORTFOLIO_BUCKET).upload(storagePath, file, {
+        contentType: check.mimeType,
+        upsert: false,
+      });
+      if (error) {
+        setUploadError(error.message || 'Upload failed. Verify admin storage permissions.');
+        return;
+      }
+      onChange({
+        src: storagePath,
+        alt: value.alt,
+      });
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Unable to upload image.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-3 border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-primary)]">
+          {label}
+        </span>
+        {value.src && (
+          <button
+            type="button"
+            onClick={() => {
+              setUploadError(null);
+              onChange({ src: null, alt: value.alt });
+            }}
+            className="inline-flex min-h-[36px] items-center gap-1.5 border border-[var(--border-strong)] px-2.5 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--magenta)] hover:text-[var(--eyebrow-magenta)] cursor-pointer"
+          >
+            <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+            <span>Remove Photo</span>
+          </button>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        {previewUrl ? (
+          <img
+            src={previewUrl}
+            alt={value.alt || label}
+            className="h-24 w-20 shrink-0 object-cover border border-[var(--border-strong)] bg-[var(--near-black)]"
+          />
+        ) : (
+          <div className="flex h-24 w-20 shrink-0 items-center justify-center border border-dashed border-[var(--border-strong)] text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-subtle)] text-center px-1">
+            Brand Art
+          </div>
+        )}
+
+        <div className="flex-1 min-w-0 space-y-2.5">
+          <div>
+            <label
+              htmlFor={`${inputId}-file`}
+              className="inline-flex min-h-[40px] items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer"
+            >
+              <Upload aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>{uploading ? 'Uploading...' : value.src ? 'Replace Photo' : 'Upload Photo'}</span>
+            </label>
+            <input
+              id={`${inputId}-file`}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={uploading}
+              onChange={(e) => {
+                const file = e.target.files?.[0] ?? null;
+                e.target.value = '';
+                void handleFileChange(file);
+              }}
+              className="sr-only"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label
+              htmlFor={`${inputId}-alt`}
+              className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]"
+            >
+              Alt Description
+            </label>
+            <input
+              id={`${inputId}-alt`}
+              type="text"
+              value={value.alt}
+              placeholder="Concise photography description for accessibility"
+              onChange={(e) => onChange({ src: value.src, alt: e.target.value })}
+              className={INPUT_CLASS}
+            />
+          </div>
+        </div>
+      </div>
+
+      {hint && <p className="text-xs text-[var(--text-muted)]">{hint}</p>}
+      {uploadError && (
+        <p role="alert" className="text-xs font-semibold text-[var(--magenta)]">
+          {uploadError}
+        </p>
+      )}
+    </div>
+  );
 }
 
 export function TypedModuleEditor<T extends object>({
@@ -511,6 +664,26 @@ export function TypedModuleEditor<T extends object>({
             ))}
           </select>
         </div>
+      );
+    }
+
+    if (field.type === 'image') {
+      const imgObj =
+        current && typeof current === 'object' ? (current as Record<string, unknown>) : {};
+      const imgVal: ImageFieldValue = {
+        src: typeof imgObj.src === 'string' && imgObj.src.trim() ? imgObj.src : null,
+        alt: typeof imgObj.alt === 'string' ? imgObj.alt : '',
+      };
+
+      return (
+        <ImageFieldEditor
+          key={pathKey}
+          inputId={inputId}
+          label={field.label}
+          hint={field.hint}
+          value={imgVal}
+          onChange={(next) => updateValue(setValueAtPath(formValue, path, next))}
+        />
       );
     }
 

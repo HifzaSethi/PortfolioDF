@@ -18,6 +18,20 @@ function isValidHttpUrl(value: string): boolean {
   }
 }
 
+export function getSupabaseUrl(): string {
+  return SUPABASE_URL.replace(/\/+$/, '');
+}
+
+export function getSupabaseAnonKey(): string {
+  return SUPABASE_ANON_KEY;
+}
+
+export function getSupabaseFunctionUrl(functionName: string): string {
+  const base = getSupabaseUrl();
+  if (!base) return '';
+  return `${base}/functions/v1/${functionName}`;
+}
+
 export function isSupabaseConfigured(): boolean {
   return isValidHttpUrl(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 0;
 }

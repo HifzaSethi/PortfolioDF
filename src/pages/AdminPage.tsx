@@ -10,6 +10,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { AiAssistantManager } from '../components/admin/AiAssistantManager';
 import { PortfolioManager } from '../components/admin/PortfolioManager';
 import { TypedModuleEditor } from '../components/admin/TypedModuleEditor';
 import { TridiMark } from '../components/brand/TridiMark';
@@ -43,7 +44,7 @@ import type {
   StudioContent,
 } from '../types/cms';
 
-type AdminTab = ContentKey | 'portfolio';
+type AdminTab = ContentKey | 'portfolio' | 'ai_assistant';
 
 const ADMIN_TABS: Array<{ id: AdminTab; label: string }> = [
   { id: 'site_settings', label: 'Site Settings & Contact' },
@@ -52,6 +53,7 @@ const ADMIN_TABS: Array<{ id: AdminTab; label: string }> = [
   { id: 'search_intelligence', label: 'Search Intelligence' },
   { id: 'studio', label: 'DF. Studio' },
   { id: 'industries', label: 'Industries' },
+  { id: 'ai_assistant', label: 'AI Assistant' },
 ];
 
 const SESSION_IDLE_TIMEOUT_MS = 60 * 60 * 1000; // 60 minutes
@@ -852,6 +854,11 @@ export default function AdminPage() {
                 saving={savingModule}
                 onSaveDraft={(val) => handleSaveModule('studio', 'draft', val)}
                 onPublish={(val) => handleSaveModule('studio', 'published', val)}
+                onDirtyChange={setIsDirty}
+              />
+            ) : activeTab === 'ai_assistant' ? (
+              <AiAssistantManager
+                accessToken={session.access_token}
                 onDirtyChange={setIsDirty}
               />
             ) : (

@@ -268,6 +268,43 @@ export function normalizeSearchIntelligence(
   };
 }
 
+function sanitizeMediaSlot(
+  rawImage: unknown,
+  fallback?: { src?: string | null; alt: string; srcSet?: string; sizes?: string }
+): { src: string | null; alt: string; srcSet?: string; sizes?: string } | undefined {
+  if (!rawImage || typeof rawImage !== 'object') {
+    return fallback
+      ? {
+          src: fallback.src ?? null,
+          alt: fallback.alt,
+          ...(fallback.srcSet ? { srcSet: fallback.srcSet } : {}),
+          ...(fallback.sizes ? { sizes: fallback.sizes } : {}),
+        }
+      : undefined;
+  }
+  const obj = rawImage as Record<string, unknown>;
+  const rawSrc = typeof obj.src === 'string' ? obj.src.trim() : '';
+  let safeSrc: string | null = null;
+  if (rawSrc) {
+    if (rawSrc.startsWith('http://') || rawSrc.startsWith('https://')) {
+      safeSrc = sanitizeExternalUrl(rawSrc);
+    } else if (
+      !/^(javascript|data|vbscript|file):/i.test(rawSrc) &&
+      !rawSrc.includes('..') &&
+      /^[a-zA-Z0-9][a-zA-Z0-9/_\-.]{2,220}$/.test(rawSrc)
+    ) {
+      safeSrc = rawSrc.replace(/^\/+/, '');
+    }
+  }
+  const rawAlt = typeof obj.alt === 'string' ? obj.alt.trim() : '';
+  return {
+    src: safeSrc,
+    alt: rawAlt || fallback?.alt || '',
+    ...(fallback?.srcSet ? { srcSet: fallback.srcSet } : {}),
+    ...(fallback?.sizes ? { sizes: fallback.sizes } : {}),
+  };
+}
+
 export function normalizeStudio(raw: unknown, fallback: StudioContent): StudioContent {
   if (!raw || typeof raw !== 'object') return fallback;
   const obj = raw as Record<string, unknown>;
@@ -290,6 +327,7 @@ export function normalizeStudio(raw: unknown, fallback: StudioContent): StudioCo
         typeof d.aspectRatio === 'string' && validRatios.has(d.aspectRatio)
           ? (d.aspectRatio as StudioDiscipline['aspectRatio'])
           : fallbackMatch?.aspectRatio ?? '4/3';
+      const normalizedImage = sanitizeMediaSlot(d.image, fallbackMatch?.image);
 
       return {
         id,
@@ -303,7 +341,7 @@ export function normalizeStudio(raw: unknown, fallback: StudioContent): StudioCo
         ...(typeof d.disclosureNote === 'string' && d.disclosureNote.trim()
           ? { disclosureNote: d.disclosureNote.trim() }
           : {}),
-        ...(fallbackMatch?.image ? { image: fallbackMatch.image } : {}),
+        ...(normalizedImage ? { image: normalizedImage } : {}),
       };
     })
     .filter((item): item is StudioDiscipline => item !== null);
@@ -348,6 +386,7 @@ export function normalizeIndustries(raw: unknown, fallback: IndustriesContent): 
       const safePath =
         sanitizeAppOrExternalPath(typeof item.path === 'string' ? item.path : '') ??
         `/contact?industry=${encodeURIComponent(name)}`;
+      const normalizedImage = sanitizeMediaSlot(item.image, fallbackMatch?.image);
 
       return {
         id,
@@ -360,7 +399,7 @@ export function normalizeIndustries(raw: unknown, fallback: IndustriesContent): 
           typeof item.gradientVariant === 'number' && Number.isFinite(item.gradientVariant)
             ? Math.max(0, Math.floor(item.gradientVariant))
             : idx % 9,
-        ...(fallbackMatch?.image ? { image: fallbackMatch.image } : {}),
+        ...(normalizedImage ? { image: normalizedImage } : {}),
       };
     })
     .filter((item): item is IndustryItem => item !== null);

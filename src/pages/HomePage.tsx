@@ -1,12 +1,14 @@
-import { useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Hero3DSlot } from '../components/brand/Hero3DSlot';
 import { ImageSlot } from '../components/brand/ImageSlot';
+import { renderStudioArtwork } from '../components/brand/slotArtwork';
 import { TridiMark } from '../components/brand/TridiMark';
 import { EcosystemDiagram } from '../components/diagrams/EcosystemDiagram';
 import { IntelligenceFramework } from '../components/diagrams/IntelligenceFramework';
 import { PracticeConstellation } from '../components/diagrams/PracticeConstellation';
+import { SignalAlignmentModel } from '../components/diagrams/SignalAlignmentModel';
+import { SiloedChannelsDiagram } from '../components/diagrams/SiloedChannelsDiagram';
 import { useIntro } from '../components/intro/IntroContext';
 import { Container } from '../components/layout/Container';
 import { Section } from '../components/layout/Section';
@@ -21,10 +23,11 @@ import { ECOSYSTEM_INTRO } from '../data/ecosystem';
 import { useContent } from '../context/ContentContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useTheme } from '../hooks/useTheme';
 
 export default function HomePage() {
   usePageMeta('/');
-  const [dotsAligned, setDotsAligned] = useState(true);
+  const { theme } = useTheme();
   const { contentRevealAllowed } = useIntro();
   const { content } = useContent();
   const studioDisciplines = content.studio.disciplines;
@@ -111,46 +114,7 @@ export default function HomePage() {
               </p>
 
               <div className="pt-4">
-                <svg
-                  aria-label="Diagram showing disconnected channel metrics floating without an objective anchor"
-                  role="img"
-                  className="w-full max-w-md h-24 sm:h-28 border border-[var(--border-subtle)] bg-[var(--bg-tint)] p-3 text-[var(--text-primary)]"
-                  viewBox="0 0 280 78"
-                >
-                  <text
-                    x="12"
-                    y="20"
-                    fill="currentColor"
-                    fillOpacity="0.72"
-                    fontSize="12.5"
-                    fontWeight="700"
-                  >
-                    SILOED CHANNEL REPORTS
-                  </text>
-                  <rect x="20" y="42" width="9" height="9" fill="currentColor" fillOpacity="0.55" />
-                  <rect x="78" y="56" width="9" height="9" fill="currentColor" fillOpacity="0.55" />
-                  <rect x="136" y="36" width="9" height="9" fill="currentColor" fillOpacity="0.55" />
-                  <rect x="194" y="52" width="9" height="9" fill="currentColor" fillOpacity="0.55" />
-                  <rect x="248" y="38" width="9" height="9" fill="currentColor" fillOpacity="0.55" />
-                  <line
-                    x1="32"
-                    y1="46"
-                    x2="72"
-                    y2="58"
-                    stroke="currentColor"
-                    strokeOpacity="0.24"
-                    strokeDasharray="3 3"
-                  />
-                  <line
-                    x1="148"
-                    y1="40"
-                    x2="188"
-                    y2="54"
-                    stroke="currentColor"
-                    strokeOpacity="0.24"
-                    strokeDasharray="3 3"
-                  />
-                </svg>
+                <SiloedChannelsDiagram />
               </div>
             </div>
 
@@ -196,92 +160,7 @@ export default function HomePage() {
             </div>
 
             {/* Interactive Scattered Dots -> One Fixed Point */}
-            <div className="lg:col-span-6 df-card-surface df-ambient df-panel-hairline df-frame-l p-4 sm:p-8 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                  Signal Alignment Model
-                </span>
-                <button
-                  type="button"
-                  aria-pressed={dotsAligned}
-                  onClick={() => setDotsAligned((v) => !v)}
-                  className="min-h-[44px] sm:min-h-[40px] px-4 py-1.5 border border-[var(--border-strong)] bg-[var(--bg-page)] text-xs font-bold uppercase tracking-[0.06em] text-[var(--text-primary)] hover:border-[var(--link-accent)] hover:text-[var(--link-accent)] df-slant-block df-interactive df-chip-wipe"
-                >
-                  <span className="relative z-10 df-unslant inline-block">
-                    {dotsAligned ? 'Show Disconnected State' : 'Resolve to Business Objective'}
-                  </span>
-                </button>
-              </div>
-
-              <svg
-                aria-label={
-                  dotsAligned
-                    ? 'Signals across brand, content, search, media, CX, and offline resolving to one fixed business objective dot'
-                    : 'Scattered unaligned channel signals'
-                }
-                role="img"
-                className="w-full aspect-[340/215] sm:h-60 sm:aspect-auto border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)]"
-                viewBox="0 0 340 215"
-              >
-                {dotsAligned && (
-                  <g
-                    style={{ stroke: 'var(--link-accent)' }}
-                    strokeOpacity="0.62"
-                    strokeWidth="1.5"
-                  >
-                    <line x1="58" y1="34" x2="170" y2="108" />
-                    <line x1="62" y1="174" x2="170" y2="108" />
-                    <line x1="170" y1="26" x2="170" y2="108" />
-                    <line x1="282" y1="34" x2="170" y2="108" />
-                    <line x1="282" y1="174" x2="170" y2="108" />
-                    <line x1="170" y1="182" x2="170" y2="108" />
-                  </g>
-                )}
-
-                {[
-                  { label: 'Brand', x: dotsAligned ? 58 : 38, y: dotsAligned ? 34 : 24 },
-                  { label: 'Media', x: dotsAligned ? 62 : 46, y: dotsAligned ? 174 : 184 },
-                  { label: 'Search', x: dotsAligned ? 170 : 142, y: dotsAligned ? 26 : 42 },
-                  { label: 'Content', x: dotsAligned ? 282 : 292, y: dotsAligned ? 34 : 24 },
-                  { label: 'CX & CRM', x: dotsAligned ? 282 : 288, y: dotsAligned ? 174 : 184 },
-                  { label: 'Offline & PR', x: dotsAligned ? 170 : 210, y: dotsAligned ? 182 : 172 },
-                ].map((pt) => (
-                  <g key={pt.label} className="transition-all duration-500">
-                    <rect
-                      x={pt.x - 5}
-                      y={pt.y - 5}
-                      width="10"
-                      height="10"
-                      style={{ fill: dotsAligned ? 'var(--link-accent)' : 'currentColor' }}
-                      fillOpacity={dotsAligned ? 1 : 0.45}
-                    />
-                    <text
-                      x={pt.x}
-                      y={pt.y + 21}
-                      textAnchor="middle"
-                      fill="currentColor"
-                      fontSize="16"
-                      fontWeight="600"
-                    >
-                      {pt.label}
-                    </text>
-                  </g>
-                ))}
-
-                {/* Fixed Objective Anchor Dot */}
-                <rect x="161" y="99" width="18" height="18" style={{ fill: 'var(--magenta)' }} />
-                <text
-                  x="170"
-                  y="136"
-                  textAnchor="middle"
-                  fill="currentColor"
-                  fontSize="16"
-                  fontWeight="800"
-                >
-                  BUSINESS OBJECTIVE
-                </text>
-              </svg>
-            </div>
+            <SignalAlignmentModel />
           </div>
         </Container>
       </Section>
@@ -380,12 +259,16 @@ export default function HomePage() {
                 aspectRatio="4/3"
                 shotDescription="Creative professionals collaborating in a real working environment, natural light"
                 alt="DF. Studio creative team collaboration visual slot"
+                overlayLabel="Strategy & Creative"
+                artwork={renderStudioArtwork('studio-collaboration', theme)}
               />
               <ImageSlot
                 aspectRatio="4/3"
                 tone="dark"
                 shotDescription="Modern architectural hospitality interior framed for commercial campaign film"
                 alt="DF. Studio hospitality production visual slot"
+                overlayLabel="Film & Photography"
+                artwork={renderStudioArtwork('videography', theme)}
                 className="hidden sm:block"
               />
               <div className="hidden sm:block sm:col-span-2">
@@ -393,6 +276,8 @@ export default function HomePage() {
                   aspectRatio="21/9"
                   shotDescription="Bilingual English and Arabic editorial art direction and campaign layouts"
                   alt="DF. Studio editorial and campaign production visual slot"
+                  overlayLabel="Bilingual Editorial Systems"
+                  artwork={renderStudioArtwork('studio-bilingual', theme)}
                 />
               </div>
             </div>
@@ -478,6 +363,8 @@ export default function HomePage() {
                 aspectRatio="4/3"
                 shotDescription="Contemporary luxury hotel lobby and guest arrival experience at dusk"
                 alt="Hospitality sector expertise visual slot"
+                overlayLabel="Hospitality: Hotels & Resorts"
+                artwork={renderStudioArtwork('home-hospitality', theme)}
               />
             </div>
           </div>

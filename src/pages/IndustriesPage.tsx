@@ -2,15 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ImageSlot } from '../components/brand/ImageSlot';
+import { renderIndustryArtwork } from '../components/brand/slotArtwork';
 import { Container } from '../components/layout/Container';
 import { Section } from '../components/layout/Section';
 import { CtaBand } from '../components/sections/CtaBand';
 import { PracticeHero } from '../components/sections/PracticeHero';
 import { LinkButton } from '../components/ui/Button';
 import { Eyebrow } from '../components/ui/Eyebrow';
+import { SITE_CONFIG } from '../config/site';
 import { useContent } from '../context/ContentContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useTheme } from '../hooks/useTheme';
+import { getPortfolioImageUrl } from '../lib/supabase';
 import type { IndustryItem } from '../types/content';
 
 const INDUSTRY_GRADIENTS: readonly string[] = [
@@ -49,6 +53,8 @@ function MobileIndustryMedia({
 }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [revealed, setRevealed] = useState(reducedMotion);
+  const { theme } = useTheme();
+  const resolvedSrc = getPortfolioImageUrl(industry.image?.src);
 
   useEffect(() => {
     if (reducedMotion || revealed) return;
@@ -72,21 +78,22 @@ function MobileIndustryMedia({
     return () => observer.disconnect();
   }, [reducedMotion, revealed]);
 
-  if (!industry.image?.src) return null;
+  if (!resolvedSrc) return null;
 
   return (
     <div ref={hostRef} className="mt-3 lg:hidden">
       <div className={`df-mobile-clip ${revealed || reducedMotion ? 'is-revealed' : ''}`}>
         <ImageSlot
-          src={industry.image?.src}
+          src={resolvedSrc}
           srcSet={industry.image?.srcSet}
           sizes={industry.image?.sizes}
-          alt={industry.image?.alt ?? `${industry.name} editorial placeholder`}
+          alt={industry.image?.alt || industry.name}
           shotDescription={industry.shotDescription}
           aspectRatio="16/9"
           tone="dark"
           badgeLabel={`PHOTO PLACEHOLDER · 0${index + 1}`}
           gradientStyle={getIndustryGradient(industry.gradientVariant)}
+          artwork={renderIndustryArtwork(industry.id, theme)}
         />
       </div>
     </div>
@@ -96,6 +103,7 @@ function MobileIndustryMedia({
 export default function IndustriesPage() {
   usePageMeta('/industries');
   const reducedMotion = useReducedMotion();
+  const { theme } = useTheme();
   const { content } = useContent();
   const { copy: industriesCopy, items: industries } = content.industries;
 
@@ -188,7 +196,7 @@ export default function IndustriesPage() {
                       </p>
                     </Link>
 
-                    {industry.image?.src && (
+                    {getPortfolioImageUrl(industry.image?.src) && (
                       <div className="px-3 pb-4 lg:hidden">
                         <MobileIndustryMedia
                           industry={industry}
@@ -213,7 +221,7 @@ export default function IndustriesPage() {
                     className="df-stage-fade-out pointer-events-none absolute inset-0"
                   >
                     <ImageSlot
-                      src={prevIndustry.image?.src}
+                      src={getPortfolioImageUrl(prevIndustry.image?.src)}
                       srcSet={prevIndustry.image?.srcSet}
                       sizes={prevIndustry.image?.sizes}
                       alt=""
@@ -222,6 +230,7 @@ export default function IndustriesPage() {
                       tone="dark"
                       badgeLabel="PHOTO PLACEHOLDER"
                       gradientStyle={getIndustryGradient(prevIndustry.gradientVariant)}
+                      artwork={renderIndustryArtwork(prevIndustry.id, theme)}
                       hideCaption
                       className="h-full w-full border-0"
                     />
@@ -230,15 +239,16 @@ export default function IndustriesPage() {
 
                 <div key={`active-${activeIndustry.id}`} className="df-stage-wipe-in relative h-full w-full">
                   <ImageSlot
-                    src={activeIndustry.image?.src}
+                    src={getPortfolioImageUrl(activeIndustry.image?.src)}
                     srcSet={activeIndustry.image?.srcSet}
                     sizes={activeIndustry.image?.sizes}
-                    alt={activeIndustry.image?.alt ?? `${activeIndustry.name} editorial placeholder`}
+                    alt={activeIndustry.image?.alt || activeIndustry.name}
                     shotDescription={activeIndustry.shotDescription}
                     aspectRatio="4/5"
                     tone="dark"
                     badgeLabel="PHOTO PLACEHOLDER"
                     gradientStyle={getIndustryGradient(activeIndustry.gradientVariant)}
+                    artwork={renderIndustryArtwork(activeIndustry.id, theme)}
                     hideCaption
                     className="h-full w-full border-0"
                   />
@@ -247,7 +257,8 @@ export default function IndustriesPage() {
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#010102]/95 via-[#010102]/72 to-transparent p-6 pt-14 text-[var(--off-white)]">
                     <div className="overflow-hidden">
                       <p className="df-line-mask-rise text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--magenta)] tabular-nums">
-                        {String(activeIndex + 1).padStart(2, '0')} / {String(industries.length).padStart(2, '0')} · SECTOR BRIEF
+                        {String(activeIndex + 1).padStart(2, '0')} / {String(industries.length).padStart(2, '0')}
+                        {SITE_CONFIG.showPlaceholderLabels ? ' · SECTOR BRIEF' : ''}
                       </p>
                     </div>
                     <div className="overflow-hidden mt-1">
@@ -255,9 +266,11 @@ export default function IndustriesPage() {
                         {activeIndustry.name}
                       </p>
                     </div>
-                    <p className="mt-2 text-xs leading-relaxed text-[var(--off-white)]/85">
-                      {activeIndustry.shotDescription}
-                    </p>
+                    {SITE_CONFIG.showPlaceholderLabels && !getPortfolioImageUrl(activeIndustry.image?.src) && (
+                      <p className="mt-2 text-xs leading-relaxed text-[var(--off-white)]/85">
+                        {activeIndustry.shotDescription}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>

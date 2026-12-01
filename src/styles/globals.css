@@ -1190,6 +1190,110 @@ html[data-intro='pending'] body::before {
 .df-tab-hover:focus-visible {
   border-color: var(--link-accent);
 }
+
+/* Brand Diagrams: GlowCore expanding rings, Siloed lane sparkline/pulse/breath loops */
+@keyframes df-glow-ring-expand {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.35;
+  }
+  70%, 100% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+}
+
+.df-glow-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: df-glow-ring-expand 3s var(--ease-out) infinite;
+}
+
+.df-glow-ring-2 {
+  animation-delay: 1.5s;
+}
+
+@keyframes df-silo-tile-breath {
+  0%, 100% {
+    opacity: 0.58;
+    transform: skewX(var(--slant)) scale(1);
+  }
+  50% {
+    opacity: 0.84;
+    transform: skewX(var(--slant)) scale(1.02);
+  }
+}
+
+.df-silo-tile {
+  animation: df-silo-tile-breath var(--lane-dur, 4.5s) ease-in-out infinite;
+  animation-delay: var(--lane-delay, 0s);
+}
+
+@keyframes df-silo-spark-sweep {
+  0% {
+    stroke-dashoffset: 64;
+    opacity: 0.45;
+  }
+  25%, 75% {
+    stroke-dashoffset: 0;
+    opacity: 0.92;
+  }
+  100% {
+    stroke-dashoffset: -64;
+    opacity: 0.45;
+  }
+}
+
+.df-silo-spark {
+  stroke-dasharray: 64;
+  animation: df-silo-spark-sweep var(--lane-dur, 4.5s) ease-in-out infinite;
+  animation-delay: var(--lane-delay, 0s);
+}
+
+@keyframes df-silo-deadend {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.8);
+  }
+  30% {
+    opacity: 0.55;
+    transform: translate3d(4px, 2px, 0) scale(1);
+  }
+  58% {
+    opacity: 0;
+    transform: translate3d(9px, -10px, 0) scale(0.65);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(9px, -10px, 0) scale(0.65);
+  }
+}
+
+.df-silo-deadend {
+  animation: df-silo-deadend var(--lane-dur, 4.5s) var(--ease-out) infinite;
+  animation-delay: var(--lane-delay, 0s);
+}
+
+@keyframes df-silo-ghost {
+  0%, 100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.df-silo-ghost {
+  animation: df-silo-ghost 3.4s ease-in-out infinite;
+}
+
+[data-diagram-paused="true"] .df-glow-ring,
+[data-diagram-paused="true"] .df-silo-tile,
+[data-diagram-paused="true"] .df-silo-spark,
+[data-diagram-paused="true"] .df-silo-deadend,
+[data-diagram-paused="true"] .df-silo-ghost {
+  animation-play-state: paused !important;
+}
 }
 
 /* Tiered Reduced Motion Compliance (Section 2.6)
@@ -1202,8 +1306,26 @@ html[data-intro='pending'] body::before {
 
   .df-mesh-animate,
   .df-explore-sweep,
-  .df-film-grain {
+  .df-film-grain,
+  .df-glow-ring,
+  .df-silo-tile,
+  .df-silo-spark,
+  .df-silo-deadend,
+  .df-silo-ghost {
     animation: none !important;
+  }
+
+  .df-silo-spark {
+    stroke-dashoffset: 0 !important;
+    opacity: 0.85 !important;
+  }
+
+  .df-silo-deadend {
+    display: none !important;
+  }
+
+  .df-silo-ghost {
+    opacity: 0.36 !important;
   }
 
   .df-film-grain {

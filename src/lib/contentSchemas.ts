@@ -8,6 +8,7 @@ export type FieldType =
   | 'url'
   | 'boolean'
   | 'select'
+  | 'image'
   | 'stringList'
   | 'object'
   | 'objectList';
@@ -276,6 +277,12 @@ export const STUDIO_SCHEMA: ModuleSchema = {
         },
         { key: 'subServices', label: 'Sub-Services', type: 'stringList' },
         { key: 'disclosureNote', label: 'Disclosure Note (Optional)', type: 'string' },
+        {
+          key: 'image',
+          label: 'Discipline Image (Optional)',
+          type: 'image',
+          hint: 'JPEG, PNG, or WebP up to 5 MB. Replaces the abstract brand composition cleanly.',
+        },
       ],
     },
   ],
@@ -334,6 +341,12 @@ export const INDUSTRIES_SCHEMA: ModuleSchema = {
         { key: 'path', label: 'Link Path (e.g. /hospitality or /contact?...)', type: 'string', required: true },
         { key: 'isDedicatedPage', label: 'Has Dedicated Sector Page', type: 'boolean' },
         { key: 'shotDescription', label: 'Visual Stage Brief', type: 'string' },
+        {
+          key: 'image',
+          label: 'Sector Photography (Optional)',
+          type: 'image',
+          hint: 'JPEG, PNG, or WebP up to 5 MB (recommended 4:5 portrait framing). Save Draft or Publish Live to apply.',
+        },
       ],
     },
   ],

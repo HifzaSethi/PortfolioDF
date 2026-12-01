@@ -13,6 +13,8 @@ export const SITE_CONFIG = {
   brandName: 'Digital Field.',
   abbreviation: 'DF.',
   domainDisplay: 'DIGITALFIELD.CO',
+  // Hide internal placeholder badges and shot-brief captions in production builds
+  showPlaceholderLabels: !import.meta.env.PROD && import.meta.env.MODE !== 'production',
   // PLACEHOLDER: Replace with verified production URL (e.g. 'https://digitalfield.co') when deployed.
   baseUrl: '' as string,
   foundingYear: '2021',

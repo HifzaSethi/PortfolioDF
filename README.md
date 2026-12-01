@@ -37,3 +37,17 @@ All asset paths and contact details are centralized in `src/config/site.ts`:
    - Configure `SITE_CONFIG.contact.contactEndpoint` (HTTPS POST handler) or `SITE_CONFIG.contact.email` in `src/config/site.ts`, along with verified phone number, Dubai office street address, and social links.
    - Until configured, the Contact page validates input client-side and provides an honest copy-to-clipboard and `.txt` download fallback.
    - Update `SITE_CONFIG.contact.privacyWordingPlaceholder` and set `requirePrivacyConsent: true` when approved privacy notice text is ready.
+
+## Filling Editorial & Portfolio Media
+
+Production builds hide internal placeholder labels automatically and render bespoke Day/Night brand artwork (`src/components/brand/slotArtwork.tsx`) inside empty `<ImageSlot />` frames until real photography is provided:
+
+- **Via Admin (`#/admin`)**: Upload sector photography in the **Industries** module, discipline frames in **DF. Studio**, or case items in **Portfolio Work** (stored in the `portfolio-media` Supabase bucket with admin-only write RLS).
+- **Via Static Files**: Place optimized `.webp`/`.jpg`/`.png` assets under `public/images/...` and update `src` + `alt` in `src/data/industries.ts` or `src/data/studio.ts`.
+- See **[`docs/IMAGE_GUIDE.md`](docs/IMAGE_GUIDE.md)** for full aspect-ratio specifications and slot inventory.
+
+## AI Website Chatbot
+
+- Optional visitor chatbot configured dynamically inside `#/admin` → **AI Assistant** with encrypted server-side provider keys (`off` by default).
+- See **[`docs/CHATBOT_SETUP.md`](docs/CHATBOT_SETUP.md)** for Supabase SQL, secrets, Edge Function deployment, and provider setup.
+

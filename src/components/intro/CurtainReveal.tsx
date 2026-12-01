@@ -149,13 +149,13 @@ export function CurtainReveal({
       );
     }
 
-    // Leading-edge rim light swells then fades out
+    // Leading-edge feathered glow illuminates strictly during curtain parting (0 -> 1 -> 0)
     if (leftRimRef.current) {
       controls.push(
         animate(
           leftRimRef.current,
-          { opacity: [0.55, 0.95, 0] },
-          { duration: 1.5, delay: 0.45, times: [0, 0.3, 1] }
+          { opacity: [0, 1, 0] },
+          { duration: 1.5, delay: 0.45, times: [0, 0.25, 1], ease: CURTAIN_EASE }
         )
       );
     }
@@ -163,8 +163,8 @@ export function CurtainReveal({
       controls.push(
         animate(
           rightRimRef.current,
-          { opacity: [0.55, 0.95, 0] },
-          { duration: 1.5, delay: 0.5, times: [0, 0.3, 1] }
+          { opacity: [0, 1, 0] },
+          { duration: 1.5, delay: 0.5, times: [0, 0.25, 1], ease: CURTAIN_EASE }
         )
       );
     }
@@ -213,6 +213,7 @@ export function CurtainReveal({
           className="absolute top-0 bottom-0 left-0 w-[50.6%] overflow-hidden"
           style={{
             transformOrigin: '0% 50%',
+            backfaceVisibility: 'hidden',
             backgroundImage: 'linear-gradient(90deg, #07050c, #0d0716 52%, #07050c)',
           }}
         >
@@ -233,24 +234,28 @@ export function CurtainReveal({
                 'radial-gradient(ellipse 75% 60% at 8% 82%, rgba(179,79,255,0.16), transparent 70%), linear-gradient(180deg, rgba(1,1,2,0.7) 0%, transparent 18%, transparent 82%, rgba(1,1,2,0.8) 100%)',
             }}
           />
-          {/* Leading inner edge rim light + trailing cast shadow */}
+          {/* Feathered leading inner edge glow (hidden at rest, swells strictly during opening) */}
           <div
             ref={leftRimRef}
-            className="absolute top-0 bottom-0 right-0 w-[3px]"
+            className="absolute top-0 bottom-0 right-0 w-7"
             style={{
-              opacity: 0.55,
-              backgroundImage: 'linear-gradient(180deg, var(--violet), var(--magenta))',
+              opacity: 0,
+              backgroundImage:
+                'linear-gradient(270deg, rgba(179,79,255,0.34) 0%, rgba(226,51,137,0.16) 36%, transparent 100%)',
+              filter: 'blur(4px)',
             }}
           />
         </div>
 
-        {/* Right Curtain */}
+        {/* Right Curtain (overlaps left by ~1.2% with natural drape cast shadow) */}
         <div
           ref={rightPanelRef}
-          className="absolute top-0 bottom-0 right-0 w-[50.6%] overflow-hidden"
+          className="absolute top-0 bottom-0 right-0 w-[51.2%] overflow-hidden"
           style={{
             transformOrigin: '100% 50%',
+            backfaceVisibility: 'hidden',
             backgroundImage: 'linear-gradient(90deg, #07050c, #0d0716 48%, #07050c)',
+            boxShadow: '-12px 0 28px rgba(0, 0, 0, 0.55)',
           }}
         >
           <div
@@ -268,17 +273,20 @@ export function CurtainReveal({
                 'radial-gradient(ellipse 75% 60% at 92% 82%, rgba(226,51,137,0.14), transparent 70%), linear-gradient(180deg, rgba(1,1,2,0.7) 0%, transparent 18%, transparent 82%, rgba(1,1,2,0.8) 100%)',
             }}
           />
+          {/* Feathered leading inner edge glow (hidden at rest, swells strictly during opening) */}
           <div
             ref={rightRimRef}
-            className="absolute top-0 bottom-0 left-0 w-[3px]"
+            className="absolute top-0 bottom-0 left-0 w-7"
             style={{
-              opacity: 0.55,
-              backgroundImage: 'linear-gradient(180deg, var(--magenta), var(--violet))',
+              opacity: 0,
+              backgroundImage:
+                'linear-gradient(90deg, rgba(226,51,137,0.32) 0%, rgba(179,79,255,0.15) 36%, transparent 100%)',
+              filter: 'blur(4px)',
             }}
           />
         </div>
 
-        {/* Ambient stage pools + subtle DF pattern across closed stage */}
+        {/* Ambient stage pools + subtle soft fabric overlap seam + DF pattern across closed stage */}
         <div ref={atmosphereRef} className="absolute inset-0">
           <div
             className="absolute inset-0"
@@ -287,6 +295,19 @@ export function CurtainReveal({
                 'radial-gradient(ellipse 58% 52% at 18% 88%, rgba(179,79,255,0.16), transparent 68%), radial-gradient(ellipse 56% 52% at 84% 86%, rgba(226,51,137,0.14), transparent 68%), radial-gradient(ellipse 42% 38% at 86% 12%, rgba(0,87,255,0.08), transparent 66%)',
             }}
           />
+          {/* Soft center drape fold shadow & hairline weave (fades out before parting via atmosphereRef) */}
+          <div
+            className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-12"
+            style={{
+              backgroundImage:
+                'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.55) 50%, transparent 100%)',
+            }}
+          >
+            <div
+              className="absolute top-0 bottom-0 left-1/2 w-px"
+              style={{ backgroundColor: 'rgba(255,255,255,0.035)' }}
+            />
+          </div>
           <BrandPattern tone="dark" opacity={0.055} />
         </div>
       </div>
