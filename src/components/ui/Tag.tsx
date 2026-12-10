@@ -7,11 +7,22 @@ interface TagProps {
   className?: string;
 }
 
-export function Tag({ children, tone = 'light', className = '' }: TagProps) {
+export function Tag({ children, accent, tone = 'light', className = '' }: TagProps) {
+  const accentBorder =
+    accent === 'violet'
+      ? 'border-[var(--violet)]'
+      : accent === 'magenta'
+        ? 'border-[var(--magenta)]'
+        : accent === 'blue'
+          ? 'border-[var(--electric-blue)]'
+          : tone === 'dark'
+            ? 'border-[var(--border-dark-strong)]'
+            : 'border-[var(--border-strong)]';
+
   const toneClass =
     tone === 'dark'
-      ? 'border-[var(--border-dark-strong)] bg-[var(--charcoal)] text-[var(--soft-white)]'
-      : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)]';
+      ? `${accentBorder} bg-[var(--charcoal)] text-[var(--off-white)]`
+      : `${accentBorder} bg-[var(--bg-elevated)] text-[var(--text-primary)]`;
 
   return (
     <span

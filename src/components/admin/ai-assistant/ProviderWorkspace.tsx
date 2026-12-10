@@ -148,7 +148,7 @@ export function ProviderWorkspace({
             type="button"
             onClick={() => void onSaveAndTestActive()}
             disabled={savingSettings || !draftSettings.active_provider}
-            className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--deep-black)] cursor-pointer disabled:opacity-40"
+            className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--near-black)] cursor-pointer disabled:opacity-40"
           >
             <Zap aria-hidden="true" className="h-4 w-4" />
             <span>{savingSettings ? 'Testing & Saving...' : 'Save & Test Active'}</span>

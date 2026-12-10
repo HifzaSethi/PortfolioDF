@@ -193,7 +193,7 @@ export function CurtainReveal({
       <div
         ref={veilRef}
         aria-hidden="true"
-        className="absolute inset-0 bg-[#08090B]"
+        className="absolute inset-0 bg-[#010102]"
         style={{ opacity: 0.55 }}
       />
 
@@ -213,7 +213,7 @@ export function CurtainReveal({
           style={{
             transformOrigin: '0% 50%',
             backfaceVisibility: 'hidden',
-            backgroundImage: 'linear-gradient(90deg, #08090B, #17191D 52%, #08090B)',
+            backgroundImage: 'linear-gradient(90deg, #010102, #0E0E13 52%, #010102)',
           }}
         >
           {/* Pleat texture (oversized horizontally for GPU translate3d shift) */}
@@ -222,15 +222,15 @@ export function CurtainReveal({
             className="absolute inset-y-0 -left-14 -right-14"
             style={{
               backgroundImage:
-                'repeating-linear-gradient(90deg, rgba(242,242,240,0.04) 0 1px, transparent 1px 22px, rgba(0,0,0,0.35) 22px 30px, transparent 30px 56px)',
+                'repeating-linear-gradient(90deg, rgba(244,241,234,0.04) 0 1px, transparent 1px 22px, rgba(0,0,0,0.42) 22px 30px, transparent 30px 56px)',
             }}
           />
-          {/* Subtle silver outer edge + top valance / bottom hem vignette */}
+          {/* Lower Violet atmospheric pool + dark center / valance vignette */}
           <div
             className="absolute inset-0"
             style={{
               backgroundImage:
-                'radial-gradient(ellipse 75% 60% at 8% 82%, rgba(185,190,197,0.12), transparent 70%), linear-gradient(180deg, rgba(8,9,11,0.72) 0%, transparent 18%, transparent 82%, rgba(8,9,11,0.82) 100%)',
+                'radial-gradient(ellipse 75% 58% at 14% 92%, rgba(179,79,255,0.22), transparent 68%), linear-gradient(180deg, rgba(1,1,2,0.82) 0%, transparent 22%, transparent 80%, rgba(1,1,2,0.84) 100%)',
             }}
           />
           {/* Feathered leading inner edge glow (hidden at rest, swells strictly during opening) */}
@@ -240,7 +240,7 @@ export function CurtainReveal({
             style={{
               opacity: 0,
               backgroundImage:
-                'linear-gradient(270deg, rgba(185,190,197,0.28) 0%, rgba(242,242,240,0.12) 36%, transparent 100%)',
+                'linear-gradient(270deg, rgba(179,79,255,0.34) 0%, rgba(226,51,137,0.18) 38%, transparent 100%)',
               filter: 'blur(4px)',
             }}
           />
@@ -253,7 +253,7 @@ export function CurtainReveal({
           style={{
             transformOrigin: '100% 50%',
             backfaceVisibility: 'hidden',
-            backgroundImage: 'linear-gradient(90deg, #08090B, #17191D 48%, #08090B)',
+            backgroundImage: 'linear-gradient(90deg, #010102, #0E0E13 48%, #010102)',
             boxShadow: '-12px 0 28px rgba(0, 0, 0, 0.55)',
           }}
         >
@@ -262,14 +262,14 @@ export function CurtainReveal({
             className="absolute inset-y-0 -left-14 -right-14"
             style={{
               backgroundImage:
-                'repeating-linear-gradient(90deg, rgba(242,242,240,0.04) 0 1px, transparent 1px 22px, rgba(0,0,0,0.35) 22px 30px, transparent 30px 56px)',
+                'repeating-linear-gradient(90deg, rgba(244,241,234,0.04) 0 1px, transparent 1px 22px, rgba(0,0,0,0.42) 22px 30px, transparent 30px 56px)',
             }}
           />
           <div
             className="absolute inset-0"
             style={{
               backgroundImage:
-                'radial-gradient(ellipse 75% 60% at 92% 82%, rgba(185,190,197,0.10), transparent 70%), linear-gradient(180deg, rgba(8,9,11,0.72) 0%, transparent 18%, transparent 82%, rgba(8,9,11,0.82) 100%)',
+                'radial-gradient(ellipse 75% 58% at 86% 92%, rgba(226,51,137,0.18), transparent 68%), linear-gradient(180deg, rgba(1,1,2,0.82) 0%, transparent 22%, transparent 80%, rgba(1,1,2,0.84) 100%)',
             }}
           />
           {/* Feathered leading inner edge glow (hidden at rest, swells strictly during opening) */}
@@ -279,19 +279,19 @@ export function CurtainReveal({
             style={{
               opacity: 0,
               backgroundImage:
-                'linear-gradient(90deg, rgba(185,190,197,0.28) 0%, rgba(242,242,240,0.12) 36%, transparent 100%)',
+                'linear-gradient(90deg, rgba(226,51,137,0.34) 0%, rgba(179,79,255,0.18) 38%, transparent 100%)',
               filter: 'blur(4px)',
             }}
           />
         </div>
 
-        {/* Ambient stage pools + subtle soft fabric overlap seam */}
+        {/* Lower Violet + Magenta atmospheric stage mesh with dark center */}
         <div ref={atmosphereRef} className="absolute inset-0">
           <div
             className="absolute inset-0"
             style={{
               backgroundImage:
-                'radial-gradient(ellipse 58% 52% at 18% 88%, rgba(185,190,197,0.10), transparent 68%), radial-gradient(ellipse 56% 52% at 84% 86%, rgba(242,242,240,0.06), transparent 68%)',
+                'radial-gradient(ellipse 46% 36% at 50% 44%, rgba(1,1,2,0.72), transparent 72%), radial-gradient(ellipse 56% 48% at 18% 92%, rgba(179,79,255,0.18), transparent 68%), radial-gradient(ellipse 54% 48% at 82% 92%, rgba(226,51,137,0.16), transparent 68%)',
             }}
           />
           {/* Soft center drape fold shadow & hairline weave (fades out before parting via atmosphereRef) */}
@@ -299,12 +299,12 @@ export function CurtainReveal({
             className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-12"
             style={{
               backgroundImage:
-                'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.55) 50%, transparent 100%)',
+                'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.6) 50%, transparent 100%)',
             }}
           >
             <div
               className="absolute top-0 bottom-0 left-1/2 w-px"
-              style={{ backgroundColor: 'rgba(185,190,197,0.08)' }}
+              style={{ backgroundColor: 'rgba(179,79,255,0.16)' }}
             />
           </div>
         </div>

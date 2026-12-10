@@ -6,15 +6,15 @@ export type ButtonVariant = 'primary' | 'gradient' | 'secondary' | 'ghost' | 'on
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'df-btn-primary bg-[var(--btn-primary-bg,var(--text-primary))] text-[var(--btn-primary-text,var(--bg-page))] border border-[var(--btn-primary-bg,var(--text-primary))] hover:bg-[var(--metallic-silver)] hover:border-[var(--metallic-silver)] hover:text-[var(--deep-black)]',
+    'df-btn-primary bg-[var(--btn-primary-bg,var(--text-primary))] text-[var(--btn-primary-text,var(--bg-page))] border border-[var(--btn-primary-bg,var(--text-primary))] hover:border-[var(--violet)] hover:shadow-[0_10px_28px_rgba(179,79,255,0.26)]',
   gradient:
-    'df-btn-primary df-gradient-accent text-[var(--deep-black)] border border-[rgba(242,242,240,0.42)] hover:brightness-105',
+    'df-btn-primary df-gradient-accent text-[var(--near-black)] border border-[rgba(244,241,234,0.38)] hover:brightness-105 shadow-[0_8px_24px_rgba(226,51,137,0.22)]',
   secondary:
-    'df-btn-secondary bg-transparent text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-[var(--text-primary)]',
+    'df-btn-secondary bg-transparent text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-[var(--link-accent)]',
   ghost:
     'bg-transparent text-current border border-transparent hover:text-[var(--link-accent)]',
   'on-dark':
-    'df-btn-primary bg-[var(--soft-white)] text-[var(--deep-black)] border border-[var(--soft-white)] hover:bg-[var(--metallic-silver)] hover:border-[var(--metallic-silver)] hover:text-[var(--deep-black)]',
+    'df-btn-primary bg-[var(--off-white)] text-[var(--near-black)] border border-[var(--off-white)] hover:bg-[var(--violet)] hover:border-[var(--violet)] hover:text-[var(--near-black)]',
 };
 
 const BASE_CLASSES =

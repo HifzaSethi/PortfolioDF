@@ -40,10 +40,10 @@ const FALLBACK_COORDS = ECOSYSTEM_NODES.map((node, i) => {
   const cy = 240 + Math.sin(angle) * radius * 0.88;
   const color =
     i < 3
-      ? '#7D848F'
+      ? '#B34FFF'
       : i < 7
-        ? '#B9BEC5'
-        : '#F2F2F0';
+        ? '#0057FF'
+        : '#E23389';
   return { node, cx, cy, color };
 });
 
@@ -67,9 +67,9 @@ function EcosystemFallbackSvg({
         aria-hidden="true"
         className="pointer-events-none absolute inset-6 rounded-full blur-3xl"
         style={{
-          opacity: isNight ? 0.24 : 0.14,
+          opacity: isNight ? 0.28 : 0.16,
           background:
-            'radial-gradient(circle at 32% 68%, rgba(185, 190, 197, 0.35), transparent 62%), radial-gradient(circle at 74% 38%, rgba(242, 242, 240, 0.28), transparent 60%)',
+            'radial-gradient(circle at 32% 68%, rgba(179, 79, 255, 0.36), transparent 62%), radial-gradient(circle at 74% 38%, rgba(226, 51, 137, 0.3), transparent 60%)',
         }}
       />
 
@@ -81,9 +81,9 @@ function EcosystemFallbackSvg({
       >
         <defs>
           <radialGradient id={gradId} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="var(--metallic-silver)" stopOpacity="0.65" />
-            <stop offset="65%" stopColor="var(--metallic-silver)" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="var(--metallic-silver)" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--magenta)" stopOpacity="0.65" />
+            <stop offset="65%" stopColor="var(--violet)" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="var(--violet)" stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -101,8 +101,8 @@ function EcosystemFallbackSvg({
               y1={pt.cy}
               x2="240"
               y2="240"
-              stroke={isNight ? 'var(--soft-white)' : 'var(--deep-black)'}
-              strokeOpacity={isLit ? 0.6 : isDimmed ? 0.08 : isNight ? 0.16 : 0.18}
+              stroke={isNight ? 'var(--off-white)' : 'var(--near-black)'}
+              strokeOpacity={isLit ? 0.65 : isDimmed ? 0.08 : isNight ? 0.16 : 0.18}
               strokeWidth={isLit ? 1.6 : 1}
             />
           );
@@ -125,16 +125,16 @@ function EcosystemFallbackSvg({
                 fill="none"
                 stroke={
                   idx === FALLBACK_COORDS.length - 1
-                    ? 'var(--soft-white)'
+                    ? 'var(--magenta)'
                     : isNight
-                      ? 'var(--metallic-silver)'
-                      : 'var(--deep-black)'
+                      ? 'var(--violet)'
+                      : 'var(--near-black)'
                 }
-                strokeOpacity={isConnected ? 0.85 : isDimmed ? 0.14 : isNight ? 0.34 : 0.32}
+                strokeOpacity={isConnected ? 0.85 : isDimmed ? 0.14 : isNight ? 0.36 : 0.32}
                 strokeWidth={isConnected ? 2 : 1.25}
               />
               {!reducedMotion && (
-                <circle r="3" fill={isNight ? pt.color : '#08090B'} opacity={isDimmed ? 0.25 : 0.92}>
+                <circle r="3" fill={pt.color} opacity={isDimmed ? 0.25 : 0.94}>
                   <animateMotion
                     dur={`${3.8 + (idx % 4) * 0.6}s`}
                     begin={`${idx * 0.35}s`}
@@ -155,8 +155,8 @@ function EcosystemFallbackSvg({
             width="26"
             height="26"
             rx="3"
-            fill={isNight ? 'var(--soft-white)' : 'var(--deep-black)'}
-            stroke={isNight ? 'var(--metallic-silver)' : 'var(--charcoal)'}
+            fill="var(--magenta)"
+            stroke="var(--violet)"
             strokeOpacity="0.65"
             strokeWidth="1.5"
           />
@@ -196,16 +196,16 @@ function EcosystemFallbackSvg({
                   y="-14"
                   width="22"
                   height="28"
-                  fill={isNight ? '#17191D' : '#FFFFFF'}
+                  fill={isNight ? '#0E0E13' : '#FAF8F4'}
                   fillOpacity={isTarget ? 1 : 0.94}
-                  stroke={isTarget ? (isNight ? '#F2F2F0' : '#08090B') : pt.color}
-                  strokeWidth={isTarget ? 2 : 1.25}
+                  stroke={isTarget ? (isNight ? '#F4F1EA' : '#010102') : pt.color}
+                  strokeWidth={isTarget ? 2 : 1.4}
                 />
               </g>
               <text
                 y="4"
                 textAnchor="middle"
-                fill={isNight ? '#F2F2F0' : '#08090B'}
+                fill={isNight ? '#F4F1EA' : '#010102'}
                 fontSize="9"
                 fontWeight="800"
                 className="pointer-events-none tabular-nums"

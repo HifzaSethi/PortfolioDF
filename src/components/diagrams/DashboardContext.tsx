@@ -14,7 +14,7 @@ export function DashboardContext({ tone = 'dark' }: DashboardContextProps) {
     <div
       className={`border p-4 sm:p-10 ${
         isDark
-          ? 'df-glass-dark df-panel-hairline border-[var(--border-dark)] text-[var(--soft-white)]'
+          ? 'df-glass-dark df-panel-hairline border-[var(--border-dark)] text-[var(--off-white)]'
           : 'df-card-surface df-ambient df-panel-hairline text-[var(--text-primary)]'
       }`}
     >
@@ -23,7 +23,7 @@ export function DashboardContext({ tone = 'dark' }: DashboardContextProps) {
         <div className="lg:col-span-5 space-y-4">
           <p
             className={`text-xs font-semibold uppercase tracking-[0.16em] ${
-              isDark ? 'text-[var(--metallic-silver)]' : 'text-[var(--text-muted)]'
+              isDark ? 'text-[var(--violet)]' : 'text-[var(--text-muted)]'
             }`}
           >
             {DASHBOARD_CONTEXT_DATA.title}
@@ -36,7 +36,7 @@ export function DashboardContext({ tone = 'dark' }: DashboardContextProps) {
             aria-expanded={revealed}
             className={`w-full text-left border p-4 sm:p-6 transition-[border-color,background-color,color,box-shadow] duration-[var(--dur-fast)] ease-[var(--ease-out)] cursor-pointer df-interactive ${
               isDark
-                ? 'border-[var(--border-dark-strong)] bg-[var(--deep-black)]/80 hover:border-[var(--soft-white)]'
+                ? 'border-[var(--border-dark-strong)] bg-[var(--near-black)]/80 hover:border-[var(--violet)]'
                 : 'border-[var(--border-strong)] bg-[var(--bg-page)] hover:border-[var(--link-accent)]'
             }`}
           >
@@ -54,7 +54,7 @@ export function DashboardContext({ tone = 'dark' }: DashboardContextProps) {
               </span>
               <span
                 className={`inline-flex items-center gap-1 text-3xl sm:text-4xl font-extrabold ${
-                  isDark ? 'text-[var(--soft-white)]' : 'text-[var(--text-primary)]'
+                  isDark ? 'text-[var(--magenta)]' : 'text-[var(--link-accent)]'
                 }`}
               >
                 <ArrowUpRight aria-hidden="true" className="h-7 w-7" />
@@ -68,7 +68,7 @@ export function DashboardContext({ tone = 'dark' }: DashboardContextProps) {
 
             <span
               className={`mt-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] ${
-                isDark ? 'text-[var(--metallic-silver)]' : 'text-[var(--link-accent)]'
+                isDark ? 'text-[var(--violet)]' : 'text-[var(--link-accent)]'
               }`}
             >
               <HelpCircle aria-hidden="true" className="h-4 w-4" />
@@ -98,7 +98,7 @@ export function DashboardContext({ tone = 'dark' }: DashboardContextProps) {
                 className={`border px-3.5 py-2.5 text-xs font-semibold transition-colors ${
                   revealed
                     ? isDark
-                      ? 'border-[var(--metallic-silver)] bg-[color-mix(in_srgb,var(--metallic-silver)_14%,transparent)] text-[var(--soft-white)]'
+                      ? 'border-[var(--violet)] bg-[color-mix(in_srgb,var(--violet)_16%,transparent)] text-[var(--off-white)]'
                       : 'border-[var(--link-accent)] bg-[var(--bg-tint)] text-[var(--text-primary)]'
                     : isDark
                       ? 'border-[var(--border-dark)] text-[var(--on-dark-subtle)]'

@@ -585,7 +585,7 @@ export function WaterMedia({
         {overlayScrim === 'radial-edge' && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-20 bg-[radial-gradient(circle_at_center,transparent_52%,rgba(8,9,11,0.55)_86%,#08090B_100%)]"
+            className="pointer-events-none absolute inset-0 z-20 bg-[radial-gradient(circle_at_center,transparent_52%,rgba(1,1,2,0.58)_86%,#010102_100%)]"
           />
         )}
         <div aria-hidden="true" className="df-project-plate-sheen" />

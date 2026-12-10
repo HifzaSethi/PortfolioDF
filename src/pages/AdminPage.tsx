@@ -862,7 +862,7 @@ export default function AdminPage() {
                       <button
                         type="button"
                         onClick={() => requestAreaChange('ai_knowledge')}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 df-gradient-accent px-4 text-xs font-bold text-[var(--deep-black)] cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 df-gradient-accent px-4 text-xs font-bold text-[var(--near-black)] cursor-pointer"
                       >
                         <span>Knowledge Base</span>
                         <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />

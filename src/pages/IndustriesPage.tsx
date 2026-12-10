@@ -224,13 +224,13 @@ export default function IndustriesPage() {
                     />
                   ) : null}
 
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#08090B]/95 via-[#08090B]/70 to-transparent p-6 pt-14 text-[var(--soft-white)]">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#010102]/95 via-[#010102]/70 to-transparent p-6 pt-14 text-[var(--off-white)]">
                     {activeMapped?.aiGenerated && (
-                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--metallic-silver)] mb-1">
+                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--violet)] mb-1">
                         AI-generated sample
                       </p>
                     )}
-                    <p className="text-2xl font-extrabold tracking-tight text-[var(--soft-white)]">
+                    <p className="text-2xl font-extrabold tracking-tight text-[var(--off-white)]">
                       {activeIndustry.name}
                     </p>
                   </div>

@@ -14,7 +14,7 @@ export function Breadcrumbs({ routePath, tone = 'auto' }: BreadcrumbsProps) {
   const mutedClass =
     tone === 'dark' ? 'text-[var(--on-dark-muted)]' : 'text-[var(--text-muted)]';
   const currentClass =
-    tone === 'dark' ? 'text-[var(--soft-white)]' : 'text-[var(--text-primary)]';
+    tone === 'dark' ? 'text-[var(--off-white)]' : 'text-[var(--text-primary)]';
 
   return (
     <nav aria-label="Breadcrumb" className="mb-6">

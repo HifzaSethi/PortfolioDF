@@ -21,11 +21,11 @@ export interface ResponsiveImageProps {
 
 const SCRIM_CLASSES: Record<NonNullable<ResponsiveImageProps['overlayScrim']>, string> = {
   none: '',
-  left: 'bg-gradient-to-r from-[#08090B]/92 via-[#08090B]/55 to-transparent',
-  bottom: 'bg-gradient-to-t from-[#08090B]/88 via-[#08090B]/30 to-transparent',
+  left: 'bg-gradient-to-r from-[#010102]/92 via-[#010102]/55 to-transparent',
+  bottom: 'bg-gradient-to-t from-[#010102]/88 via-[#010102]/30 to-transparent',
   'radial-edge':
-    'bg-[radial-gradient(circle_at_center,transparent_52%,rgba(8,9,11,0.55)_86%,#08090B_100%)]',
-  subtle: 'bg-[#08090B]/28',
+    'bg-[radial-gradient(circle_at_center,transparent_52%,rgba(1,1,2,0.58)_86%,#010102_100%)]',
+  subtle: 'bg-[#010102]/28',
 };
 
 export function ResponsiveImage({
@@ -70,7 +70,7 @@ export function ResponsiveImage({
       data-reveal={revealClip ? 'clip' : undefined}
       style={plateStyle}
       {...(canTrack ? handlers : {})}
-      className={`relative overflow-hidden bg-[#17191D] ${
+      className={`relative overflow-hidden bg-[#0E0E13] ${
         interactive ? 'df-project-plate' : ''
       } ${revealClip && isInView ? 'is-visible' : ''} ${className}`}
     >
@@ -121,7 +121,7 @@ export function ProjectPlate({
       ref={ref}
       style={plateStyle}
       {...(canTrack ? handlers : {})}
-      className={`relative overflow-hidden bg-[#17191D] ${
+      className={`relative overflow-hidden bg-[#0E0E13] ${
         interactive ? 'df-project-plate' : ''
       } ${className}`}
     >

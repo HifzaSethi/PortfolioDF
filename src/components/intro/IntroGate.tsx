@@ -453,7 +453,7 @@ export function IntroGate() {
                   type="button"
                   disabled={phase === 'opening'}
                   onClick={handleExplore}
-                  className="group/explore relative overflow-hidden inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-[11px] px-7 py-3 text-sm font-bold uppercase tracking-[0.08em] text-[var(--deep-black)] border border-[rgba(242,242,240,0.42)] df-gradient-accent df-interactive focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] disabled:cursor-default"
+                  className="group/explore relative overflow-hidden inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-[11px] px-7 py-3 text-sm font-bold uppercase tracking-[0.08em] text-[var(--near-black)] border border-[rgba(244,241,234,0.42)] df-gradient-accent df-interactive focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] disabled:cursor-default"
                 >
                   <span className="relative z-10 inline-flex items-center gap-2">
                     <span>Explore</span>
@@ -467,7 +467,7 @@ export function IntroGate() {
                 <button
                   type="button"
                   onClick={handleSkip}
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-[11px] px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-[var(--soft-white)] border border-[var(--border-dark-strong)] bg-black/30 backdrop-blur-sm hover:border-[var(--soft-white)] df-interactive focus-visible:outline-2 focus-visible:outline-[var(--focus-color)]"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-[11px] px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-[var(--off-white)] border border-[var(--border-dark-strong)] bg-black/35 backdrop-blur-sm hover:border-[var(--violet)] df-interactive focus-visible:outline-2 focus-visible:outline-[var(--focus-color)]"
                 >
                   Skip Intro
                 </button>

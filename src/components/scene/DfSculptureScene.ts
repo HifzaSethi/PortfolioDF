@@ -95,7 +95,7 @@ function buildMeridianRing(radius: number, points = 96): THREE.BufferGeometry {
  */
 function buildStudioLightboxEnv(): { scene: THREE.Scene; dispose: () => void } {
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x060709);
+  envScene.background = new THREE.Color(0x010102);
 
   const geos: THREE.BufferGeometry[] = [];
   const mats: THREE.Material[] = [];
@@ -121,16 +121,16 @@ function buildStudioLightboxEnv(): { scene: THREE.Scene; dispose: () => void } {
     mats.push(m);
   };
 
-  // Primary vertical key softbox (upper right)
-  addStrip(5.5, 11, 0xf2f2f0, 2.8, [7, 5, 6], [0, 0, 0]);
-  // Razor edge rim lightbox (upper left rear)
-  addStrip(3.2, 12, 0xffffff, 3.4, [-8, 4, -5], [0, 0, 0]);
-  // Overhead diffused platinum soffit
-  addStrip(9, 4.5, 0xd8dce2, 1.85, [0, 9, 1], [0, 0, 0]);
-  // Under-belly subtle silver bounce card
-  addStrip(8, 3.2, 0xb9bec5, 0.95, [2, -7.5, 3], [0, 0, 0]);
-  // Counter-fill cool metallic horizon band
-  addStrip(6, 2.5, 0x8f96a3, 1.15, [-7, -2, 5], [0, 0, 0]);
+  // Primary vertical key softbox (warm Off-White upper right)
+  addStrip(5.5, 11, 0xf4f1ea, 2.7, [7, 5, 6], [0, 0, 0]);
+  // Razor Violet edge rim lightbox (upper left rear)
+  addStrip(3.4, 12, 0xb34fff, 3.1, [-8, 4, -5], [0, 0, 0]);
+  // Overhead diffused Off-White soffit
+  addStrip(9, 4.5, 0xf4f1ea, 1.7, [0, 9, 1], [0, 0, 0]);
+  // Under-belly Magenta reflection card
+  addStrip(8, 3.2, 0xe23389, 1.5, [2, -7.5, 3], [0, 0, 0]);
+  // Counter-fill selective Electric Blue horizon band
+  addStrip(6, 2.5, 0x0057ff, 1.4, [-7, -2, 5], [0, 0, 0]);
 
   return {
     scene: envScene,
@@ -261,9 +261,9 @@ export class DfSculptureScene {
       opacity: 1,
     });
 
-    // Sculpted Liquid-Obsidian Chrome Core (high contrast mirror-dark center inside bright outer rings)
+    // Sculpted Liquid-Obsidian Chrome Core (reflects Violet / Magenta studio lightboxes)
     this.glassCoreMaterial = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(this.theme === 'day' ? 0x262a32 : 0x3b404b),
+      color: new THREE.Color(this.theme === 'day' ? 0x161422 : 0x221b30),
       metalness: 0.95,
       roughness: 0.075,
       clearcoat: 1.0,
@@ -275,16 +275,16 @@ export class DfSculptureScene {
     });
 
     this.meridianMaterial = new THREE.LineBasicMaterial({
-      color: new THREE.Color(0xb9bec5),
+      color: new THREE.Color(this.theme === 'day' ? 0x0057ff : 0xb34fff),
       transparent: true,
       opacity: rig.wireOpacity,
     });
 
     this.satelliteMaterial = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(0xf2f2f0),
-      metalness: 0.92,
-      roughness: 0.18,
-      envMapIntensity: 1.7,
+      color: new THREE.Color(0xffffff),
+      metalness: 0.65,
+      roughness: 0.16,
+      envMapIntensity: 1.8,
       transparent: true,
       opacity: 1,
     });
@@ -342,6 +342,8 @@ export class DfSculptureScene {
     const satCount = 6;
     this.satelliteMesh = new THREE.InstancedMesh(satGeo, this.satelliteMaterial, satCount);
     const dummy = new THREE.Object3D();
+    const satPalette = [0xb34fff, 0xe23389, 0xf4f1ea, 0x0057ff, 0xb34fff, 0xe23389];
+    const satColor = new THREE.Color();
     for (let i = 0; i < satCount; i++) {
       const a = (i / satCount) * Math.PI * 2;
       const r = i % 2 === 0 ? 1.76 : 1.26;
@@ -354,8 +356,12 @@ export class DfSculptureScene {
       dummy.scale.setScalar(i % 2 === 0 ? 1 : 0.78);
       dummy.updateMatrix();
       this.satelliteMesh.setMatrixAt(i, dummy.matrix);
+      this.satelliteMesh.setColorAt(i, satColor.setHex(satPalette[i]));
     }
     this.satelliteMesh.instanceMatrix.needsUpdate = true;
+    if (this.satelliteMesh.instanceColor) {
+      this.satelliteMesh.instanceColor.needsUpdate = true;
+    }
     this.meridianGroup.add(this.satelliteMesh);
 
     this.rootGroup.add(
@@ -440,7 +446,8 @@ export class DfSculptureScene {
     this.renderer.toneMappingExposure = rig.exposure;
     this.silverMaterial.color.setHex(rig.silverTint);
     this.darkChromeMaterial.color.setHex(rig.darkChromeTint);
-    this.glassCoreMaterial.color.setHex(theme === 'day' ? 0x262a32 : 0x3b404b);
+    this.glassCoreMaterial.color.setHex(theme === 'day' ? 0x161422 : 0x221b30);
+    this.meridianMaterial.color.setHex(theme === 'day' ? 0x0057ff : 0xb34fff);
     this.needsStaticDraw = true;
   }
 

@@ -93,36 +93,36 @@ export function createDfMaterials(
 
   if (softwareGl) {
     const chromeMaterial = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(isNight ? 0x4b515c : 0x22262d),
-      metalness: 0.65,
-      roughness: 0.24,
+      color: new THREE.Color(isNight ? 0x383844 : 0x16161d),
+      metalness: 0.72,
+      roughness: 0.22,
     });
     const dotMaterial = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(0xf2f2f0),
-      emissive: new THREE.Color(0xb9bec5),
-      emissiveIntensity: isNight ? 0.16 : 0.06,
-      metalness: 0.88,
-      roughness: 0.14,
+      color: new THREE.Color(0xe23389),
+      emissive: new THREE.Color(0xe23389),
+      emissiveIntensity: isNight ? 0.34 : 0.16,
+      metalness: 0.45,
+      roughness: 0.16,
     });
     return { chromeMaterial, dotMaterial };
   }
 
   const chromeMaterial = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(isNight ? 0x353a45 : 0x191c22),
+    color: new THREE.Color(isNight ? 0x262632 : 0x101016),
     metalness: 0.94,
     roughness: 0.14,
     clearcoat: 1.0,
     clearcoatRoughness: 0.06,
     reflectivity: 1.0,
-    envMapIntensity: isNight ? 2.5 : 1.9,
+    envMapIntensity: isNight ? 2.45 : 1.9,
   });
 
   const dotMaterial = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(0xf2f2f0),
-    emissive: new THREE.Color(0xb9bec5),
-    emissiveIntensity: isNight ? 0.12 : 0.05,
-    metalness: 0.95,
-    roughness: 0.1,
+    color: new THREE.Color(0xe23389),
+    emissive: new THREE.Color(0xe23389),
+    emissiveIntensity: isNight ? 0.28 : 0.12,
+    metalness: 0.52,
+    roughness: 0.12,
     clearcoat: 1.0,
     clearcoatRoughness: 0.05,
     reflectivity: 1.0,

@@ -47,7 +47,7 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-          <span className="inline-block h-2.5 w-2.5 bg-[var(--text-primary)]" aria-hidden="true" />
+          <span className="inline-block h-2.5 w-2.5 bg-[var(--magenta)] -skew-x-12" aria-hidden="true" />
           <span>Fixed Objective Anchor: Business Objectives</span>
         </div>
 
@@ -89,6 +89,12 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
                 viewBox="0 0 800 56"
                 preserveAspectRatio="none"
               >
+                <defs>
+                  <linearGradient id="df-eco-line-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#B34FFF" />
+                    <stop offset="100%" stopColor="#E23389" />
+                  </linearGradient>
+                </defs>
                 <line
                   x1="36"
                   y1="42"
@@ -103,7 +109,7 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
                   y1="42"
                   x2={36 + (activeIndex / 9) * 728}
                   y2={42 - (activeIndex / 9) * 28}
-                  stroke="var(--link-accent)"
+                  stroke="url(#df-eco-line-grad)"
                   strokeWidth="3"
                 />
                 {ECOSYSTEM_NODES.map((node, idx) => {
@@ -120,7 +126,7 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
                       height={isCurrent ? 12 : 8}
                       fill={
                         isAnchor
-                          ? 'var(--text-primary)'
+                          ? '#E23389'
                           : isCurrent
                             ? 'var(--link-accent)'
                             : 'var(--text-primary)'
@@ -149,7 +155,7 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
                       aria-pressed={isSelected}
                       className={`group text-left p-3 rounded-[10px] border min-h-[84px] flex flex-col justify-between df-interactive ${
                         isSelected
-                          ? 'border-[var(--text-primary)] bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] shadow-sm'
+                          ? 'border-[var(--magenta)] bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] shadow-sm'
                           : isNeighbor
                             ? 'border-[var(--border-strong)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--link-accent)]'
                             : 'border-[var(--border-subtle)] bg-[var(--bg-tint)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
@@ -158,7 +164,7 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
                       <span className="flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.1em]">
                         <span
                           className={
-                            isSelected ? 'text-[var(--metallic-silver)]' : 'text-[var(--text-subtle)]'
+                            isSelected ? 'text-[var(--magenta)]' : 'text-[var(--text-subtle)]'
                           }
                         >
                           {index === 0 ? 'Anchor' : `Step ${node.order}`}
@@ -166,7 +172,7 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
                         {index === 0 && (
                           <span
                             aria-hidden="true"
-                            className="h-2 w-2 bg-[var(--text-primary)]"
+                            className="h-2 w-2 bg-[var(--magenta)] -skew-x-12"
                             title="Objective Anchor"
                           />
                         )}

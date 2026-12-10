@@ -174,8 +174,8 @@ export function ChatWidget() {
             aria-hidden="true"
             className={`relative z-10 pointer-events-none hidden sm:inline-flex items-center rounded-[10px] border px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] backdrop-blur-md transition-opacity duration-[var(--dur-base)] ease-[var(--ease-out)] ${
               isNight
-                ? 'border-[#B9BEC5]/35 bg-[#17191D]/92 text-[#F2F2F0] shadow-[0_8px_24px_rgba(0,0,0,0.45)]'
-                : 'border-[#08090B]/25 bg-[#17191D]/92 text-[#F2F2F0] shadow-[0_8px_20px_rgba(8,9,11,0.16)]'
+                ? 'border-[#B34FFF]/45 bg-[#010102]/94 text-[#F4F1EA] shadow-[0_8px_24px_rgba(1,1,2,0.55)]'
+                : 'border-[#010102]/25 bg-[#010102]/94 text-[#F4F1EA] shadow-[0_8px_20px_rgba(1,1,2,0.18)]'
             }`}
           >
             Ask DF.
@@ -196,8 +196,8 @@ export function ChatWidget() {
           }
           className={`pointer-events-auto relative z-10 inline-flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-[12px] border backdrop-blur-md cursor-pointer transition-[background-color,border-color,box-shadow,translate,opacity] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-4 ${
             isNight
-              ? 'border-[#B9BEC5]/45 bg-[#17191D]/94 text-[#F2F2F0] shadow-[inset_0_1px_0_rgba(242,242,240,0.18),0_12px_32px_rgba(8,9,11,0.68)] hover:border-[#F2F2F0]/80 hover:bg-[#17191D]'
-              : 'border-[#B9BEC5]/65 bg-[#17191D]/96 text-[#F2F2F0] shadow-[inset_0_1px_0_rgba(242,242,240,0.2),0_10px_28px_rgba(8,9,11,0.22)] hover:border-[#08090B] hover:bg-[#08090B]'
+              ? 'border-[#B34FFF]/55 bg-[#0E0E13]/96 text-[#F4F1EA] shadow-[inset_0_1px_0_rgba(244,241,234,0.16),0_12px_32px_rgba(1,1,2,0.72),0_0_18px_rgba(179,79,255,0.22)] hover:border-[#E23389]/85 hover:bg-[#010102]'
+              : 'border-[#B34FFF]/60 bg-[#010102]/96 text-[#F4F1EA] shadow-[inset_0_1px_0_rgba(244,241,234,0.18),0_10px_28px_rgba(1,1,2,0.24)] hover:border-[#E23389] hover:bg-[#010102]'
           }`}
         >
           {isExpanded ? (

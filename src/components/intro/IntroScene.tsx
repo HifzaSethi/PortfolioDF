@@ -27,9 +27,9 @@ function createGlowTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const grad = ctx.createRadialGradient(128, 64, 6, 128, 64, 120);
-    grad.addColorStop(0, 'rgba(185, 190, 197, 0.32)');
-    grad.addColorStop(0.45, 'rgba(242, 242, 240, 0.14)');
-    grad.addColorStop(1, 'rgba(8, 9, 11, 0)');
+    grad.addColorStop(0, 'rgba(179, 79, 255, 0.38)');
+    grad.addColorStop(0.45, 'rgba(226, 51, 137, 0.22)');
+    grad.addColorStop(1, 'rgba(1, 1, 2, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 256, 128);
   }
@@ -204,31 +204,31 @@ export default function IntroScene({
       roomEnv.dispose();
       pmrem.dispose();
     } else {
-      const hemi = new THREE.HemisphereLight(0xf2f2f0, 0x17191d, 1.35);
+      const hemi = new THREE.HemisphereLight(0xf4f1ea, 0x0e0e13, 1.35);
       scene.add(hemi);
     }
 
-    // Luxury monochrome studio lighting rig
-    const ambientLight = new THREE.AmbientLight(0xffffff, isSoftwareGl ? 0.55 : 0.3);
+    // Digital Field Violet / Magenta / Electric Blue chiaroscuro studio lighting rig
+    const ambientLight = new THREE.AmbientLight(0xf4f1ea, isSoftwareGl ? 0.52 : 0.28);
     scene.add(ambientLight);
 
-    const keyLight = new THREE.DirectionalLight(0xf2f2f0, isSoftwareGl ? 2.15 : 1.75);
+    const keyLight = new THREE.DirectionalLight(0xf4f1ea, isSoftwareGl ? 2.1 : 1.72);
     keyLight.position.set(-4.5, 5.2, 6);
     scene.add(keyLight);
 
-    const leftRimLight = new THREE.PointLight(0xb9bec5, 28, 20, 1.5);
+    const leftRimLight = new THREE.PointLight(0xb34fff, 32, 20, 1.5);
     leftRimLight.position.set(-4.4, -2.6, 2.2);
     scene.add(leftRimLight);
 
-    const rightRimLight = new THREE.PointLight(0xf2f2f0, 30, 20, 1.5);
+    const rightRimLight = new THREE.PointLight(0xe23389, 32, 20, 1.5);
     rightRimLight.position.set(4.4, -2.2, 2.4);
     scene.add(rightRimLight);
 
-    const topKicker = new THREE.DirectionalLight(0xb9bec5, 1.5);
+    const topKicker = new THREE.DirectionalLight(0x0057ff, 1.45);
     topKicker.position.set(4.2, 4.2, -3.2);
     scene.add(topKicker);
 
-    const frontFillLight = new THREE.DirectionalLight(0xe6e8ec, isSoftwareGl ? 1.75 : 1.15);
+    const frontFillLight = new THREE.DirectionalLight(0xf4f1ea, isSoftwareGl ? 1.7 : 1.15);
     frontFillLight.position.set(2.8, 1.8, 6.8);
     scene.add(frontFillLight);
 
@@ -249,9 +249,9 @@ export default function IntroScene({
     }
     const outerOrbitGeo = new THREE.BufferGeometry().setFromPoints(meridianPts);
     const orbitLineMat = new THREE.LineBasicMaterial({
-      color: 0xb9bec5,
+      color: 0xb34fff,
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.34,
     });
     const outerOrbitRing = new THREE.LineLoop(outerOrbitGeo, orbitLineMat);
     outerOrbitRing.rotation.set(0.84, -0.26, -0.21);
@@ -301,20 +301,20 @@ export default function IntroScene({
     if (!isSoftwareGl && !reducedRef.current) {
       const alphaTex = createAlphaFadeTexture();
       const reflChromeMat = new THREE.MeshPhysicalMaterial({
-        color: 0x0b0c0f,
+        color: 0x010102,
         metalness: 0.9,
         roughness: 0.25,
         transparent: true,
-        opacity: 0.1,
+        opacity: 0.12,
         alphaMap: alphaTex,
         depthWrite: false,
       });
       const reflDotMat = new THREE.MeshPhysicalMaterial({
-        color: 0xb9bec5,
-        emissive: 0xb9bec5,
-        emissiveIntensity: 0.14,
+        color: 0xe23389,
+        emissive: 0xe23389,
+        emissiveIntensity: 0.24,
         transparent: true,
-        opacity: 0.12,
+        opacity: 0.16,
         alphaMap: alphaTex,
         depthWrite: false,
       });
@@ -328,20 +328,20 @@ export default function IntroScene({
 
       disposables.push(alphaTex, reflChromeMat, reflDotMat, ...reflBuilt.geometries);
 
-      // Subtle restrained monochrome silver motes (24 max)
+      // Subtle official Violet / Magenta / Off-White motes (24 max)
       dustCount = 24;
       const positions = new Float32Array(dustCount * 3);
       const colors = new Float32Array(dustCount * 3);
-      const cSilver = new THREE.Color(0xb9bec5);
-      const cCharcoal = new THREE.Color(0x8c939e);
-      const cWhite = new THREE.Color(0xf2f2f0);
+      const cViolet = new THREE.Color(0xb34fff);
+      const cMagenta = new THREE.Color(0xe23389);
+      const cWhite = new THREE.Color(0xf4f1ea);
 
       for (let i = 0; i < dustCount; i++) {
         positions[i * 3] = (((i * 73) % 100) / 100 - 0.5) * 9.5;
         positions[i * 3 + 1] = (((i * 41) % 100) / 100 - 0.5) * 6.0;
         positions[i * 3 + 2] = -0.8 - ((i * 29) % 100) / 28;
 
-        const c = i % 3 === 0 ? cSilver : i % 3 === 1 ? cCharcoal : cWhite;
+        const c = i % 3 === 0 ? cViolet : i % 3 === 1 ? cMagenta : cWhite;
         colors[i * 3] = c.r;
         colors[i * 3 + 1] = c.g;
         colors[i * 3 + 2] = c.b;
@@ -429,15 +429,15 @@ export default function IntroScene({
             const p = elapsed / 0.95;
             const ep = 1 - Math.pow(1 - p, 2);
             keyLight.position.x = -7.5 + ep * 15.0;
-            keyLight.intensity = (isSoftwareGl ? 2.15 : 1.75) * (1 + Math.sin(p * Math.PI) * 0.42);
+            keyLight.intensity = (isSoftwareGl ? 2.1 : 1.72) * (1 + Math.sin(p * Math.PI) * 0.42);
           } else {
             const settle = (elapsed - 0.95) / 0.4;
             keyLight.position.x = 7.5 + (-4.5 - 7.5) * smoothstep01(0, 1, settle);
-            keyLight.intensity = isSoftwareGl ? 2.15 : 1.75;
+            keyLight.intensity = isSoftwareGl ? 2.1 : 1.72;
           }
         } else {
           keyLight.position.x = -4.5;
-          keyLight.intensity = isSoftwareGl ? 2.15 : 1.75;
+          keyLight.intensity = isSoftwareGl ? 2.1 : 1.72;
         }
       }
 

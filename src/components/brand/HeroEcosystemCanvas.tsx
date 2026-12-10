@@ -14,15 +14,15 @@ interface HeroEcosystemCanvasProps {
 }
 
 const NODE_GROUP_COLORS_NIGHT = [
-  0x7d848f, 0x7d848f, 0x7d848f, // Objectives, Brand, Content -> Brushed Graphite Silver
-  0xb9bec5, 0xb9bec5, 0xb9bec5, 0xb9bec5, // Search, Media, Web, CX -> Metallic Silver
-  0xf2f2f0, 0xf2f2f0, 0xf2f2f0, // Data, Intelligence, Commercial -> Platinum Soft White
+  0xb34fff, 0xb34fff, 0xb34fff, // Objectives, Brand, Content -> Official Violet
+  0x0057ff, 0x0057ff, 0x0057ff, 0x0057ff, // Search, Media, Web, CX -> Electric Blue
+  0xe23389, 0xe23389, 0xe23389, // Data, Intelligence, Commercial -> Official Magenta
 ];
 
 const NODE_GROUP_COLORS_DAY = [
-  0x2e3239, 0x2e3239, 0x2e3239,
-  0x17191d, 0x17191d, 0x17191d, 0x17191d,
-  0x08090b, 0x08090b, 0x08090b,
+  0x9a36eb, 0x9a36eb, 0x9a36eb, // Calibrated deep Violet on #F4F1EA
+  0x0057ff, 0x0057ff, 0x0057ff, 0x0057ff, // Electric Blue
+  0xd42279, 0xd42279, 0xd42279, // Calibrated Magenta on #F4F1EA
 ];
 
 function createHaloTexture(colorHex: string, softAlpha: number): THREE.CanvasTexture {
@@ -167,8 +167,8 @@ export default function HeroEcosystemCanvas({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const fogNight = new THREE.FogExp2(0x08090b, 0.042);
-    const fogDay = new THREE.FogExp2(0xf2f2f0, 0.028);
+    const fogNight = new THREE.FogExp2(0x010102, 0.042);
+    const fogDay = new THREE.FogExp2(0xf4f1ea, 0.028);
     scene.fog = themeRef.current === 'night' ? fogNight : fogDay;
 
     const width = Math.max(container.clientWidth, 280);
@@ -196,23 +196,23 @@ export default function HeroEcosystemCanvas({
       pmrem.dispose();
       disposables.push(envTarget);
     } else {
-      const hemi = new THREE.HemisphereLight(0xf2f2f0, 0x17191d, 1.3);
+      const hemi = new THREE.HemisphereLight(0xf4f1ea, 0x0e0e13, 1.3);
       scene.add(hemi);
     }
 
-    // Monochrome metallic lighting rig
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.42);
+    // Official Digital Field brand lighting rig
+    const ambientLight = new THREE.AmbientLight(0xf4f1ea, 0.4);
     scene.add(ambientLight);
-    const keyLight = new THREE.DirectionalLight(0xf2f2f0, 1.85);
+    const keyLight = new THREE.DirectionalLight(0xf4f1ea, 1.8);
     keyLight.position.set(4.5, 5.2, 6);
     scene.add(keyLight);
-    const violetRim = new THREE.PointLight(0xb9bec5, 28, 18, 1.5);
+    const violetRim = new THREE.PointLight(0xb34fff, 30, 18, 1.5);
     violetRim.position.set(-4.5, -2.5, 2.5);
     scene.add(violetRim);
-    const magentaRim = new THREE.PointLight(0xf2f2f0, 26, 18, 1.5);
+    const magentaRim = new THREE.PointLight(0xe23389, 32, 18, 1.5);
     magentaRim.position.set(4.2, -1.8, 2.8);
     scene.add(magentaRim);
-    const blueKicker = new THREE.DirectionalLight(0xb9bec5, 1.5);
+    const blueKicker = new THREE.DirectionalLight(0x0057ff, 1.55);
     blueKicker.position.set(-3.2, 4.2, -2.5);
     scene.add(blueKicker);
 
@@ -227,11 +227,11 @@ export default function HeroEcosystemCanvas({
     dotGroup.scale.setScalar(1.58);
     constellation.add(dotGroup);
 
-    const coreHaloTex = createHaloTexture('rgba(185, 190, 197, 1)', 0.42);
+    const coreHaloTex = createHaloTexture('rgba(226, 51, 137, 1)', 0.44);
     const coreHaloMat = new THREE.SpriteMaterial({
       map: coreHaloTex,
       transparent: true,
-      opacity: 0.56,
+      opacity: 0.62,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
@@ -244,9 +244,9 @@ export default function HeroEcosystemCanvas({
     const shardGeom = createSlantedShardGeometry();
     disposables.push(shardGeom);
 
-    const haloVioletTex = createHaloTexture('rgba(125, 132, 143, 1)', 0.36);
-    const haloBlueTex = createHaloTexture('rgba(185, 190, 197, 1)', 0.38);
-    const haloMagentaTex = createHaloTexture('rgba(242, 242, 240, 1)', 0.4);
+    const haloVioletTex = createHaloTexture('rgba(179, 79, 255, 1)', 0.42);
+    const haloBlueTex = createHaloTexture('rgba(0, 87, 255, 1)', 0.4);
+    const haloMagentaTex = createHaloTexture('rgba(226, 51, 137, 1)', 0.44);
     disposables.push(haloVioletTex, haloBlueTex, haloMagentaTex);
 
     interface NodeSceneItem {
@@ -354,9 +354,9 @@ export default function HeroEcosystemCanvas({
       const pts = curve.getPoints(28);
       const geom = new THREE.BufferGeometry().setFromPoints(pts);
       const mat = new THREE.LineBasicMaterial({
-        color: isFeedback ? 0xf2f2f0 : 0xb9bec5,
+        color: isFeedback ? 0xe23389 : 0xb34fff,
         transparent: true,
-        opacity: isFeedback ? 0.36 : 0.28,
+        opacity: isFeedback ? 0.44 : 0.3,
       });
       const line = new THREE.Line(geom, mat);
       constellation.add(line);
@@ -380,9 +380,9 @@ export default function HeroEcosystemCanvas({
       const curve = new THREE.QuadraticBezierCurve3(a, mid, worldCenter);
       const geom = new THREE.BufferGeometry().setFromPoints(curve.getPoints(16));
       const mat = new THREE.LineBasicMaterial({
-        color: 0xf2f2f0,
+        color: 0xf4f1ea,
         transparent: true,
-        opacity: 0.12,
+        opacity: 0.14,
       });
       const line = new THREE.Line(geom, mat);
       constellation.add(line);
@@ -424,9 +424,9 @@ export default function HeroEcosystemCanvas({
     }
 
     const pulseInstanced = new THREE.InstancedMesh(pulseGeom, pulseMat, pulseAgents.length);
-    const cViolet = new THREE.Color(0x7d848f);
-    const cBlue = new THREE.Color(0xb9bec5);
-    const cMagenta = new THREE.Color(0xf2f2f0);
+    const cViolet = new THREE.Color(0xb34fff);
+    const cBlue = new THREE.Color(0x0057ff);
+    const cMagenta = new THREE.Color(0xe23389);
     for (let i = 0; i < pulseAgents.length; i++) {
       const col = i < 3 ? cViolet : i < 7 ? cBlue : cMagenta;
       pulseInstanced.setColorAt(i, col);
@@ -443,7 +443,7 @@ export default function HeroEcosystemCanvas({
       dustPositions[i * 3] = (((i * 73) % 100) / 100 - 0.5) * 7.8;
       dustPositions[i * 3 + 1] = (((i * 41) % 100) / 100 - 0.5) * 6.4;
       dustPositions[i * 3 + 2] = -0.8 - ((i * 29) % 100) / 32;
-      const c = i % 3 === 0 ? cViolet : i % 3 === 1 ? cMagenta : new THREE.Color(0xf2f2f0);
+      const c = i % 3 === 0 ? cViolet : i % 3 === 1 ? cMagenta : new THREE.Color(0xf4f1ea);
       dustColors[i * 3] = c.r;
       dustColors[i * 3 + 1] = c.g;
       dustColors[i * 3 + 2] = c.b;
@@ -516,10 +516,12 @@ export default function HeroEcosystemCanvas({
       }
 
       for (const cl of chainLinks) {
-        cl.mat.color.setHex(isNight ? (cl.toIdx === -1 ? 0xf2f2f0 : 0xb9bec5) : 0x08090b);
+        cl.mat.color.setHex(
+          isNight ? (cl.toIdx === -1 ? 0xe23389 : 0xb34fff) : cl.toIdx === -1 ? 0xe23389 : 0x010102
+        );
       }
       for (const cl of coreLinks) {
-        cl.mat.color.setHex(isNight ? 0xf2f2f0 : 0x08090b);
+        cl.mat.color.setHex(isNight ? 0xf4f1ea : 0x010102);
       }
     };
 

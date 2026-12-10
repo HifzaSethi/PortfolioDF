@@ -559,7 +559,7 @@ export function AiAssistantManager({
                 type="button"
                 onClick={() => void handleSaveSettings(false)}
                 disabled={savingSettings}
-                className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-4 text-xs font-bold uppercase tracking-[0.08em] text-[var(--deep-black)] cursor-pointer disabled:opacity-50"
+                className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-4 text-xs font-bold uppercase tracking-[0.08em] text-[var(--near-black)] cursor-pointer disabled:opacity-50"
               >
                 <Save aria-hidden="true" className="h-4 w-4" />
                 <span>{savingSettings ? 'Saving...' : 'Save Settings'}</span>
@@ -891,7 +891,7 @@ export function AiAssistantManager({
             type="button"
             onClick={() => void handleSaveSettings(false)}
             disabled={savingSettings}
-            className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--deep-black)] cursor-pointer disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--near-black)] cursor-pointer disabled:opacity-50"
           >
             <Save aria-hidden="true" className="h-4 w-4" />
             <span>{savingSettings ? 'Saving...' : 'Save Behavior & Texts'}</span>
@@ -1017,7 +1017,7 @@ export function AiAssistantManager({
             type="button"
             onClick={() => void handleSaveSettings(false)}
             disabled={savingSettings}
-            className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--deep-black)] cursor-pointer disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--near-black)] cursor-pointer disabled:opacity-50"
           >
             <Save aria-hidden="true" className="h-4 w-4" />
             <span>{savingSettings ? 'Saving...' : 'Save Limits & Logging'}</span>

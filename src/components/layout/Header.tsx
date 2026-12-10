@@ -187,7 +187,7 @@ export function Header() {
                 onClick={() => setTheme('day')}
                 className={`inline-flex items-center gap-1 sm:gap-1.5 min-h-[44px] rounded-[9px] px-2 sm:px-3 py-1 text-xs font-bold tracking-tight whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2 ${
                   theme === 'day'
-                    ? 'bg-[var(--deep-black)] text-[var(--soft-white)]'
+                    ? 'bg-[var(--near-black)] text-[var(--off-white)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -202,7 +202,7 @@ export function Header() {
                 onClick={() => setTheme('night')}
                 className={`inline-flex items-center gap-1 sm:gap-1.5 min-h-[44px] rounded-[9px] px-2 sm:px-3 py-1 text-xs font-bold tracking-tight whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2 ${
                   theme === 'night'
-                    ? 'df-gradient-accent text-[var(--deep-black)]'
+                    ? 'df-gradient-accent text-[var(--near-black)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >

@@ -272,7 +272,7 @@ export function AdminPreviewChat({
                 onClick={() => void handleSend()}
                 disabled={!draft.trim()}
                 aria-label="Send test message"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center df-gradient-accent px-4 text-xs font-bold text-[var(--deep-black)] cursor-pointer disabled:opacity-40"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center df-gradient-accent px-4 text-xs font-bold text-[var(--near-black)] cursor-pointer disabled:opacity-40"
               >
                 <Send aria-hidden="true" className="h-4 w-4" />
               </button>

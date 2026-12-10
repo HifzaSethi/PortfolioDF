@@ -41,7 +41,7 @@ export default function HospitalityPage() {
       <Section surface="hospitality-mesh">
         <Container className="space-y-8">
           <div className="max-w-3xl space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--metallic-silver)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--violet)]">
               The Hospitality Ecosystem (14 Touchpoints)
             </p>
             <SectionHeading as="h2" size="h2" tone="dark">
@@ -144,7 +144,7 @@ export default function HospitalityPage() {
                   )}
                 </div>
               ))}
-              <span className="rounded-[10px] df-gradient-accent px-5 py-2.5 text-sm font-extrabold uppercase tracking-[0.08em] text-[var(--deep-black)]">
+              <span className="rounded-[10px] df-gradient-accent px-5 py-2.5 text-sm font-extrabold uppercase tracking-[0.08em] text-[var(--near-black)]">
                 {HOSPITALITY_COPY.equationResult}
               </span>
             </div>

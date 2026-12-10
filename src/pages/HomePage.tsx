@@ -305,16 +305,16 @@ export default function HomePage() {
               <div aria-hidden="true" className="lg:min-h-[240vh] relative animate-pulse">
                 <div className="lg:sticky lg:top-[84px] space-y-6">
                   <div className="h-14 w-2/3 bg-[var(--border-dark-strong)]/40" />
-                  <div className="h-[240px] sm:h-[260px] xl:h-[280px] border border-[var(--border-dark-strong)] bg-[var(--deep-black)]/50" />
+                  <div className="h-[240px] sm:h-[260px] xl:h-[280px] border border-[var(--border-dark-strong)] bg-[var(--near-black)]/50" />
                   <div className="grid gap-3 md:grid-cols-4">
                     {[0, 1, 2, 3].map((slot) => (
                       <div
                         key={slot}
-                        className="h-28 border border-[var(--border-dark)] bg-[var(--deep-black)]/50"
+                        className="h-28 border border-[var(--border-dark)] bg-[var(--near-black)]/50"
                       />
                     ))}
                   </div>
-                  <div className="h-36 border border-[var(--border-dark)] bg-[var(--deep-black)]/50" />
+                  <div className="h-36 border border-[var(--border-dark)] bg-[var(--near-black)]/50" />
                 </div>
               </div>
             }
@@ -324,7 +324,7 @@ export default function HomePage() {
           <div className="pt-2">
             <Link
               to="/services/intelligence"
-              className="inline-flex min-h-[44px] py-2 items-center gap-2 text-sm font-bold text-[var(--soft-white)] df-link-sweep"
+              className="inline-flex min-h-[44px] py-2 items-center gap-2 text-sm font-bold text-[var(--off-white)] df-link-sweep"
             >
               <span>Explore the Intelligence Practice</span>
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -448,8 +448,8 @@ export default function HomePage() {
                     );
                   })}
 
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-7 text-[var(--soft-white)] space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--metallic-silver)]">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-7 text-[var(--off-white)] space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--violet)]">
                       {activePractice.roleLabel}
                     </p>
                     <p className="text-2xl font-extrabold tracking-tight">{activePractice.name}</p>
@@ -680,7 +680,7 @@ export default function HomePage() {
           {/* Hospitality Dark Scrim Feature Band */}
           <div className="df-mesh-hospitality rounded-[12px] overflow-hidden border border-[var(--border-dark)] p-5 sm:p-12 grid gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7 space-y-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--metallic-silver)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--magenta)]">
                 Core Sector Expertise
               </p>
               <SectionHeading as="h2" size="h1" tone="dark">
@@ -699,7 +699,7 @@ export default function HomePage() {
                 </LinkButton>
                 <Link
                   to="/industries"
-                  className="inline-flex min-h-[44px] items-center px-3 py-2 text-sm font-semibold text-[var(--soft-white)] df-link-sweep"
+                  className="inline-flex min-h-[44px] items-center px-3 py-2 text-sm font-semibold text-[var(--off-white)] df-link-sweep"
                 >
                   All Industries
                 </Link>

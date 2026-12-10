@@ -223,7 +223,7 @@ function ImageFieldEditor({
           <img
             src={previewUrl}
             alt={value.alt || label}
-            className="h-24 w-20 shrink-0 object-cover border border-[var(--border-strong)] bg-[var(--deep-black)]"
+            className="h-24 w-20 shrink-0 object-cover border border-[var(--border-strong)] bg-[var(--near-black)]"
           />
         ) : (
           <div className="flex h-24 w-20 shrink-0 items-center justify-center border border-dashed border-[var(--border-strong)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-subtle)] text-center px-1">

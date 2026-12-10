@@ -167,8 +167,8 @@ export function IntelligenceTransform({
     let timeSec = 0;
     let disposed = false;
 
-    const darkPalette = ['#7D848F', '#B9BEC5', '#F2F2F0'];
-    const lightPalette = ['#454A54', '#2E3239', '#08090B'];
+    const darkPalette = ['#B34FFF', '#0057FF', '#E23389'];
+    const lightPalette = ['#9A36EB', '#0057FF', '#E23389'];
     const slantedSkew = -0.21256; // tan(-12deg)
 
     const drawSlantRect = (x: number, y: number, w: number, h: number) => {
@@ -197,20 +197,20 @@ export function IntelligenceTransform({
       const ph = sub ? 34 : 24;
 
       ctx.translate(cx, cy);
-      ctx.fillStyle = darkBg ? 'rgba(8, 9, 11, 0.84)' : 'rgba(255, 255, 255, 0.92)';
+      ctx.fillStyle = darkBg ? 'rgba(1, 1, 2, 0.88)' : 'rgba(250, 248, 244, 0.94)';
       ctx.strokeStyle =
-        accentStroke ?? (darkBg ? 'rgba(185, 190, 197, 0.34)' : 'rgba(8, 9, 11, 0.24)');
+        accentStroke ?? (darkBg ? 'rgba(179, 79, 255, 0.44)' : 'rgba(1, 1, 2, 0.24)');
       ctx.lineWidth = 1;
       ctx.fillRect(-pw * 0.5, -ph * 0.5, pw, ph);
       ctx.strokeRect(-pw * 0.5, -ph * 0.5, pw, ph);
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = darkBg ? '#F2F2F0' : '#08090B';
+      ctx.fillStyle = darkBg ? '#F4F1EA' : '#010102';
       ctx.fillText(label, 0, sub ? -5 : 0);
       if (sub) {
         ctx.font = '500 8.5px Sora, sans-serif';
-        ctx.fillStyle = darkBg ? 'rgba(185, 190, 197, 0.72)' : 'rgba(8, 9, 11, 0.62)';
+        ctx.fillStyle = darkBg ? 'rgba(244, 241, 234, 0.72)' : 'rgba(1, 1, 2, 0.62)';
         ctx.fillText(sub, 0, 8);
       }
       ctx.restore();
@@ -276,7 +276,7 @@ export function IntelligenceTransform({
       ctx.clearRect(0, 0, width, height);
 
       // Subtle architectural grid lines
-      ctx.strokeStyle = darkBg ? 'rgba(185, 190, 197, 0.06)' : 'rgba(8, 9, 11, 0.06)';
+      ctx.strokeStyle = darkBg ? 'rgba(244, 241, 234, 0.06)' : 'rgba(1, 1, 2, 0.06)';
       ctx.lineWidth = 1;
       for (let gx = width * 0.2; gx < width; gx += width * 0.2) {
         ctx.beginPath();
@@ -344,19 +344,15 @@ export function IntelligenceTransform({
             const dSq = dx * dx + dy * dy;
             if (dSq < maxDistSq && dSq > 4) {
               const proximity = 1 - Math.sqrt(dSq) / threshold;
-              const alpha = proximity * lerp(0.24, 0.42, wIntel) * linkWeight;
+              const alpha = proximity * lerp(0.26, 0.44, wIntel) * linkWeight;
               ctx.strokeStyle =
                 i % 3 === 0
                   ? darkBg
-                    ? `rgba(242, 242, 240, ${alpha.toFixed(3)})`
-                    : `rgba(8, 9, 11, ${alpha.toFixed(3)})`
+                    ? `rgba(179, 79, 255, ${alpha.toFixed(3)})`
+                    : `rgba(154, 54, 235, ${alpha.toFixed(3)})`
                   : i % 3 === 1
-                    ? darkBg
-                      ? `rgba(185, 190, 197, ${alpha.toFixed(3)})`
-                      : `rgba(23, 25, 29, ${alpha.toFixed(3)})`
-                    : darkBg
-                      ? `rgba(125, 132, 143, ${(alpha * 1.1).toFixed(3)})`
-                      : `rgba(69, 74, 84, ${alpha.toFixed(3)})`;
+                    ? `rgba(0, 87, 255, ${alpha.toFixed(3)})`
+                    : `rgba(226, 51, 137, ${(alpha * 1.05).toFixed(3)})`;
               ctx.beginPath();
               ctx.moveTo(ax, ay);
               ctx.lineTo(screenPtsX[j], screenPtsY[j]);
@@ -373,9 +369,9 @@ export function IntelligenceTransform({
         if (darkBg) ctx.globalCompositeOperation = 'lighter';
 
         const beamGrad = ctx.createLinearGradient(dotCx, dotCy, chartEndX, chartTopY);
-        beamGrad.addColorStop(0, darkBg ? 'rgba(242, 242, 240, 0.36)' : 'rgba(8, 9, 11, 0.22)');
-        beamGrad.addColorStop(0.55, darkBg ? 'rgba(185, 190, 197, 0.22)' : 'rgba(23, 25, 29, 0.14)');
-        beamGrad.addColorStop(1, darkBg ? 'rgba(125, 132, 143, 0.08)' : 'rgba(69, 74, 84, 0.05)');
+        beamGrad.addColorStop(0, darkBg ? 'rgba(226, 51, 137, 0.38)' : 'rgba(226, 51, 137, 0.24)');
+        beamGrad.addColorStop(0.55, darkBg ? 'rgba(179, 79, 255, 0.24)' : 'rgba(179, 79, 255, 0.16)');
+        beamGrad.addColorStop(1, darkBg ? 'rgba(0, 87, 255, 0.14)' : 'rgba(0, 87, 255, 0.08)');
         ctx.fillStyle = beamGrad;
 
         ctx.beginPath();
@@ -397,22 +393,21 @@ export function IntelligenceTransform({
           const bh = lerp(18, chartBaseY - chartTopY, Math.pow(frac, 1.15));
           const bx = chartStartX + b * ((chartEndX - chartStartX) / barSteps);
           const by = chartBaseY - bh * wAction;
-          ctx.fillStyle = darkBg
-            ? b === barSteps - 1
-              ? '#F2F2F0'
+          ctx.fillStyle =
+            b === barSteps - 1
+              ? darkBg
+                ? '#F4F1EA'
+                : '#010102'
               : b >= barSteps - 2
-                ? 'rgba(185, 190, 197, 0.85)'
-                : 'rgba(125, 132, 143, 0.65)'
-            : b === barSteps - 1
-              ? '#08090B'
-              : b >= barSteps - 2
-                ? 'rgba(23, 25, 29, 0.85)'
-                : 'rgba(69, 74, 84, 0.72)';
+                ? '#E23389'
+                : b >= barSteps - 4
+                  ? '#B34FFF'
+                  : 'rgba(0, 87, 255, 0.72)';
           ctx.fillRect(bx, by, barW, bh * wAction);
         }
 
         // Baseline + Commercial growth label
-        ctx.strokeStyle = darkBg ? 'rgba(185, 190, 197, 0.36)' : 'rgba(8, 9, 11, 0.36)';
+        ctx.strokeStyle = darkBg ? 'rgba(244, 241, 234, 0.40)' : 'rgba(1, 1, 2, 0.36)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(chartStartX - 6, chartBaseY + 2);
@@ -420,7 +415,7 @@ export function IntelligenceTransform({
         ctx.stroke();
 
         ctx.font = '700 11px Sora, sans-serif';
-        ctx.fillStyle = darkBg ? '#F2F2F0' : '#08090B';
+        ctx.fillStyle = darkBg ? '#F4F1EA' : '#010102';
         ctx.textAlign = 'left';
         ctx.fillText('COMMERCIAL GROWTH', chartStartX, chartBaseY + 20);
         ctx.restore();
@@ -436,12 +431,12 @@ export function IntelligenceTransform({
         const px = screenPtsX[i];
         const py = screenPtsY[i];
         const colorWeight = wContext;
-        const alpha = lerp(0.36 + (i % 4) * 0.06, 0.82, Math.max(wContext, wIntel));
+        const alpha = lerp(0.36 + (i % 4) * 0.06, 0.84, Math.max(wContext, wIntel));
 
         if (colorWeight < 0.08) {
           ctx.fillStyle = darkBg
-            ? `rgba(242, 242, 240, ${alpha.toFixed(2)})`
-            : `rgba(8, 9, 11, ${alpha.toFixed(2)})`;
+            ? `rgba(244, 241, 234, ${alpha.toFixed(2)})`
+            : `rgba(1, 1, 2, ${alpha.toFixed(2)})`;
         } else {
           ctx.globalAlpha = alpha;
           ctx.fillStyle = paletteColors[pt.colorIdx];
@@ -459,17 +454,13 @@ export function IntelligenceTransform({
         const radGrad = ctx.createRadialGradient(dotCx, dotCy, 2, dotCx, dotCy, haloR);
         radGrad.addColorStop(
           0,
-          darkBg
-            ? `rgba(242, 242, 240, ${(0.55 * wIntel).toFixed(2)})`
-            : `rgba(8, 9, 11, ${(0.28 * wIntel).toFixed(2)})`
+          `rgba(226, 51, 137, ${(0.58 * wIntel).toFixed(2)})`
         );
         radGrad.addColorStop(
           0.55,
-          darkBg
-            ? `rgba(185, 190, 197, ${(0.24 * wIntel).toFixed(2)})`
-            : `rgba(69, 74, 84, ${(0.12 * wIntel).toFixed(2)})`
+          `rgba(179, 79, 255, ${(0.28 * wIntel).toFixed(2)})`
         );
-        radGrad.addColorStop(1, 'rgba(185, 190, 197, 0)');
+        radGrad.addColorStop(1, 'rgba(179, 79, 255, 0)');
         ctx.fillStyle = radGrad;
         ctx.beginPath();
         ctx.arc(dotCx, dotCy, haloR, 0, Math.PI * 2);
@@ -479,7 +470,7 @@ export function IntelligenceTransform({
         // Central slanted DF square dot
         ctx.save();
         ctx.globalAlpha = wIntel;
-        ctx.fillStyle = darkBg ? '#F2F2F0' : '#08090B';
+        ctx.fillStyle = '#E23389';
         const dotSize = lerp(10, 18, wIntel) * (1 - wAction * 0.12);
         drawSlantRect(dotCx, dotCy, dotSize, dotSize);
         ctx.restore();
@@ -531,7 +522,7 @@ export function IntelligenceTransform({
             undefined,
             intelLabelAlpha,
             darkBg,
-            darkBg ? '#B9BEC5' : '#08090B'
+            paletteColors[t % 3]
           );
         }
       }
@@ -557,7 +548,7 @@ export function IntelligenceTransform({
         aria-label="DF. Intelligence Framework visual progression"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-dark)] pb-3">
-          <span className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--metallic-silver)]">
+          <span className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--violet)]">
             Stage {activeIndex + 1} · {activeStage.label}
           </span>
           <span className="text-xs text-[var(--on-dark-muted)]">{activeStage.question}</span>
@@ -569,9 +560,9 @@ export function IntelligenceTransform({
               {METRIC_CHIPS.map((chip) => (
                 <div
                   key={chip.label}
-                  className="border border-[var(--border-dark-strong)] bg-[var(--deep-black)]/75 px-3.5 py-2"
+                  className="border border-[var(--border-dark-strong)] bg-[var(--near-black)]/75 px-3.5 py-2"
                 >
-                  <p className="text-sm font-bold text-[var(--soft-white)]">{chip.label}</p>
+                  <p className="text-sm font-bold text-[var(--off-white)]">{chip.label}</p>
                   {chip.sub && (
                     <p className="text-[12px] text-[var(--on-dark-subtle)]">{chip.sub}</p>
                   )}
@@ -585,7 +576,7 @@ export function IntelligenceTransform({
               {CONTEXT_CLUSTER_LABELS.map((label) => (
                 <span
                   key={label}
-                  className="border border-[var(--border-dark-strong)] bg-[var(--deep-black)]/75 px-3.5 py-2 text-xs font-bold text-[var(--soft-white)]"
+                  className="border border-[var(--border-dark-strong)] bg-[var(--near-black)]/75 px-3.5 py-2 text-xs font-bold text-[var(--off-white)]"
                 >
                   {label}
                 </span>
@@ -597,13 +588,13 @@ export function IntelligenceTransform({
             <div className="flex flex-wrap items-center gap-5">
               <span
                 aria-hidden="true"
-                className="h-7 w-7 bg-[var(--soft-white)]"
+                className="h-7 w-7 bg-[var(--magenta)] -skew-x-12"
               />
               <div className="flex flex-wrap gap-2.5">
                 {CAUSE_TAGS.map((tag) => (
                   <span
                     key={tag.label}
-                    className="border border-[var(--metallic-silver)] bg-[color-mix(in_srgb,var(--metallic-silver)_14%,transparent)] px-3.5 py-1.5 text-xs font-bold text-[var(--soft-white)]"
+                    className="border border-[var(--violet)] bg-[color-mix(in_srgb,var(--violet)_16%,transparent)] px-3.5 py-1.5 text-xs font-bold text-[var(--off-white)]"
                   >
                     {tag.label}
                   </span>
@@ -616,7 +607,7 @@ export function IntelligenceTransform({
             <div className="flex flex-wrap items-center gap-6">
               <span
                 aria-hidden="true"
-                className="h-6 w-6 bg-[var(--soft-white)]"
+                className="h-6 w-6 bg-[var(--magenta)] -skew-x-12"
               />
               <span
                 aria-hidden="true"
@@ -626,15 +617,17 @@ export function IntelligenceTransform({
                 {[24, 34, 44, 56, 64].map((h, idx) => (
                   <span
                     key={h}
-                    className="w-3 bg-[var(--soft-white)]"
+                    className={`w-3 ${
+                      idx >= 3 ? 'bg-[var(--magenta)]' : idx >= 1 ? 'bg-[var(--violet)]' : 'bg-[var(--electric-blue)]'
+                    }`}
                     style={{
                       height: `${h}%`,
-                      opacity: 0.45 + idx * 0.13,
+                      opacity: 0.58 + idx * 0.1,
                     }}
                   />
                 ))}
               </div>
-              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--soft-white)]">
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--off-white)]">
                 Commercial growth
               </span>
             </div>
@@ -668,8 +661,8 @@ export function IntelligenceTransform({
                 onClick={() => onSelectStage(idx)}
                 className={`min-h-[44px] md:min-h-[34px] px-3 md:px-2.5 py-2 md:py-1 text-[12px] font-bold uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
                   current
-                    ? 'border-[var(--soft-white)] bg-[var(--soft-white)] text-[var(--deep-black)]'
-                    : 'border-[var(--border-dark-strong)] bg-[var(--deep-black)]/85 text-[var(--soft-white)]/85 hover:border-[var(--soft-white)]'
+                    ? 'border-transparent df-gradient-accent text-[var(--near-black)]'
+                    : 'border-[var(--border-dark-strong)] bg-[var(--near-black)]/85 text-[var(--off-white)]/85 hover:border-[var(--violet)]'
                 }`}
               >
                 <span>{stage.label}</span>
@@ -682,7 +675,7 @@ export function IntelligenceTransform({
           <button
             type="button"
             onClick={onReplay}
-            className="md:pointer-events-auto min-h-[44px] md:min-h-[34px] px-3 md:px-2.5 py-2 md:py-1 text-[12px] font-bold uppercase tracking-[0.12em] border border-[var(--border-dark-strong)] bg-[var(--deep-black)]/85 text-[var(--soft-white)] hover:border-[var(--soft-white)] cursor-pointer"
+            className="md:pointer-events-auto min-h-[44px] md:min-h-[34px] px-3 md:px-2.5 py-2 md:py-1 text-[12px] font-bold uppercase tracking-[0.12em] border border-[var(--border-dark-strong)] bg-[var(--near-black)]/85 text-[var(--off-white)] hover:border-[var(--violet)] cursor-pointer"
           >
             <span>Replay</span>
           </button>

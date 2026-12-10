@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#F2F2F0" />
+    <meta name="theme-color" content="#F4F1EA" />
     <script>
       (function () {
         var DEFAULT_THEME = 'day';
@@ -17,7 +17,7 @@
         document.documentElement.setAttribute('data-theme', nextTheme);
         var themeMeta = document.querySelector('meta[name="theme-color"]');
         if (themeMeta) {
-          themeMeta.setAttribute('content', nextTheme === 'day' ? '#F2F2F0' : '#08090B');
+          themeMeta.setAttribute('content', nextTheme === 'day' ? '#F4F1EA' : '#010102');
         }
         try {
           var h = window.location.hash;
@@ -72,12 +72,12 @@
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap"
       onload="this.onload=null;this.rel='stylesheet'"
     />
     <noscript>
       <link
-        href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap"
         rel="stylesheet"
       />
     </noscript>

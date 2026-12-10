@@ -68,7 +68,7 @@ export function PracticeHero({
                 </p>
                 <p
                   className={`mt-1.5 text-sm font-semibold ${
-                    isDarkMesh ? 'text-[var(--soft-white)]' : 'text-[var(--text-primary)]'
+                    isDarkMesh ? 'text-[var(--off-white)]' : 'text-[var(--text-primary)]'
                   }`}
                 >
                   {principle}

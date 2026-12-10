@@ -31,7 +31,7 @@ export function CtaBand({ serviceParam, imageKey }: CtaBandProps) {
           </div>
           <div
             aria-hidden="true"
-            className="hidden md:block pointer-events-none absolute inset-0 bg-gradient-to-t from-[#08090B]/70 via-transparent to-[#08090B]/55"
+            className="hidden md:block pointer-events-none absolute inset-0 bg-gradient-to-t from-[#010102]/70 via-transparent to-[#010102]/55"
           />
         </div>
       )}

@@ -218,15 +218,15 @@ export function IntroFallback({
       {/* Radial glow contact halo & architectural meridian ring */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-[18%] h-52 w-72 rounded-full opacity-45 blur-3xl"
+        className="pointer-events-none absolute top-[18%] h-52 w-72 rounded-full opacity-55 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle at 38% 60%, rgba(185,190,197,0.3), transparent 65%), radial-gradient(circle at 66% 42%, rgba(242,242,240,0.18), transparent 65%)',
+            'radial-gradient(circle at 38% 60%, rgba(179,79,255,0.34), transparent 65%), radial-gradient(circle at 66% 42%, rgba(226,51,137,0.28), transparent 65%)',
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-[15%] h-64 w-64 sm:h-80 sm:w-80 rounded-full border border-[rgba(185,190,197,0.18)]"
+        className="pointer-events-none absolute top-[15%] h-64 w-64 sm:h-80 sm:w-80 rounded-full border border-[rgba(179,79,255,0.28)]"
       />
 
       <div
@@ -250,8 +250,8 @@ export function IntroFallback({
                 transform: `translateZ(${z.toFixed(1)}px)`,
                 opacity: isFront ? 1 : 0.1 + t * 0.28,
                 filter: isFront
-                  ? 'drop-shadow(0 0 18px rgba(185,190,197,0.32))'
-                  : 'brightness(0.42) drop-shadow(0 0 8px rgba(185,190,197,0.18))',
+                  ? 'drop-shadow(0 0 18px rgba(179,79,255,0.34))'
+                  : 'brightness(0.42) drop-shadow(0 0 8px rgba(226,51,137,0.22))',
               }}
             />
           );

@@ -35,7 +35,7 @@ function OrbitPracticeTile({ practice, isSelected, onSelect }: OrbitPracticeTile
         </div>
         <span
           className={`relative z-10 df-tilt-z-md block text-[12px] font-semibold uppercase tracking-[0.14em] ${
-            isSelected ? 'text-[var(--metallic-silver)]' : 'text-[var(--text-muted)]'
+            isSelected ? 'text-[var(--magenta)]' : 'text-[var(--text-muted)]'
           }`}
         >
           {practice.roleLabel}
@@ -73,7 +73,7 @@ export function PracticeConstellation() {
               onFocus={() => setActiveId(STUDIO_PRACTICE_SUMMARY.id)}
               className={`min-h-[44px] px-3.5 py-2 text-xs font-bold df-interactive cursor-pointer ${
                 activeId === STUDIO_PRACTICE_SUMMARY.id
-                  ? 'df-gradient-accent text-[var(--deep-black)]'
+                  ? 'df-gradient-accent text-[var(--near-black)]'
                   : 'border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--link-accent)]'
               }`}
             >
@@ -89,10 +89,10 @@ export function PracticeConstellation() {
               viewBox="0 0 600 320"
               preserveAspectRatio="none"
             >
-              <line x1="300" y1="160" x2="115" y2="60" stroke="var(--text-primary)" strokeOpacity="0.22" strokeWidth="1.5" />
-              <line x1="300" y1="160" x2="485" y2="60" stroke="var(--text-primary)" strokeOpacity="0.22" strokeWidth="1.5" />
-              <line x1="300" y1="160" x2="115" y2="260" stroke="var(--text-primary)" strokeOpacity="0.22" strokeWidth="1.5" />
-              <line x1="300" y1="160" x2="485" y2="260" stroke="var(--text-primary)" strokeOpacity="0.22" strokeWidth="1.5" />
+              <line x1="300" y1="160" x2="115" y2="60" stroke="var(--violet)" strokeOpacity="0.34" strokeWidth="1.5" />
+              <line x1="300" y1="160" x2="485" y2="60" stroke="var(--violet)" strokeOpacity="0.34" strokeWidth="1.5" />
+              <line x1="300" y1="160" x2="115" y2="260" stroke="var(--magenta)" strokeOpacity="0.34" strokeWidth="1.5" />
+              <line x1="300" y1="160" x2="485" y2="260" stroke="var(--magenta)" strokeOpacity="0.34" strokeWidth="1.5" />
             </svg>
 
             <div className="relative z-10 grid grid-cols-2 gap-x-24 gap-y-20">
@@ -115,11 +115,11 @@ export function PracticeConstellation() {
                 onFocus={() => setActiveId(core.id)}
                 className={`df-interactive px-7 py-5 border text-center cursor-pointer ${
                   activeId === core.id
-                    ? 'bg-[var(--deep-black)] text-[var(--soft-white)] border-[var(--soft-white)] shadow-lg'
-                    : 'bg-[var(--charcoal)] text-[var(--soft-white)] border-[var(--border-dark-strong)] hover:border-[var(--metallic-silver)]'
+                    ? 'bg-[var(--near-black)] text-[var(--off-white)] border-[var(--magenta)] shadow-[0_0_24px_rgba(179,79,255,0.28)]'
+                    : 'bg-[var(--charcoal)] text-[var(--off-white)] border-[var(--border-dark-strong)] hover:border-[var(--violet)]'
                 }`}
               >
-                <span className="block text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--metallic-silver)]">
+                <span className="block text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--magenta)]">
                   The Core
                 </span>
                 <span className="mt-1 block text-lg font-extrabold tracking-tight">

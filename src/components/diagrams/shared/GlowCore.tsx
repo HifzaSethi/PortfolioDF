@@ -28,7 +28,7 @@ export function GlowCore({
           cx={0}
           cy={0}
           r={theme === 'night' ? 30 : 24}
-          fill={theme === 'night' ? 'rgba(242, 242, 240, 0.14)' : 'rgba(8, 9, 11, 0.08)'}
+          fill={theme === 'night' ? 'rgba(226, 51, 137, 0.20)' : 'rgba(179, 79, 255, 0.14)'}
           style={{ transition: 'opacity 420ms ease' }}
         />
       )}
@@ -39,15 +39,15 @@ export function GlowCore({
           <polygon
             points={RING_POINTS}
             fill="none"
-            stroke={theme === 'night' ? '#F2F2F0' : '#08090B'}
-            strokeWidth="1.2"
+            stroke="#E23389"
+            strokeWidth="1.25"
             className="df-glow-ring df-glow-ring-1"
           />
           <polygon
             points={RING_POINTS}
             fill="none"
-            stroke={theme === 'night' ? '#B9BEC5' : '#454A54'}
-            strokeWidth="1.1"
+            stroke="#B34FFF"
+            strokeWidth="1.15"
             className="df-glow-ring df-glow-ring-2"
           />
         </>
@@ -58,8 +58,8 @@ export function GlowCore({
         <>
           <polygon
             points={CORE_POINTS}
-            fill={theme === 'night' ? '#F2F2F0' : '#08090B'}
-            stroke={theme === 'night' ? 'rgba(185, 190, 197, 0.55)' : 'rgba(8, 9, 11, 0.35)'}
+            fill="#E23389"
+            stroke={theme === 'night' ? 'rgba(244, 241, 234, 0.72)' : 'rgba(1, 1, 2, 0.35)'}
             strokeWidth="1"
           />
           <line
@@ -67,7 +67,7 @@ export function GlowCore({
             y1="-9.4"
             x2="11.4"
             y2="-9.4"
-            stroke={theme === 'night' ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.55)'}
+            stroke={theme === 'night' ? 'rgba(244,241,234,0.88)' : 'rgba(255,255,255,0.65)'}
             strokeWidth="1.25"
             strokeLinecap="round"
           />
@@ -75,8 +75,8 @@ export function GlowCore({
       ) : (
         <polygon
           points={CORE_POINTS}
-          fill={theme === 'night' ? 'rgba(185, 190, 197, 0.08)' : 'rgba(8, 9, 11, 0.05)'}
-          stroke={theme === 'night' ? 'rgba(185, 190, 197, 0.65)' : 'rgba(8, 9, 11, 0.55)'}
+          fill={theme === 'night' ? 'rgba(179, 79, 255, 0.08)' : 'rgba(1, 1, 2, 0.04)'}
+          stroke={theme === 'night' ? 'rgba(179, 79, 255, 0.58)' : 'rgba(1, 1, 2, 0.45)'}
           strokeWidth="1.35"
           strokeDasharray="3.2 3.2"
         />

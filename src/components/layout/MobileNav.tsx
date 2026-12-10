@@ -66,7 +66,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
       aria-label="Mobile navigation menu"
       className={`fixed inset-0 z-[var(--z-drawer)] flex flex-col overflow-y-auto ${
         theme === 'night'
-          ? 'df-mesh-dark text-[var(--soft-white)]'
+          ? 'df-mesh-dark text-[var(--off-white)]'
           : 'bg-[var(--bg-page)] text-[var(--text-primary)]'
       }`}
     >
@@ -112,7 +112,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
                     />
                   </button>
                   {servicesExpanded && (
-                    <ul className="mt-2 mb-3 space-y-1 border-l-2 border-[var(--border-strong)] pl-4">
+                    <ul className="mt-2 mb-3 space-y-1 border-l-2 border-[var(--violet)] pl-4">
                       {item.children.map((child) => (
                         <li key={child.path}>
                           <Link
@@ -120,7 +120,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
                             onClick={onClose}
                             className={`flex min-h-[44px] items-center text-sm font-semibold ${
                               location.pathname === child.path
-                                ? 'text-[var(--text-primary)] underline underline-offset-4'
+                                ? 'text-[var(--link-accent)] underline underline-offset-4'
                                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                             }`}
                           >
@@ -140,7 +140,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
                   to={item.path}
                   onClick={onClose}
                   className={`flex min-h-[48px] items-center text-xl font-bold ${
-                    isActive ? 'text-[var(--text-primary)] underline underline-offset-4' : 'text-current'
+                    isActive ? 'text-[var(--link-accent)] underline underline-offset-4' : 'text-current'
                   }`}
                 >
                   {item.label}

@@ -39,7 +39,7 @@ export default function GrowthMarketingPage() {
                 onClick={() => setSelectedStageId('all')}
                 className={`min-h-[44px] rounded-[10px] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] border df-interactive cursor-pointer ${
                   selectedStageId === 'all'
-                    ? 'df-gradient-accent text-[var(--deep-black)] border-transparent'
+                    ? 'df-gradient-accent text-[var(--near-black)] border-transparent'
                     : 'bg-[var(--bg-elevated)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--link-accent)]'
                 }`}
               >

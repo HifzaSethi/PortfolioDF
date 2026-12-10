@@ -137,7 +137,7 @@ export function KnowledgeEditorSection({
           type="button"
           onClick={() => void onPublish()}
           disabled={busy || !content.trim()}
-          className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--deep-black)] cursor-pointer disabled:opacity-50"
+          className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--near-black)] cursor-pointer disabled:opacity-50"
         >
           <UploadCloud aria-hidden="true" className="h-4 w-4" />
           <span>Publish Knowledge</span>

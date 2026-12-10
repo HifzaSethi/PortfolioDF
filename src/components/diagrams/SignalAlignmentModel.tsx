@@ -438,7 +438,7 @@ export function SignalAlignmentModel() {
     });
   }, []);
 
-  const ringStroke = theme === 'night' ? 'rgba(185,190,197,0.10)' : 'rgba(8,9,11,0.08)';
+  const ringStroke = theme === 'night' ? 'rgba(179,79,255,0.16)' : 'rgba(1,1,2,0.10)';
   const ariaLabel = isAligned
     ? 'Interactive signal alignment diagram showing Brand, Search, Content, Media, CX & CRM, and Offline & PR resolving along curved paths to one central Business Objective anchor'
     : 'Interactive signal alignment diagram showing Brand, Search, Content, Media, CX & CRM, and Offline & PR operating independently in disconnected positions';
@@ -447,14 +447,14 @@ export function SignalAlignmentModel() {
     () =>
       theme === 'night'
         ? {
-            backgroundColor: 'rgba(8, 9, 11, 0.92)',
-            borderColor: isAligned ? 'rgba(242, 242, 240, 0.72)' : 'rgba(185, 190, 197, 0.36)',
-            color: '#F2F2F0',
+            backgroundColor: 'rgba(1, 1, 2, 0.92)',
+            borderColor: isAligned ? '#E23389' : 'rgba(179, 79, 255, 0.36)',
+            color: '#F4F1EA',
           }
         : {
-            backgroundColor: 'rgba(255, 255, 255, 0.96)',
-            borderColor: isAligned ? '#08090B' : 'rgba(8, 9, 11, 0.38)',
-            color: '#08090B',
+            backgroundColor: 'rgba(250, 248, 244, 0.96)',
+            borderColor: isAligned ? '#E23389' : 'rgba(1, 1, 2, 0.34)',
+            color: '#010102',
           },
     [theme, isAligned]
   );
@@ -499,8 +499,8 @@ export function SignalAlignmentModel() {
           style={{
             backgroundImage:
               theme === 'night'
-                ? 'radial-gradient(ellipse 68% 64% at 50% 50%, rgba(185,190,197,0.10), rgba(125,132,143,0.04) 46%, transparent 76%)'
-                : 'radial-gradient(ellipse 68% 64% at 50% 50%, rgba(8,9,11,0.05), rgba(8,9,11,0.02) 48%, transparent 78%)',
+                ? 'radial-gradient(ellipse 68% 64% at 50% 50%, rgba(179,79,255,0.14), rgba(226,51,137,0.06) 46%, transparent 76%)'
+                : 'radial-gradient(ellipse 68% 64% at 50% 50%, rgba(179,79,255,0.08), rgba(0,87,255,0.03) 48%, transparent 78%)',
           }}
         />
 
@@ -512,8 +512,8 @@ export function SignalAlignmentModel() {
         >
           <defs>
             <linearGradient id={arcGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={theme === 'night' ? '#7D848F' : '#454A54'} />
-              <stop offset="100%" stopColor={theme === 'night' ? '#F2F2F0' : '#08090B'} />
+              <stop offset="0%" stopColor={theme === 'night' ? '#B34FFF' : '#0057FF'} />
+              <stop offset="100%" stopColor="#E23389" />
             </linearGradient>
           </defs>
 
@@ -557,8 +557,8 @@ export function SignalAlignmentModel() {
                   pulseDotRefs.current[index] = el;
                 }}
                 r="2.6"
-                fill={theme === 'night' ? '#F2F2F0' : '#08090B'}
-                stroke={theme === 'night' ? '#B9BEC5' : '#454A54'}
+                fill="#E23389"
+                stroke={theme === 'night' ? '#F4F1EA' : '#B34FFF'}
                 strokeWidth="1.1"
                 style={{ opacity: 0 }}
               />
@@ -615,7 +615,7 @@ export function SignalAlignmentModel() {
                   top: `${((initPt.y + 18) / VIEW_H) * 100}%`,
                   transform: 'translate(-50%, 0)',
                   backgroundColor:
-                    theme === 'night' ? 'rgba(8, 9, 11, 0.90)' : palette.chipBg,
+                    theme === 'night' ? 'rgba(1, 1, 2, 0.90)' : palette.chipBg,
                   borderColor: palette.chipBorder,
                   color: palette.chipText,
                   transition:

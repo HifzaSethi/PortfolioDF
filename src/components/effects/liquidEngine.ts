@@ -222,10 +222,10 @@ export function createLiquidEngine(
     clearCanvas();
 
     const isNight = currentTheme === 'night';
-    const ringRgb = isNight ? '185, 190, 197' : '23, 25, 29';
-    const specularRgb = isNight ? '242, 242, 240' : '255, 255, 255';
-    const bubbleCoreRgb = isNight ? '210, 215, 222' : '23, 25, 29';
-    const rimRgb = isNight ? '242, 242, 240' : '242, 242, 240';
+    const ringRgb = isNight ? '179, 79, 255' : '0, 87, 255';
+    const specularRgb = isNight ? '244, 241, 234' : '255, 255, 255';
+    const bubbleCoreRgb = isNight ? '226, 51, 137' : '179, 79, 255';
+    const rimRgb = isNight ? '244, 241, 234' : '1, 1, 2';
 
     // 1. Ripples (two concentric rings + faint top-left specular arc)
     for (let i = ripples.length - 1; i >= 0; i--) {
@@ -239,11 +239,11 @@ export function createLiquidEngine(
       const eased = easeOutCubic(t);
       const radius = rippleStartRadius + (rippleEndRadius - rippleStartRadius) * eased;
       const alpha = r.alpha * (1 - t) * currentIntensity;
-      if (!Number.isFinite(alpha) || alpha <= 0.004) continue;
+      if (!Number.isFinite(alpha) || !Number.isFinite(radius) || alpha <= 0.004) continue;
 
       ctx.beginPath();
       ctx.arc(r.x, r.y, radius, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(${ringRgb}, ${alpha.toFixed(3)})`;
+      ctx.strokeStyle = `rgba(${ringRgb}, ${Math.min(1, alpha).toFixed(3)})`;
       ctx.lineWidth = 1.1;
       ctx.stroke();
 
@@ -251,7 +251,7 @@ export function createLiquidEngine(
       if (innerRadius > 2.5) {
         ctx.beginPath();
         ctx.arc(r.x, r.y, innerRadius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${ringRgb}, ${(alpha * 0.62).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(${bubbleCoreRgb}, ${Math.min(1, alpha * 0.58).toFixed(3)})`;
         ctx.lineWidth = 0.85;
         ctx.stroke();
       }
@@ -259,7 +259,7 @@ export function createLiquidEngine(
       // Specular arc top-left
       ctx.beginPath();
       ctx.arc(r.x, r.y, radius, Math.PI * 1.04, Math.PI * 1.5);
-      ctx.strokeStyle = `rgba(${specularRgb}, ${(alpha * (isNight ? 1.1 : 0.85)).toFixed(3)})`;
+      ctx.strokeStyle = `rgba(${specularRgb}, ${Math.min(1, alpha * (isNight ? 0.9 : 0.75)).toFixed(3)})`;
       ctx.lineWidth = 1.3;
       ctx.stroke();
     }
@@ -275,12 +275,14 @@ export function createLiquidEngine(
       const progress = Math.max(0, Math.min(1, age / b.duration));
       const fadeIn = Math.min(1, age / 120);
       const fadeOut = 1 - Math.pow(progress, 1.35);
-      const alpha = Math.max(0, fadeIn * fadeOut) * currentIntensity;
-      if (!Number.isFinite(alpha) || alpha <= 0.005) continue;
+      const rawAlpha = Math.max(0, fadeIn * fadeOut) * currentIntensity;
+      if (!Number.isFinite(rawAlpha) || rawAlpha <= 0.005) continue;
+      const alpha = Math.min(1, rawAlpha);
 
       const sec = age / 1000;
       const bx = b.x + Math.sin(sec * 3.2 + b.phase) * b.driftX * sec;
       const by = b.y - b.vy * sec;
+      if (!Number.isFinite(bx) || !Number.isFinite(by) || !Number.isFinite(b.r) || b.r <= 0.2) continue;
 
       const grad = ctx.createRadialGradient(
         bx - b.r * 0.28,
@@ -290,14 +292,10 @@ export function createLiquidEngine(
         by,
         b.r
       );
-      grad.addColorStop(
-        0,
-        `rgba(${specularRgb}, ${(alpha * (isNight ? 0.26 : 0.22)).toFixed(3)})`
-      );
-      grad.addColorStop(
-        0.75,
-        `rgba(${bubbleCoreRgb}, ${(alpha * (isNight ? 0.1 : 0.12)).toFixed(3)})`
-      );
+      const stop0 = Math.max(0, Math.min(1, alpha * (isNight ? 0.24 : 0.20))).toFixed(3);
+      const stop1 = Math.max(0, Math.min(1, alpha * (isNight ? 0.14 : 0.12))).toFixed(3);
+      grad.addColorStop(0, `rgba(${specularRgb}, ${stop0})`);
+      grad.addColorStop(0.75, `rgba(${bubbleCoreRgb}, ${stop1})`);
       grad.addColorStop(1, `rgba(${bubbleCoreRgb}, 0)`);
 
       ctx.beginPath();
@@ -305,7 +303,7 @@ export function createLiquidEngine(
       ctx.fillStyle = grad;
       ctx.fill();
 
-      ctx.strokeStyle = `rgba(${rimRgb}, ${(alpha * (isNight ? 0.3 : 0.22)).toFixed(3)})`;
+      ctx.strokeStyle = `rgba(${rimRgb}, ${Math.min(1, alpha * (isNight ? 0.28 : 0.18)).toFixed(3)})`;
       ctx.lineWidth = 0.75;
       ctx.stroke();
 
@@ -313,7 +311,7 @@ export function createLiquidEngine(
       const dotR = Math.max(0.65, b.r * 0.22);
       ctx.beginPath();
       ctx.arc(bx - b.r * 0.34, by - b.r * 0.34, dotR, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${specularRgb}, ${(alpha * (isNight ? 0.65 : 0.55)).toFixed(3)})`;
+      ctx.fillStyle = `rgba(${specularRgb}, ${Math.min(1, alpha * (isNight ? 0.65 : 0.55)).toFixed(3)})`;
       ctx.fill();
     }
 

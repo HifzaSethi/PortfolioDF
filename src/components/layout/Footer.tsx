@@ -13,7 +13,7 @@ export function Footer() {
   const hasDirectContact = Boolean(email || phone || socialLinks.length > 0);
 
   return (
-    <footer className="relative z-20 overflow-hidden df-mesh-dark df-mesh-animate border-t border-[var(--border-dark)] text-[var(--soft-white)] py-16 sm:py-20">
+    <footer className="relative z-20 overflow-hidden df-mesh-dark df-mesh-animate border-t border-[var(--border-dark)] text-[var(--off-white)] py-16 sm:py-20">
       <Container className="relative z-20">
         <div className="grid gap-12 lg:grid-cols-12">
           {/* Brand Lockup, Positioning & Tridi Decorative Emblem */}
@@ -31,10 +31,10 @@ export function Footer() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-block rounded-[10px] border border-[var(--border-dark-strong)] bg-[var(--charcoal)] px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[var(--soft-white)]">
+              <span className="inline-block rounded-[10px] border border-[var(--violet)]/55 bg-[var(--charcoal)] px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[var(--off-white)]">
                 See the Whole Field
               </span>
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--soft-white)]/80">
+              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--off-white)]/80">
                 Performance in Context.
               </span>
             </div>
@@ -50,7 +50,7 @@ export function Footer() {
                 <li key={item.path} className="df-row">
                   <Link
                     to={item.path}
-                    className="relative z-10 flex min-h-[44px] items-center justify-between py-2 px-2 text-[var(--soft-white)]/85 hover:text-[var(--soft-white)]"
+                    className="relative z-10 flex min-h-[44px] items-center justify-between py-2 px-2 text-[var(--off-white)]/85 hover:text-[var(--off-white)]"
                   >
                     <span className="df-row-title">{item.label}</span>
                   </Link>
@@ -69,7 +69,7 @@ export function Footer() {
                 <li key={item.path} className="df-row">
                   <Link
                     to={item.path}
-                    className="relative z-10 flex min-h-[44px] items-center justify-between py-2 px-2 text-[var(--soft-white)]/85 hover:text-[var(--soft-white)]"
+                    className="relative z-10 flex min-h-[44px] items-center justify-between py-2 px-2 text-[var(--off-white)]/85 hover:text-[var(--off-white)]"
                   >
                     <span className="df-row-title">{item.label}</span>
                   </Link>
@@ -136,11 +136,11 @@ export function Footer() {
               )}
               {!hasDirectContact && (
                 <div>
-                  <dt className="font-semibold text-[var(--soft-white)]">Inquiries</dt>
+                  <dt className="font-semibold text-[var(--off-white)]">Inquiries</dt>
                   <dd className="mt-1">
                     <Link
                       to="/contact"
-                      className="df-link-sweep inline-flex min-h-[44px] items-center font-semibold text-[var(--soft-white)] hover:text-[var(--metallic-silver)]"
+                      className="df-link-sweep inline-flex min-h-[44px] items-center font-semibold text-[var(--off-white)] hover:text-[var(--violet)]"
                     >
                       Start a conversation
                     </Link>
@@ -156,7 +156,7 @@ export function Footer() {
             &copy; {year} {SITE_CONFIG.brandName} Founded {SITE_CONFIG.foundingYear} in Dubai,
             United Arab Emirates.
           </p>
-          <p className="text-xs font-bold tracking-[0.22em] text-[var(--soft-white)]">
+          <p className="text-xs font-bold tracking-[0.22em] text-[var(--off-white)]">
             {SITE_CONFIG.domainDisplay}
           </p>
         </div>

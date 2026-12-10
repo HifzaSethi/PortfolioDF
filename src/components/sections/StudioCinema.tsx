@@ -175,7 +175,7 @@ export function StudioCinema() {
     >
       {/* Cinema Stage (21:9 desktop, 16:9 mobile) */}
       <div
-        className="relative overflow-hidden rounded-[12px] border border-[var(--border-dark-strong)] bg-[var(--deep-black)]"
+        className="relative overflow-hidden rounded-[12px] border border-[var(--border-dark-strong)] bg-[var(--near-black)]"
         aria-live="off"
       >
         <div className="relative overflow-hidden aspect-video lg:aspect-[21/9]">
@@ -217,8 +217,8 @@ export function StudioCinema() {
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div className="flex h-full w-full items-start justify-between bg-[linear-gradient(135deg,#08090B_0%,#17191D_65%,#08090B_100%)] p-6 sm:p-10">
-                <p className="max-w-xl text-sm sm:text-base leading-relaxed text-[var(--metallic-silver)]">
+              <div className="flex h-full w-full items-start justify-between bg-[linear-gradient(135deg,#010102_0%,#0E0E13_65%,#010102_100%)] p-6 sm:p-10">
+                <p className="max-w-xl text-sm sm:text-base leading-relaxed text-[var(--off-white)]/85">
                   {activeDiscipline.shotDescription}
                 </p>
               </div>
@@ -231,12 +231,12 @@ export function StudioCinema() {
               <div
                 key={`lb-top-${transitionSeed}`}
                 aria-hidden="true"
-                className="df-cinema-letterbox-bar pointer-events-none absolute inset-x-0 top-0 z-20 h-[14%] origin-top bg-[#08090B]"
+                className="df-cinema-letterbox-bar pointer-events-none absolute inset-x-0 top-0 z-20 h-[14%] origin-top bg-[#010102]"
               />
               <div
                 key={`lb-bot-${transitionSeed}`}
                 aria-hidden="true"
-                className="df-cinema-letterbox-bar pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[14%] origin-bottom bg-[#08090B]"
+                className="df-cinema-letterbox-bar pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[14%] origin-bottom bg-[#010102]"
               />
             </>
           )}
@@ -249,12 +249,12 @@ export function StudioCinema() {
         </div>
 
         {/* Below stage on mobile (<sm) so 16:9 canvas is unobstructed; scrim overlay on sm+ */}
-        <div className="relative sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-0 z-30 border-t border-[var(--border-dark)] sm:border-t-0 bg-[var(--deep-black)] sm:bg-transparent sm:bg-gradient-to-t sm:from-[#08090B]/95 sm:via-[#08090B]/70 sm:to-transparent p-4 sm:p-8 sm:pt-16 text-[var(--soft-white)]">
+        <div className="relative sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-0 z-30 border-t border-[var(--border-dark)] sm:border-t-0 bg-[var(--near-black)] sm:bg-transparent sm:bg-gradient-to-t sm:from-[#010102]/95 sm:via-[#010102]/70 sm:to-transparent p-4 sm:p-8 sm:pt-16 text-[var(--off-white)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--metallic-silver)] tabular-nums">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--violet)] tabular-nums">
               {activeDiscipline.title.toUpperCase()}
             </p>
-            <p className="hidden sm:block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--soft-white)]/65 tabular-nums">
+            <p className="hidden sm:block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--off-white)]/65 tabular-nums">
               2.39:1 &middot; DF. STUDIO REEL
             </p>
           </div>
@@ -264,12 +264,12 @@ export function StudioCinema() {
             className="mt-2 max-w-3xl space-y-1.5"
           >
             <div className="overflow-hidden">
-              <h3 className="df-line-mask-rise text-xl sm:text-4xl font-extrabold tracking-tight text-[var(--soft-white)]">
+              <h3 className="df-line-mask-rise text-xl sm:text-4xl font-extrabold tracking-tight text-[var(--off-white)]">
                 {activeDiscipline.title}
               </h3>
             </div>
             <div className="overflow-hidden">
-              <p className="df-line-mask-rise text-xs sm:text-base font-medium text-[var(--soft-white)]/88">
+              <p className="df-line-mask-rise text-xs sm:text-base font-medium text-[var(--off-white)]/88">
                 {activeDiscipline.tagline}
               </p>
             </div>
@@ -300,8 +300,8 @@ export function StudioCinema() {
                   aria-hidden="true"
                   className={`block h-2 transition-[width,background-color] duration-[var(--dur-base)] ease-[var(--ease-out)] ${
                     isCurrent
-                      ? 'w-7 sm:w-9 bg-[var(--text-primary)]'
-                      : 'w-4 sm:w-5 bg-[var(--border-strong)] group-hover:bg-[var(--text-muted)]'
+                      ? 'w-7 sm:w-9 df-gradient-accent'
+                      : 'w-4 sm:w-5 bg-[var(--border-strong)] group-hover:bg-[var(--violet)]'
                   }`}
                 />
               </button>

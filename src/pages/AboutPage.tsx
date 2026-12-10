@@ -117,7 +117,7 @@ export default function AboutPage() {
       <Section surface="dark-mesh">
         <Container className="space-y-12">
           <div data-gsap="headline" className="max-w-3xl space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--metallic-silver)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--violet)]">
               The Name &ldquo;Digital Field.&rdquo;
             </p>
             <SectionHeading as="h2" size="h1" tone="dark">
@@ -128,10 +128,10 @@ export default function AboutPage() {
           <div data-gsap="stagger" className="grid gap-6 md:grid-cols-3">
             {FIELD_MEANINGS.map((meaning) => (
               <div key={meaning.aspect} data-gsap-item="" className="df-glass-dark p-4 sm:p-6 space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--metallic-silver)]">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--violet)]">
                   {meaning.aspect}
                 </p>
-                <h3 className="text-xl font-bold text-[var(--soft-white)]">{meaning.title}</h3>
+                <h3 className="text-xl font-bold text-[var(--off-white)]">{meaning.title}</h3>
                 <p className="text-sm leading-relaxed text-[var(--on-dark-muted)]">
                   {meaning.description}
                 </p>
@@ -143,14 +143,14 @@ export default function AboutPage() {
             <div className="lg:col-span-2 flex items-center gap-3">
               <span
                 aria-hidden="true"
-                className="inline-block h-3.5 w-3.5 bg-[var(--soft-white)]"
+                className="inline-block h-3.5 w-3.5 bg-[var(--magenta)] -skew-x-12"
               />
-              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--soft-white)]">
+              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--off-white)]">
                 {THE_DOT_COPY.eyebrow}
               </span>
             </div>
             <div className="lg:col-span-10 space-y-2">
-              <h3 className="text-2xl font-extrabold text-[var(--soft-white)]">
+              <h3 className="text-2xl font-extrabold text-[var(--off-white)]">
                 {THE_DOT_COPY.headline}
               </h3>
               <p className="text-base leading-relaxed text-[var(--on-dark-muted)]">

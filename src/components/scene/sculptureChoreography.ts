@@ -346,36 +346,36 @@ export interface ThemeLightingRig {
 export function getThemeLightingRig(theme: DfTheme): ThemeLightingRig {
   if (theme === 'night') {
     return {
-      keyColor: 0xf2f2f0,
-      keyIntensity: 2.35,
-      fillColor: 0xb9bec5,
-      fillIntensity: 1.05,
-      rimColor: 0xffffff,
-      rimIntensity: 2.75,
-      hemiSky: 0xe6e8ec,
-      hemiGround: 0x17191d,
+      keyColor: 0xf4f1ea,
+      keyIntensity: 2.3,
+      fillColor: 0xb34fff,
+      fillIntensity: 1.15,
+      rimColor: 0xe23389,
+      rimIntensity: 2.65,
+      hemiSky: 0xf4f1ea,
+      hemiGround: 0x0e0e13,
       hemiIntensity: 0.72,
-      exposure: 1.22,
-      silverTint: 0xd0d4da,
-      darkChromeTint: 0x17191d,
+      exposure: 1.24,
+      silverTint: 0xdad5e2,
+      darkChromeTint: 0x101016,
       wireOpacity: 0.58,
     };
   }
 
-  // Day mode (#F2F2F0): deeper crisp dark chrome contrast + luminous brushed platinum edges
+  // Day mode (#F4F1EA): crisp Near-Black chrome contrast + Electric Blue & Violet sculptural highlights
   return {
-    keyColor: 0xffffff,
-    keyIntensity: 2.05,
-    fillColor: 0xd4d8de,
-    fillIntensity: 0.92,
-    rimColor: 0xf2f2f0,
-    rimIntensity: 2.35,
-    hemiSky: 0xf2f2f0,
-    hemiGround: 0x262930,
+    keyColor: 0xf4f1ea,
+    keyIntensity: 2.1,
+    fillColor: 0x0057ff,
+    fillIntensity: 0.85,
+    rimColor: 0xb34fff,
+    rimIntensity: 2.15,
+    hemiSky: 0xf4f1ea,
+    hemiGround: 0x181822,
     hemiIntensity: 0.88,
-    exposure: 1.12,
-    silverTint: 0xb9bec5,
-    darkChromeTint: 0x121418,
-    wireOpacity: 0.42,
+    exposure: 1.14,
+    silverTint: 0xc2bdc9,
+    darkChromeTint: 0x0b0b10,
+    wireOpacity: 0.44,
   };
 }

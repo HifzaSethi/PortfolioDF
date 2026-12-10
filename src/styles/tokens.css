@@ -2,63 +2,56 @@
 [data-theme="day"] {
   color-scheme: light;
 
-  /* Dark Cinematic Luxury Brand Palette */
-  --deep-black: #08090B;
-  --charcoal: #17191D;
-  --metallic-silver: #B9BEC5;
-  --soft-white: #F2F2F0;
-
-  /* Legacy Surface Aliases aligned to Dark Cinematic Luxury Palette */
-  --off-white: #F2F2F0;
-  --near-black: #08090B;
-
-  /* Reserved ONLY for official DF Logo & Tridi brand mark assets — unused in general UI */
+  /* Official Digital Field Brand Palette */
   --violet: #B34FFF;
   --magenta: #E23389;
+  --off-white: #F4F1EA;
+  --near-black: #010102;
   --electric-blue: #0057FF;
+  --charcoal: #0E0E13;
 
-  /* Day Mode Semantic Surfaces */
-  --bg-page: #F2F2F0;
-  --bg-tint: #E6E6E3;
-  --bg-elevated: #FFFFFF;
-  --bg-card-active: #08090B;
-  --text-on-card-active: #F2F2F0;
+  /* Day Mode Semantic Surfaces (70% Off-White canvas, 15% Near-Black ink, 15% Electric Blue accent) */
+  --bg-page: #F4F1EA;
+  --bg-tint: #EAE5DC;
+  --bg-elevated: #FAF8F4;
+  --bg-card-active: #010102;
+  --text-on-card-active: #F4F1EA;
 
-  --text-primary: #08090B;
-  --text-muted: rgba(8, 9, 11, 0.72);
-  --text-subtle: rgba(8, 9, 11, 0.58);
+  --text-primary: #010102;
+  --text-muted: rgba(1, 1, 2, 0.72);
+  --text-subtle: rgba(1, 1, 2, 0.58);
 
-  --border-subtle: rgba(8, 9, 11, 0.14);
-  --border-strong: rgba(8, 9, 11, 0.46);
+  --border-subtle: rgba(1, 1, 2, 0.14);
+  --border-strong: rgba(1, 1, 2, 0.44);
 
-  /* Accessible Accent Links & Eyebrows on Day Surface (monochrome luxury; underline link affordance) */
-  --link-accent: #08090B;
-  --eyebrow-magenta: #08090B;
-  --eyebrow-blue: rgba(8, 9, 11, 0.72);
+  /* Accessible Accent Links & Eyebrows on Day Surface */
+  --link-accent: #0057FF;
+  --eyebrow-magenta: #010102;
+  --eyebrow-blue: #0057FF;
 
   /* Functional States */
   --status-error: #B42318;
-  --status-success: #08090B;
+  --status-success: #0057FF;
 
   /* Header & Controls */
-  --header-bg: rgba(242, 242, 240, 0.90);
-  --input-bg: #FFFFFF;
-  --input-text: #08090B;
+  --header-bg: rgba(244, 241, 234, 0.90);
+  --input-bg: #FAF8F4;
+  --input-text: #010102;
   --pattern-opacity-surface: 0.045;
-  --pattern-opacity-mesh: 0.08;
+  --pattern-opacity-mesh: 0.085;
 
   /* Always-Dark Mesh Constants (Hero sections, Footer, Intelligence bands) */
-  --dark-surface: #17191D;
-  --dark-glass: rgba(23, 25, 29, 0.72);
-  --border-dark: rgba(185, 190, 197, 0.16);
-  --border-dark-strong: rgba(185, 190, 197, 0.48);
-  --on-dark-muted: rgba(185, 190, 197, 0.85);
-  --on-dark-subtle: rgba(185, 190, 197, 0.65);
+  --dark-surface: #0D0D12;
+  --dark-glass: rgba(1, 1, 2, 0.78);
+  --border-dark: rgba(244, 241, 234, 0.16);
+  --border-dark-strong: rgba(179, 79, 255, 0.48);
+  --on-dark-muted: rgba(244, 241, 234, 0.80);
+  --on-dark-subtle: rgba(244, 241, 234, 0.62);
 
-  /* Neutral Metallic Tints (preserved token names, monochrome values) */
-  --violet-soft: rgba(8, 9, 11, 0.06);
-  --magenta-soft: rgba(8, 9, 11, 0.06);
-  --blue-soft: rgba(8, 9, 11, 0.05);
+  /* Brand Soft Tints */
+  --violet-soft: rgba(179, 79, 255, 0.10);
+  --magenta-soft: rgba(226, 51, 137, 0.10);
+  --blue-soft: rgba(0, 87, 255, 0.09);
 
   /* Brand Aliases mapped dynamically for theme consistency */
   --ink: var(--text-primary);
@@ -116,17 +109,17 @@
   --tilt-max: 5deg;
   --stagger: 60ms;
   --lift: -4px;
-  --ring-ambient-opacity: 0.35;
-  --glow-violet: rgba(8, 9, 11, 0.08);
-  --glow-magenta: rgba(8, 9, 11, 0.06);
-  --shadow-lift: 0 10px 26px rgba(8, 9, 11, 0.09),
-                 0 0 0 1px rgba(8, 9, 11, 0.16);
+  --ring-ambient-opacity: 0.42;
+  --glow-violet: rgba(179, 79, 255, 0.18);
+  --glow-magenta: rgba(226, 51, 137, 0.14);
+  --shadow-lift: 0 12px 28px rgba(1, 1, 2, 0.08),
+                 0 0 0 1px rgba(179, 79, 255, 0.24);
 
   /* Elevation & Focus */
-  --shadow-subtle: 0 2px 4px rgba(8, 9, 11, 0.05),
-                   0 12px 32px rgba(8, 9, 11, 0.05);
-  --focus-color: #08090B;
-  --focus-ring: 0 0 0 2px #08090B;
+  --shadow-subtle: 0 2px 4px rgba(1, 1, 2, 0.04),
+                   0 12px 32px rgba(1, 1, 2, 0.05);
+  --focus-color: #0057FF;
+  --focus-ring: 0 0 0 2px #0057FF;
 
   /* Z-index Scale */
   --z-base: 1;
@@ -141,49 +134,49 @@
 [data-theme="night"] {
   color-scheme: dark;
 
-  --bg-page: #08090B;
-  --bg-tint: #101114;
-  --bg-elevated: #17191D;
-  --bg-card-active: color-mix(in srgb, #B9BEC5 14%, #17191D);
-  --text-on-card-active: #F2F2F0;
+  --bg-page: #010102;
+  --bg-tint: #09090D;
+  --bg-elevated: #0E0E13;
+  --bg-card-active: color-mix(in srgb, #B34FFF 14%, #0E0E13);
+  --text-on-card-active: #F4F1EA;
 
-  --text-primary: #F2F2F0;
-  --text-muted: rgba(185, 190, 197, 0.85);
-  --text-subtle: rgba(185, 190, 197, 0.65);
+  --text-primary: #F4F1EA;
+  --text-muted: rgba(244, 241, 234, 0.80);
+  --text-subtle: rgba(244, 241, 234, 0.62);
 
-  --border-subtle: rgba(185, 190, 197, 0.16);
-  --border-strong: rgba(185, 190, 197, 0.48);
+  --border-subtle: rgba(244, 241, 234, 0.15);
+  --border-strong: rgba(226, 51, 137, 0.45);
 
   /* Accessible Accent Links & Eyebrows on Night Surface */
-  --link-accent: #F2F2F0;
-  --eyebrow-magenta: #F2F2F0;
-  --eyebrow-blue: #B9BEC5;
+  --link-accent: #E23389;
+  --eyebrow-magenta: #E23389;
+  --eyebrow-blue: #B34FFF;
 
   /* Functional States */
   --status-error: #E5484D;
-  --status-success: #F2F2F0;
+  --status-success: #B34FFF;
 
   /* Header & Controls */
-  --header-bg: rgba(8, 9, 11, 0.88);
-  --input-bg: #17191D;
-  --input-text: #F2F2F0;
+  --header-bg: rgba(1, 1, 2, 0.88);
+  --input-bg: #0E0E13;
+  --input-text: #F4F1EA;
   --pattern-opacity-surface: 0.075;
-  --pattern-opacity-mesh: 0.11;
+  --pattern-opacity-mesh: 0.12;
 
-  --ring-ambient-opacity: 0.45;
-  --glow-violet: rgba(185, 190, 197, 0.16);
-  --glow-magenta: rgba(242, 242, 240, 0.12);
-  --shadow-lift: 0 16px 36px rgba(0, 0, 0, 0.72),
-                 0 0 0 1px rgba(185, 190, 197, 0.24),
-                 0 0 24px rgba(185, 190, 197, 0.10);
+  --ring-ambient-opacity: 0.55;
+  --glow-violet: rgba(179, 79, 255, 0.24);
+  --glow-magenta: rgba(226, 51, 137, 0.18);
+  --shadow-lift: 0 16px 36px rgba(1, 1, 2, 0.78),
+                 0 0 0 1px rgba(179, 79, 255, 0.30),
+                 0 0 28px rgba(226, 51, 137, 0.14);
 
-  --shadow-subtle: 0 4px 20px rgba(0, 0, 0, 0.65),
-                   0 0 0 1px rgba(185, 190, 197, 0.08);
+  --shadow-subtle: 0 4px 20px rgba(1, 1, 2, 0.68),
+                   0 0 0 1px rgba(244, 241, 234, 0.09);
 
-  --focus-color: #F2F2F0;
-  --focus-ring: 0 0 0 2px #F2F2F0;
+  --focus-color: #B34FFF;
+  --focus-ring: 0 0 0 2px #B34FFF;
 
-  --violet-soft: rgba(185, 190, 197, 0.14);
-  --magenta-soft: rgba(185, 190, 197, 0.14);
-  --blue-soft: rgba(185, 190, 197, 0.12);
+  --violet-soft: rgba(179, 79, 255, 0.15);
+  --magenta-soft: rgba(226, 51, 137, 0.15);
+  --blue-soft: rgba(0, 87, 255, 0.18);
 }

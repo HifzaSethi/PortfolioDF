@@ -19,7 +19,7 @@ function syncThemeMeta(theme: DfTheme) {
   document.documentElement.setAttribute('data-theme', theme);
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) {
-    meta.content = theme === 'night' ? '#08090B' : '#F2F2F0';
+    meta.content = theme === 'night' ? '#010102' : '#F4F1EA';
   }
 }
 

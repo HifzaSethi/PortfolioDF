@@ -23,8 +23,8 @@ const LANES: LaneDef[] = [
     sparkPath: 'M 4 20 L 14 14 L 22 17 L 32 7 L 42 11',
     durationSec: 4.1,
     delaySec: 0,
-    accentDay: '#08090B',
-    accentNight: '#F2F2F0',
+    accentDay: '#0057FF',
+    accentNight: '#0057FF',
     showDeadEndPulse: true,
   },
   {
@@ -33,8 +33,8 @@ const LANES: LaneDef[] = [
     sparkPath: 'M 4 22 L 15 19 L 25 12 L 33 14 L 42 6',
     durationSec: 5.3,
     delaySec: 0.7,
-    accentDay: '#17191D',
-    accentNight: '#B9BEC5',
+    accentDay: '#9A36EB',
+    accentNight: '#B34FFF',
     showDeadEndPulse: true,
   },
   {
@@ -43,8 +43,8 @@ const LANES: LaneDef[] = [
     sparkPath: 'M 4 15 L 13 9 L 23 18 L 34 10 L 42 13',
     durationSec: 3.7,
     delaySec: 1.4,
-    accentDay: '#454A54',
-    accentNight: '#7D848F',
+    accentDay: '#E23389',
+    accentNight: '#E23389',
     showDeadEndPulse: true,
   },
   {
@@ -53,8 +53,8 @@ const LANES: LaneDef[] = [
     sparkPath: 'M 4 19 L 13 15 L 22 10 L 32 16 L 42 8',
     durationSec: 6.2,
     delaySec: 0.4,
-    accentDay: '#17191D',
-    accentNight: '#B9BEC5',
+    accentDay: '#010102',
+    accentNight: '#F4F1EA',
     showDeadEndPulse: true,
   },
   {
@@ -63,8 +63,8 @@ const LANES: LaneDef[] = [
     sparkPath: 'M 4 12 L 14 17 L 24 8 L 34 15 L 42 9',
     durationSec: 4.8,
     delaySec: 1.9,
-    accentDay: '#08090B',
-    accentNight: '#F2F2F0',
+    accentDay: '#0057FF',
+    accentNight: '#B34FFF',
     showDeadEndPulse: false,
   },
 ];
@@ -78,7 +78,7 @@ export function SiloedChannelsDiagram() {
   const pageVisible = usePageVisible();
 
   const isPaused = reducedMotion || !hasEntered || !inViewActive || !pageVisible;
-  const wallStroke = theme === 'night' ? 'rgba(185,190,197,0.22)' : 'rgba(8,9,11,0.20)';
+  const wallStroke = theme === 'night' ? 'rgba(179,79,255,0.22)' : 'rgba(1,1,2,0.18)';
 
   return (
     <div
@@ -144,7 +144,7 @@ export function SiloedChannelsDiagram() {
                 {/* Dead-end pulse rising toward dashed boundary and fading before crossing */}
                 {lane.showDeadEndPulse && (
                   <span
-                    className="df-silo-deadend pointer-events-none absolute right-0.5 sm:right-1.5 top-5 h-1.5 w-1.5 bg-[var(--metallic-silver)]"
+                    className="df-silo-deadend pointer-events-none absolute right-0.5 sm:right-1.5 top-5 h-1.5 w-1.5 bg-[var(--magenta)]"
                   />
                 )}
 
