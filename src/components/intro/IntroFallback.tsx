@@ -206,7 +206,7 @@ export function IntroFallback({
       onPointerCancel={() => {
         stateRef.current.isDragging = false;
       }}
-      className={`relative h-full w-full flex items-start justify-center cursor-grab active:cursor-grabbing select-none focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] transition-all duration-500 ${
+      className={`relative h-full w-full flex items-start justify-center cursor-grab active:cursor-grabbing select-none focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] transition-all duration-[var(--dur-slow)] ease-[var(--ease-out)] ${
         isOpening ? 'opacity-0 scale-110' : 'opacity-100 scale-100'
       }`}
       style={{
@@ -215,14 +215,18 @@ export function IntroFallback({
         paddingTop: 'clamp(3.25rem, 12dvh, 7.5rem)',
       }}
     >
-      {/* Radial glow contact halo */}
+      {/* Radial glow contact halo & architectural meridian ring */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-[18%] h-52 w-72 rounded-full opacity-50 blur-3xl"
+        className="pointer-events-none absolute top-[18%] h-52 w-72 rounded-full opacity-45 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle at 38% 60%, rgba(179,79,255,0.42), transparent 65%), radial-gradient(circle at 66% 42%, rgba(226,51,137,0.34), transparent 65%)',
+            'radial-gradient(circle at 38% 60%, rgba(185,190,197,0.3), transparent 65%), radial-gradient(circle at 66% 42%, rgba(242,242,240,0.18), transparent 65%)',
         }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[15%] h-64 w-64 sm:h-80 sm:w-80 rounded-full border border-[rgba(185,190,197,0.18)]"
       />
 
       <div
@@ -246,8 +250,8 @@ export function IntroFallback({
                 transform: `translateZ(${z.toFixed(1)}px)`,
                 opacity: isFront ? 1 : 0.1 + t * 0.28,
                 filter: isFront
-                  ? 'drop-shadow(0 0 18px rgba(179,79,255,0.38))'
-                  : 'brightness(0.42) drop-shadow(0 0 8px rgba(179,79,255,0.22))',
+                  ? 'drop-shadow(0 0 18px rgba(185,190,197,0.32))'
+                  : 'brightness(0.42) drop-shadow(0 0 8px rgba(185,190,197,0.18))',
               }}
             />
           );

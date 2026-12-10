@@ -41,9 +41,9 @@ export function UsageSection({ rows, providers, busy, onRefresh }: UsageSectionP
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <BarChart3 aria-hidden="true" className="h-4 w-4 text-[var(--eyebrow-blue)]" />
+            <BarChart3 aria-hidden="true" className="h-4 w-4 text-[var(--text-primary)]" />
             <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-              7. Usage (Last 30 Days)
+              Usage (Last 30 Days)
             </h2>
           </div>
           <p className="text-xs text-[var(--text-muted)]">
@@ -65,7 +65,7 @@ export function UsageSection({ rows, providers, busy, onRefresh }: UsageSectionP
       {/* KPI Totals */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="border border-[var(--border-subtle)] bg-[var(--bg-tint)] p-3.5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
             Requests
           </p>
           <p className="mt-1 text-2xl font-extrabold tabular-nums text-[var(--text-primary)]">
@@ -74,7 +74,7 @@ export function UsageSection({ rows, providers, busy, onRefresh }: UsageSectionP
         </div>
 
         <div className="border border-[var(--border-subtle)] bg-[var(--bg-tint)] p-3.5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
             Errors
           </p>
           <p className="mt-1 text-2xl font-extrabold tabular-nums text-[var(--text-primary)]">
@@ -83,7 +83,7 @@ export function UsageSection({ rows, providers, busy, onRefresh }: UsageSectionP
         </div>
 
         <div className="border border-[var(--border-subtle)] bg-[var(--bg-tint)] p-3.5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
             Input / Output Tokens
           </p>
           <p className="mt-1 text-lg font-extrabold tabular-nums text-[var(--text-primary)]">
@@ -92,8 +92,8 @@ export function UsageSection({ rows, providers, busy, onRefresh }: UsageSectionP
         </div>
 
         {totals.hasAnyPricing && (
-          <div className="border border-[var(--electric-blue)] bg-[var(--blue-soft)] p-3.5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--eyebrow-blue)]">
+          <div className="border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3.5">
+            <p className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
               Estimated Cost (estimate only)
             </p>
             <p className="mt-1 text-2xl font-extrabold tabular-nums text-[var(--text-primary)]">
@@ -111,7 +111,7 @@ export function UsageSection({ rows, providers, busy, onRefresh }: UsageSectionP
         <div className="overflow-x-auto border border-[var(--border-strong)]">
           <table className="w-full min-w-[600px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[var(--border-strong)] bg-[var(--bg-tint)] text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              <tr className="border-b border-[var(--border-strong)] bg-[var(--bg-tint)] text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
                 <th className="px-3 py-2.5">Date (UTC)</th>
                 <th className="px-3 py-2.5">Provider</th>
                 <th className="px-3 py-2.5">Model</th>

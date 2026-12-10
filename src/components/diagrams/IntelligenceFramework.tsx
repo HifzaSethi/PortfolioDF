@@ -234,12 +234,12 @@ export function IntelligenceFramework() {
       <div className={isScrubbing ? 'lg:sticky lg:top-[84px] space-y-5' : 'space-y-6'}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--magenta)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--metallic-silver)]">
               THE DF. INTELLIGENCE FRAMEWORK™
             </p>
-            <p className="mt-1.5 max-w-2xl text-lg font-semibold text-[var(--off-white)]">
+            <h2 className="mt-1.5 max-w-2xl text-lg font-semibold text-[var(--soft-white)]">
               Most agencies provide reporting. DF. provides intelligence.
-            </p>
+            </h2>
           </div>
           <p className="text-xs max-w-sm text-[var(--on-dark-muted)]">
             The operating idea behind every strategy, campaign, report, and recommendation we
@@ -259,13 +259,13 @@ export function IntelligenceFramework() {
         />
 
         {/* Connected Stage SVG Rail & Travelling Light Comet */}
-        <div className="hidden md:block -mb-2 px-6" aria-hidden="true">
+        <div className="hidden md:block mb-1 px-6" aria-hidden="true">
           <svg className="w-full h-5 overflow-visible" viewBox="0 0 800 20" preserveAspectRatio="none">
             <defs>
               <linearGradient id="df-rail-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#B34FFF" />
-                <stop offset="55%" stopColor="#E23389" />
-                <stop offset="100%" stopColor="#0057FF" />
+                <stop offset="0%" stopColor="#7D848F" />
+                <stop offset="55%" stopColor="#B9BEC5" />
+                <stop offset="100%" stopColor="#F2F2F0" />
               </linearGradient>
             </defs>
             <line
@@ -273,7 +273,7 @@ export function IntelligenceFramework() {
               y1="10"
               x2="700"
               y2="10"
-              stroke="rgba(244,241,234,0.16)"
+              stroke="rgba(185,190,197,0.18)"
               strokeWidth="2"
             />
             <line
@@ -295,8 +295,8 @@ export function IntelligenceFramework() {
                   cx={cx}
                   cy="10"
                   r={isCurr ? 5 : 3.5}
-                  fill={isCurr ? '#E23389' : isPast ? '#B34FFF' : 'rgba(244,241,234,0.3)'}
-                  fillOpacity={isCurr ? 1 : isPast ? 0.55 : 0.4}
+                  fill={isCurr ? '#F2F2F0' : isPast ? '#B9BEC5' : 'rgba(185,190,197,0.32)'}
+                  fillOpacity={isCurr ? 1 : isPast ? 0.72 : 0.45}
                 />
               );
             })}
@@ -307,8 +307,8 @@ export function IntelligenceFramework() {
                   cx="172"
                   cy="10"
                   r={cometBurst ? 13 : 8}
-                  fill="#B34FFF"
-                  fillOpacity={cometBurst ? 0.45 : 0.25}
+                  fill="#B9BEC5"
+                  fillOpacity={cometBurst ? 0.35 : 0.18}
                   style={{ transition: 'r 260ms ease, fill-opacity 260ms ease' }}
                 />
                 <circle
@@ -316,14 +316,14 @@ export function IntelligenceFramework() {
                   cx="172"
                   cy="10"
                   r="4"
-                  fill="#F4F1EA"
+                  fill="#F2F2F0"
                 />
               </>
             )}
           </svg>
         </div>
 
-        {/* 4-Stage Interactive Sequence (F7: hover highlights only, click/keys switch) */}
+        {/* 4-Stage Interactive Sequence */}
         <div
           role="tablist"
           aria-label="DF. Intelligence Framework stages"
@@ -344,42 +344,42 @@ export function IntelligenceFramework() {
                 onClick={() => selectStage(idx)}
                 onKeyDown={(e) => handleKeyDown(e, idx)}
                 data-spotlight=""
-                className={`group relative text-left p-4 sm:p-5 df-interactive df-glass-dark transition-opacity duration-200 ${
+                className={`group relative text-left p-4 sm:p-5 df-interactive df-glass-dark transition-opacity duration-[var(--dur-fast)] ease-[var(--ease-out)] ${
                   isActive
-                    ? 'border-[var(--magenta)] bg-[color-mix(in_srgb,var(--electric-blue)_16%,var(--near-black))] opacity-100 shadow-[0_0_24px_var(--glow-violet)]'
+                    ? 'border-[var(--soft-white)] bg-[color-mix(in_srgb,var(--metallic-silver)_14%,var(--deep-black))] opacity-100 shadow-[0_0_24px_rgba(185,190,197,0.14)]'
                     : isCompleted
-                      ? 'opacity-70 hover:opacity-95 border-[var(--violet)]/40'
-                      : 'opacity-45 hover:opacity-85'
+                      ? 'opacity-75 hover:opacity-95 border-[var(--border-dark-strong)]'
+                      : 'opacity-50 hover:opacity-85'
                 }`}
               >
-                <div className="flex items-center justify-between text-xs font-bold tabular-nums">
+                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] tabular-nums">
                   <span
                     className={
                       isActive
-                        ? 'text-[var(--magenta)] drop-shadow-[0_0_8px_var(--glow-magenta)]'
+                        ? 'text-[var(--soft-white)]'
                         : isCompleted
-                          ? 'text-[var(--violet)]'
+                          ? 'text-[var(--metallic-silver)]'
                           : 'text-[var(--on-dark-subtle)]'
                     }
                   >
-                    0{idx + 1}
+                    Stage {idx + 1}
                   </span>
                   <span
-                    className={`h-1.5 w-4 df-slant-block ${
+                    className={`h-1.5 w-4 ${
                       isActive
-                        ? 'bg-[var(--magenta)]'
+                        ? 'bg-[var(--soft-white)]'
                         : isCompleted
-                          ? 'bg-[var(--violet)]/60'
+                          ? 'bg-[var(--metallic-silver)]/60'
                           : 'bg-[var(--on-dark-subtle)]/30'
                     }`}
                     aria-hidden="true"
                   />
                 </div>
 
-                <p className="mt-3 text-lg sm:text-xl font-extrabold tracking-tight text-[var(--off-white)]">
+                <p className="mt-3 text-lg sm:text-xl font-extrabold tracking-tight text-[var(--soft-white)]">
                   {stage.label}
                 </p>
-                <p className="mt-1 text-xs sm:text-sm font-semibold text-[var(--violet)]">
+                <p className="mt-1 text-xs sm:text-sm font-semibold text-[var(--metallic-silver)]">
                   {stage.question}
                 </p>
               </button>
@@ -387,7 +387,7 @@ export function IntelligenceFramework() {
           })}
         </div>
 
-        {/* Active Stage Detail (240ms crossfade keyed cleanly by stage id) */}
+        {/* Active Stage Detail */}
         <div
           id="intel-stage-panel"
           role="tabpanel"
@@ -399,9 +399,9 @@ export function IntelligenceFramework() {
             className="df-panel-crossfade space-y-1.5 max-w-2xl"
           >
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--on-dark-subtle)]">
-              Stage 0{activeIndex + 1} · {current.label}
+              Stage {activeIndex + 1} · {current.label}
             </p>
-            <h3 className="text-xl sm:text-2xl font-bold text-[var(--off-white)]">
+            <h3 className="text-xl sm:text-2xl font-bold text-[var(--soft-white)]">
               {current.question}
             </h3>
             <p className="text-sm sm:text-base leading-relaxed text-[var(--on-dark-muted)]">
@@ -415,14 +415,14 @@ export function IntelligenceFramework() {
               onClick={() =>
                 selectStage((activeIndex - 1 + INTELLIGENCE_STAGES.length) % INTELLIGENCE_STAGES.length)
               }
-              className="min-h-[44px] px-4 py-2 border border-[var(--border-dark-strong)] text-xs font-semibold text-[var(--off-white)] hover:border-[var(--electric-blue)] df-interactive"
+              className="min-h-[44px] rounded-[10px] px-4 py-2 border border-[var(--border-dark-strong)] text-xs font-semibold text-[var(--soft-white)] hover:border-[var(--soft-white)] df-interactive cursor-pointer"
             >
               Previous
             </button>
             <button
               type="button"
               onClick={() => selectStage((activeIndex + 1) % INTELLIGENCE_STAGES.length)}
-              className="min-h-[44px] px-4 py-2 bg-[var(--electric-blue)] text-xs font-semibold text-[var(--off-white)] hover:opacity-90 df-interactive"
+              className="min-h-[44px] rounded-[10px] px-4 py-2 bg-[var(--soft-white)] text-xs font-semibold text-[var(--deep-black)] hover:bg-[var(--metallic-silver)] df-interactive cursor-pointer"
             >
               Next Stage
             </button>

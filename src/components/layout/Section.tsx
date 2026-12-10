@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { useTheme } from '../../hooks/useTheme';
-import { BrandPattern } from '../brand/BrandPattern';
 import { useInView } from '../../hooks/useInView';
 
 export type SectionSurface =
@@ -15,7 +14,6 @@ interface SectionProps {
   id?: string;
   surface?: SectionSurface;
   compact?: boolean;
-  withPattern?: boolean;
   reveal?: boolean | 'rise' | 'slant-wipe' | 'fade';
   className?: string;
   children: ReactNode;
@@ -24,16 +22,15 @@ interface SectionProps {
 const SURFACE_CLASSES: Record<Exclude<SectionSurface, 'hero-adaptive'>, string> = {
   'off-white': 'df-surface-page text-[var(--text-primary)]',
   tint: 'bg-[var(--bg-tint)] df-night-mesh-subtle text-[var(--text-primary)]',
-  'dark-mesh': 'df-mesh-dark df-mesh-animate text-[var(--off-white)]',
-  'hospitality-mesh': 'df-mesh-hospitality df-mesh-animate text-[var(--off-white)]',
-  'near-black': 'bg-[var(--near-black)] text-[var(--off-white)]',
+  'dark-mesh': 'df-mesh-dark df-mesh-animate text-[var(--soft-white)]',
+  'hospitality-mesh': 'df-mesh-hospitality df-mesh-animate text-[var(--soft-white)]',
+  'near-black': 'bg-[var(--deep-black)] text-[var(--soft-white)]',
 };
 
 export function Section({
   id,
   surface = 'off-white',
   compact = false,
-  withPattern = false,
   reveal = false,
   className = '',
   children,
@@ -45,16 +42,9 @@ export function Section({
   const surfaceClass =
     surface === 'hero-adaptive'
       ? theme === 'night'
-        ? 'df-mesh-dark df-mesh-animate text-[var(--off-white)]'
+        ? 'df-mesh-dark df-mesh-animate text-[var(--soft-white)]'
         : 'df-mesh-day text-[var(--text-primary)]'
       : SURFACE_CLASSES[surface];
-
-  const isDarkSurface =
-    surface === 'dark-mesh' ||
-    surface === 'hospitality-mesh' ||
-    surface === 'near-black' ||
-    (surface === 'hero-adaptive' && theme === 'night') ||
-    theme === 'night';
 
   return (
     <section
@@ -65,8 +55,27 @@ export function Section({
         compact ? 'py-[var(--section-py-compact)]' : 'py-[var(--section-py)]'
       } ${revealVariant ? `df-reveal ${isInView ? 'is-visible' : ''}` : ''} ${className}`}
     >
-      {withPattern && <BrandPattern tone={isDarkSurface ? 'dark' : 'light'} />}
-      <div className="relative z-10 w-full">{children}</div>
+      <div className="relative z-20 w-full">{children}</div>
     </section>
+  );
+}
+
+export function TextReveal({
+  className = '',
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  const { ref, isInView } = useInView<HTMLDivElement>({ threshold: 0.12, once: true });
+
+  return (
+    <div
+      ref={ref}
+      data-reveal="rise"
+      className={`${isInView ? 'is-visible' : ''} ${className}`}
+    >
+      {children}
+    </div>
   );
 }

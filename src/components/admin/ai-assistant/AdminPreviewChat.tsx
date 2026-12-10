@@ -134,9 +134,9 @@ export function AdminPreviewChat({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <MessageSquare aria-hidden="true" className="h-4 w-4 text-[var(--eyebrow-magenta)]" />
+            <MessageSquare aria-hidden="true" className="h-4 w-4 text-[var(--text-primary)]" />
             <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-              8. Try It (Admin-Only Test Chat)
+              Test Assistant (Admin Preview)
             </h2>
           </div>
           <p className="text-xs text-[var(--text-muted)]">
@@ -152,7 +152,7 @@ export function AdminPreviewChat({
               setMessages([]);
               setError(null);
             }}
-            className="inline-flex min-h-[40px] items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer"
           >
             <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
             <span>Clear chat</span>
@@ -209,10 +209,10 @@ export function AdminPreviewChat({
                   key={msg.id}
                   className={`space-y-1 ${msg.role === 'user' ? 'text-right' : 'text-left'}`}
                 >
-                  <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)] justify-between">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-muted)] justify-between">
                     <span>{msg.role === 'user' ? 'Admin prompt' : 'Assistant reply'}</span>
                     {msg.answeredBy && (
-                      <span className="border border-[var(--border-strong)] bg-[var(--bg-tint)] px-1.5 py-0.5 font-mono text-[10px] normal-case text-[var(--text-primary)]">
+                      <span className="border border-[var(--border-strong)] bg-[var(--bg-tint)] px-1.5 py-0.5 font-mono text-xs normal-case text-[var(--text-primary)]">
                         Answered by: {msg.answeredBy}
                       </span>
                     )}
@@ -220,7 +220,7 @@ export function AdminPreviewChat({
                   <div
                     className={`inline-block max-w-full border px-3.5 py-2.5 text-left text-xs leading-relaxed whitespace-pre-wrap break-words ${
                       msg.role === 'user'
-                        ? 'border-[var(--violet)] bg-[var(--violet-soft)] text-[var(--text-primary)]'
+                        ? 'border-[var(--text-primary)] bg-[var(--bg-tint)] text-[var(--text-primary)]'
                         : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
                     }`}
                   >
@@ -234,7 +234,7 @@ export function AdminPreviewChat({
           {error && (
             <div
               role="alert"
-              className="border border-[var(--magenta)] bg-[var(--magenta-soft)] p-3 text-xs font-semibold text-[var(--text-primary)]"
+              className="border border-[var(--status-error)] bg-[var(--bg-tint)] p-3 text-xs font-semibold text-[var(--status-error)]"
             >
               {error}
             </div>
@@ -262,7 +262,7 @@ export function AdminPreviewChat({
                 type="button"
                 onClick={() => abortRef.current?.abort()}
                 aria-label="Stop test response"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[var(--magenta)] bg-[var(--magenta)] px-3 text-xs font-bold text-[var(--near-black)] cursor-pointer"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[var(--text-primary)] bg-[var(--text-primary)] px-3 text-xs font-bold text-[var(--bg-page)] cursor-pointer"
               >
                 <Square aria-hidden="true" className="h-4 w-4 fill-current" />
               </button>
@@ -272,7 +272,7 @@ export function AdminPreviewChat({
                 onClick={() => void handleSend()}
                 disabled={!draft.trim()}
                 aria-label="Send test message"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center df-gradient-accent px-4 text-xs font-bold text-[var(--near-black)] cursor-pointer disabled:opacity-40"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center df-gradient-accent px-4 text-xs font-bold text-[var(--deep-black)] cursor-pointer disabled:opacity-40"
               >
                 <Send aria-hidden="true" className="h-4 w-4" />
               </button>

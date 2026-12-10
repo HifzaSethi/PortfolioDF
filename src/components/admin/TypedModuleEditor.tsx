@@ -38,13 +38,13 @@ interface TypedModuleEditorProps<T extends object> {
 }
 
 const INPUT_CLASS =
-  'w-full min-h-[44px] border border-[var(--border-strong)] bg-[var(--input-bg)] px-3.5 py-2.5 text-sm text-[var(--input-text)] placeholder:text-[var(--text-subtle)] df-input-focus focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] focus-visible:outline-offset-2';
+  'w-full min-h-[44px] border border-[var(--border-strong)] bg-[var(--input-bg)] px-3.5 py-2.5 text-sm text-[var(--input-text)] placeholder:text-[var(--text-subtle)] df-input-focus focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2';
 
 const TEXTAREA_CLASS =
-  'w-full border border-[var(--border-strong)] bg-[var(--input-bg)] px-3.5 py-2.5 text-sm text-[var(--input-text)] placeholder:text-[var(--text-subtle)] df-input-focus focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] focus-visible:outline-offset-2';
+  'w-full border border-[var(--border-strong)] bg-[var(--input-bg)] px-3.5 py-2.5 text-sm text-[var(--input-text)] placeholder:text-[var(--text-subtle)] df-input-focus focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2';
 
 const ACTION_BTN_CLASS =
-  'inline-flex min-h-[40px] min-w-[40px] items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
+  'inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
 
 function cloneDeep<V>(val: V): V {
   return JSON.parse(JSON.stringify(val)) as V;
@@ -210,7 +210,7 @@ function ImageFieldEditor({
               setUploadError(null);
               onChange({ src: null, alt: value.alt });
             }}
-            className="inline-flex min-h-[36px] items-center gap-1.5 border border-[var(--border-strong)] px-2.5 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--magenta)] hover:text-[var(--eyebrow-magenta)] cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--border-strong)] px-3 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--status-error)] hover:text-[var(--status-error)] cursor-pointer"
           >
             <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
             <span>Remove Photo</span>
@@ -223,10 +223,10 @@ function ImageFieldEditor({
           <img
             src={previewUrl}
             alt={value.alt || label}
-            className="h-24 w-20 shrink-0 object-cover border border-[var(--border-strong)] bg-[var(--near-black)]"
+            className="h-24 w-20 shrink-0 object-cover border border-[var(--border-strong)] bg-[var(--deep-black)]"
           />
         ) : (
-          <div className="flex h-24 w-20 shrink-0 items-center justify-center border border-dashed border-[var(--border-strong)] text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-subtle)] text-center px-1">
+          <div className="flex h-24 w-20 shrink-0 items-center justify-center border border-dashed border-[var(--border-strong)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-subtle)] text-center px-1">
             Brand Art
           </div>
         )}
@@ -235,7 +235,7 @@ function ImageFieldEditor({
           <div>
             <label
               htmlFor={`${inputId}-file`}
-              className="inline-flex min-h-[40px] items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer"
             >
               <Upload aria-hidden="true" className="h-3.5 w-3.5" />
               <span>{uploading ? 'Uploading...' : value.src ? 'Replace Photo' : 'Upload Photo'}</span>
@@ -257,7 +257,7 @@ function ImageFieldEditor({
           <div className="space-y-1">
             <label
               htmlFor={`${inputId}-alt`}
-              className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]"
+              className="block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]"
             >
               Alt Description
             </label>
@@ -275,7 +275,7 @@ function ImageFieldEditor({
 
       {hint && <p className="text-xs text-[var(--text-muted)]">{hint}</p>}
       {uploadError && (
-        <p role="alert" className="text-xs font-semibold text-[var(--magenta)]">
+        <p role="alert" className="text-xs font-semibold text-[var(--status-error)]">
           {uploadError}
         </p>
       )}
@@ -398,9 +398,9 @@ export function TypedModuleEditor<T extends object>({
       return (
         <fieldset
           key={pathKey}
-          className="df-card-surface df-ambient p-4 sm:p-6 space-y-5"
+          className="df-card-surface p-4 sm:p-6 space-y-5"
         >
-          <legend className="px-1 text-xs font-bold uppercase tracking-[0.16em] text-[var(--eyebrow-magenta)]">
+          <legend className="px-1 text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-primary)]">
             {field.label}
           </legend>
           <div className="space-y-5">
@@ -424,7 +424,7 @@ export function TypedModuleEditor<T extends object>({
             <button
               type="button"
               onClick={() => updateValue(setValueAtPath(formValue, path, [...items, '']))}
-              className="inline-flex min-h-[40px] items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer"
             >
               <Plus aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Add item</span>
@@ -508,7 +508,7 @@ export function TypedModuleEditor<T extends object>({
         <div key={pathKey} className="space-y-4 border-t border-[var(--border-subtle)] pt-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--eyebrow-magenta)]">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-primary)]">
                 {field.label} ({items.length})
               </p>
               {field.hint && <p className="text-xs text-[var(--text-muted)]">{field.hint}</p>}
@@ -550,14 +550,14 @@ export function TypedModuleEditor<T extends object>({
                         type="button"
                         onClick={() => toggleCollapse(itemNodeKey)}
                         aria-expanded={!isCollapsed}
-                        className="flex min-h-[40px] flex-1 min-w-0 items-center gap-2 text-left cursor-pointer"
+                        className="flex min-h-[44px] flex-1 min-w-0 items-center gap-2 text-left cursor-pointer"
                       >
                         {isCollapsed ? (
                           <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                         ) : (
                           <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                         )}
-                        <span className="text-xs font-bold tabular-nums text-[var(--eyebrow-magenta)] shrink-0">
+                        <span className="text-xs font-bold tabular-nums text-[var(--text-muted)] shrink-0">
                           {String(idx + 1).padStart(2, '0')}
                         </span>
                         <span className="truncate text-sm font-bold text-[var(--text-primary)]">
@@ -638,7 +638,7 @@ export function TypedModuleEditor<T extends object>({
             type="checkbox"
             checked={Boolean(current)}
             onChange={(e) => updateValue(setValueAtPath(formValue, path, e.target.checked))}
-            className="h-4 w-4 accent-[var(--electric-blue)]"
+            className="h-4 w-4 accent-[var(--text-primary)]"
           />
           <span>{field.label}</span>
         </label>
@@ -697,7 +697,7 @@ export function TypedModuleEditor<T extends object>({
         >
           {field.label}
           {field.required && (
-            <span aria-hidden="true" className="ml-1 text-[var(--eyebrow-magenta)]">
+            <span aria-hidden="true" className="ml-1 text-[var(--status-error)]">
               *
             </span>
           )}
@@ -737,7 +737,7 @@ export function TypedModuleEditor<T extends object>({
 
         {field.hint && <p className="text-xs text-[var(--text-muted)]">{field.hint}</p>}
         {error && (
-          <p id={`${inputId}-error`} role="alert" className="text-xs font-semibold text-[var(--magenta)]">
+          <p id={`${inputId}-error`} role="alert" className="text-xs font-semibold text-[var(--status-error)]">
             {error}
           </p>
         )}
@@ -755,7 +755,7 @@ export function TypedModuleEditor<T extends object>({
   return (
     <div className="space-y-6">
       {/* Header & Metadata */}
-      <div className="df-card-surface df-frame-l p-4 sm:p-6 space-y-4">
+      <div className="df-card-surface p-4 sm:p-6 space-y-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="space-y-1.5 min-w-0">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
@@ -841,14 +841,14 @@ export function TypedModuleEditor<T extends object>({
               <button
                 type="button"
                 onClick={handleResetToDefault}
-                className="min-h-[40px] border border-[var(--magenta)] bg-[var(--magenta)] px-3 text-xs font-bold text-[var(--near-black)] cursor-pointer"
+                className="min-h-[44px] border border-[var(--status-error)] bg-[var(--status-error)] px-3 text-xs font-bold text-white cursor-pointer"
               >
                 Confirm Reset
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="min-h-[40px] border border-[var(--border-strong)] px-3 text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
+                className="min-h-[44px] border border-[var(--border-strong)] px-3 text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
               >
                 Cancel
               </button>

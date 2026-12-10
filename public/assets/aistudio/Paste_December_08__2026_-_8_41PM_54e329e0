@@ -1,0 +1,722 @@
+# DIGITAL FIELD — FULL CREATIVE, 3D & EXPERIENCE REDESIGN
+
+You are acting as a senior digital creative director, award-level 3D artist, motion designer, UX/UI designer, and senior React/Three.js engineer.
+
+Your task is to transform the existing Digital Field website into a distinctive, premium, studio-quality digital experience.
+
+This is not a request to apply a new theme, add a few animations, or generate another generic AI-style website. The objective is to make the existing website feel like it was art-directed by a professional creative studio and engineered by an experienced 3D web development team.
+
+The finished experience should have a strong visual identity, a memorable 3D centerpiece, sophisticated scroll choreography, carefully controlled motion, excellent responsiveness, and a clear connection to the Digital Field brand.
+
+---
+
+# 1. PROJECT UNDERSTANDING — INSPECT BEFORE EDITING
+
+This is an existing, working project. Do not recreate it from scratch.
+
+First inspect the complete project structure, current implementation, dependencies, routes, components, styles, assets, and existing functionality.
+
+Known project context:
+
+- Brand: Digital Field / DF.
+- Positioning: Digital Performance & Intelligence Consultancy.
+- Founded in Dubai in 2021.
+- Core philosophy: "Nothing Performs in Isolation."
+- Hospitality is a key industry.
+- Main practices include Intelligence, Performance Marketing, Search Intelligence, Growth Marketing, and Digital Transformation.
+- DF. Studio is the creative arm of the business.
+
+Known technical architecture includes React, TypeScript, Vite, Tailwind CSS, React Router, Three.js, Supabase, and existing animation systems. However, inspect the actual `package.json` and source files before assuming which versions or packages are installed.
+
+The existing project also contains:
+
+- Public website pages and reusable components.
+- A Day/Night theme system.
+- A 3D introduction experience.
+- A CMS and admin dashboard.
+- An AI chatbot implementation and its backend integration.
+- Contact form functionality.
+- SEO and metadata handling.
+- Existing images in `public/images/`.
+
+Important: Earlier work already updated the core theme tokens, global CSS, `index.html`, and `useTheme.tsx`. Inspect those changes and preserve them. Do not repeat or undo completed work. Also inspect whether the previously proposed decorative-pattern cleanup has already been implemented.
+
+## Pinterest visual references
+
+Use these two references as the primary visual inspiration:
+
+1. https://pin.it/6EGmEQaLV
+2. https://pin.it/4xBDff02q
+
+Open and study both references before deciding the final art direction.
+
+Analyze their:
+
+- 3D object design and geometry.
+- Materials, reflections, lighting, and shadows.
+- Camera movement and perspective.
+- Composition and spatial depth.
+- Scroll-controlled movement.
+- Transitions between page sections.
+- Typography and use of negative space.
+- Overall atmosphere and visual sophistication.
+
+Do not simply copy the websites. Extract the visual principles and translate them into the Digital Field brand.
+
+If the Pinterest links cannot be accessed, report that explicitly and request the reference images as uploaded files. Do not pretend to have inspected them or invent their visual details.
+
+---
+
+# 2. CREATIVE DIRECTION — BUILD A REAL BRAND IDENTITY
+
+The present experience must stop feeling like a generic AI-generated landing page.
+
+The design should communicate:
+
+- Intelligence.
+- Precision.
+- Strategic thinking.
+- Digital sophistication.
+- Creative experimentation.
+- Confidence.
+- Premium consultancy positioning.
+
+Use the official Digital Field identity rather than introducing an unrelated visual identity.
+
+## Official palette
+
+Use these core brand values:
+
+- Deep Black: `#08090B`
+- Charcoal: `#17191D`
+- Metallic Silver: `#B9BEC5`
+- Soft White: `#F2F2F0`
+
+Use the existing theme tokens wherever possible.
+
+Do not introduce random violet, purple, magenta, electric-blue, or unrelated neon accents. Remove unintended legacy color usage from public-facing components while keeping any genuinely necessary compatibility references until safely audited.
+
+Use silver highlights, carefully controlled reflections, subtle gradients, rich shadows, and restrained light effects.
+
+## Typography
+
+Use the existing Sora type system and preserve its established scale.
+
+Typography should feel editorial, architectural, and confident.
+
+Create a clear hierarchy between:
+
+- Large expressive hero headlines.
+- Strong section headings.
+- Body copy.
+- Navigation.
+- Supporting labels.
+- Buttons and metadata.
+
+Avoid excessive uppercase labels, tiny text, decorative micro-headings, and unnecessary section numbering.
+
+Use whitespace intentionally. Do not fill every empty area with a card, label, pattern, icon, or decorative element.
+
+## Brand integration
+
+Use existing official logo, DF. branding, TridiMark, and other brand assets.
+
+Do not redesign or distort the official logo.
+
+Branding should appear naturally throughout the website through typography, visual language, object design, color, composition, and interaction — not through repetitive logos or watermarks.
+
+---
+
+# 3. PRIMARY PRIORITY — CREATE ONE SIGNATURE 3D BRAND OBJECT
+
+This is the most important part of the redesign.
+
+The website needs one memorable, high-quality 3D centerpiece that becomes part of the Digital Field identity.
+
+Use Three.js for the actual 3D scene.
+
+Do not substitute a static image, CSS animation, video, or a collection of generic floating spheres for the main 3D experience.
+
+## 3.1 Design the 3D object
+
+First study the Pinterest references and determine the object style that best fits their visual direction.
+
+Create a custom 3D sculpture or object with the following qualities:
+
+- Premium, artistic, and recognizable.
+- Strong physical depth.
+- Beautiful metallic reflections.
+- Sophisticated studio lighting.
+- Carefully controlled highlights and shadows.
+- Smooth, intentional movement.
+- A composition that complements the brand typography.
+
+The object should feel art-directed, not like a default Three.js demo.
+
+Use appropriate Three.js geometry and materials. Design the actual geometry around the references instead of relying on a generic primitive without meaningful customization.
+
+For metallic materials, ensure the object has an appropriate environment/reflection setup. A material with high metalness but no convincing reflected environment must not look flat or black.
+
+Create a carefully balanced lighting setup using suitable environment reflections, soft studio lights, highlights, and shadows.
+
+Avoid excessive bloom, overexposure, neon glow, random particles, and distracting visual effects.
+
+## 3.2 One persistent 3D experience
+
+The same central 3D object should feel connected to the whole public website, not isolated inside one hero section.
+
+Design a persistent scene architecture:
+
+- One reusable Three.js scene.
+- One principal 3D object.
+- One controlled renderer/canvas instance.
+- Consistent camera and lighting behavior.
+- A scroll-driven animation system.
+- Responsive object positioning and scale.
+
+The object should begin as the central hero centerpiece.
+
+As visitors scroll:
+
+- Its position should evolve.
+- Its rotation should change.
+- Its scale and perspective should respond naturally.
+- Its relationship with the text and surrounding sections should change.
+- It should move through the visual composition of the website rather than simply rotating in one fixed location.
+
+The object may move from the right side to the center or left side as the story progresses, depending on the section composition.
+
+It must feel like one continuous artistic journey.
+
+Do not create a separate unrelated 3D object for every section.
+
+The persistent experience should work across the public routes where appropriate. On route changes, update the scene's section context and scroll progress without unnecessarily creating additional WebGL renderers.
+
+Keep the object visually behind interactive controls and important text. It must never block links, buttons, forms, or normal scrolling.
+
+## 3.3 Technical requirements
+
+Use:
+
+- Three.js for scene construction and rendering.
+- GSAP for coordinated animation.
+- GSAP ScrollTrigger for scroll-linked movement.
+
+Use the existing React architecture and implement a clean, reusable scene component or hook.
+
+Requirements:
+
+- Proper renderer cleanup.
+- Proper geometry and material disposal.
+- Responsive camera and renderer sizing.
+- Device-appropriate pixel ratio.
+- WebGL failure handling.
+- No duplicate animation loops.
+- No unnecessary scene recreation on rerenders.
+- Pause or reduce rendering when the scene is not visible.
+- Respect `prefers-reduced-motion`.
+- Provide a polished static image fallback for devices where WebGL is unavailable or unsuitable.
+
+Use the existing `home-hero-chrome-rings` image as a visual reference or fallback poster where appropriate. It must not replace the actual 3D object on capable devices.
+
+Do not put a heavy WebGL scene on the admin dashboard.
+
+---
+
+# 4. GSAP SCROLLTRIGGER — PROFESSIONAL MOTION DESIGN
+
+The existing scroll animations feel generic and repetitive. Redesign the motion language.
+
+Use GSAP and ScrollTrigger for intentional, art-directed transitions.
+
+Do not give every component the same fade-up animation.
+
+Create a motion system with different techniques used selectively:
+
+- Split-text or character/word reveals for important headlines.
+- Masked text reveals.
+- Image clipping and uncovering.
+- Parallax depth.
+- Scroll-controlled 3D rotation and translation.
+- Layered transitions.
+- Controlled staggered entrances.
+- Carefully selected pinned sequences.
+- Subtle perspective and scale transitions.
+- Smooth transitions between dark and light visual sections.
+
+Use animations to support the narrative and composition, not simply to demonstrate that something can move.
+
+## Motion principles
+
+1. The hero needs an impressive initial entrance without delaying access to the website.
+2. The central 3D sculpture must be the main motion element.
+3. Major section transitions should feel connected.
+4. Text animations must remain readable.
+5. Image reveals should be purposeful and visually refined.
+6. Use pinned sections only where they improve the storytelling.
+7. Do not make the entire website permanently animated.
+8. Do not animate every card, paragraph, icon, and button.
+9. Avoid random floating elements, flickering, infinite glow loops, and distracting motion.
+10. Keep the experience smooth and controlled when scrolling backward.
+
+Respect reduced-motion settings. On mobile and low-powered devices, simplify the animation system rather than forcing desktop effects everywhere.
+
+---
+
+# 5. LENIS — SMOOTH SCROLLING
+
+Use Lenis for smooth scrolling where appropriate.
+
+First check whether it is already installed. If it is missing, install only the required dependency and preserve the existing lockfile and package setup.
+
+Integrate Lenis with GSAP ScrollTrigger correctly.
+
+The integration must:
+
+- Keep Lenis scroll events synchronized with `ScrollTrigger.update`.
+- Drive Lenis through GSAP's ticker where using the custom ticker integration.
+- Avoid multiple competing RAF loops for the same system.
+- Clean up ticker callbacks and event listeners.
+- Destroy the Lenis instance correctly.
+- Refresh ScrollTrigger after layout changes and route transitions.
+- Preserve native anchor, keyboard, and router navigation behavior.
+
+Do not create a custom scrolling wrapper that breaks fixed elements, sticky layouts, modals, the chat panel, or browser behavior.
+
+Use native touch scrolling on devices where smooth-scroll interception would hurt usability. Respect reduced motion.
+
+Smooth scrolling must enhance the experience, not make the website difficult to control.
+
+---
+
+# 6. REDESIGN THE REST OF THE WEBSITE AROUND THE 3D EXPERIENCE
+
+The 3D scene must not feel like a separate experiment placed on top of an ordinary website.
+
+The surrounding layouts should support it.
+
+Improve the relationship between:
+
+- Hero text and 3D object.
+- Section headings and scroll transitions.
+- Image compositions and object movement.
+- Dark and light surfaces.
+- Navigation and page transitions.
+- CTA sections and the overall brand language.
+
+Use editorial layouts, intentional spacing, strong typography, asymmetry where appropriate, and premium imagery.
+
+Avoid repetitive boxed layouts and unnecessary rounded cards.
+
+Do not rewrite business copy or invent new services, claims, statistics, or testimonials.
+
+Preserve the existing page structure and content unless a layout adjustment is genuinely required for the redesign.
+
+## Existing image assets
+
+Inspect the actual files before using them.
+
+Reuse the supplied assets in their intended contexts, including:
+
+- `home-hero-chrome-rings`
+- `intelligence-data-sphere`
+- `performance-dining-campaign`
+- `search-intelligence-orb`
+- `growth-marketing-network`
+- `digital-transformation-glass-cubes`
+- `studio-perfume-foil`
+- `hospitality-lobby-marble`
+- `hospitality-hotel-dusk`
+- `cta-chrome-coil`
+
+Preserve their existing image filenames and avoid replacing original assets.
+
+Use responsive image loading, appropriate image sizing, object positioning, and lazy loading where appropriate. Preload only the actual hero image or poster that is needed for the initial viewport.
+
+Do not reuse the same image everywhere merely to fill space.
+
+---
+
+# 7. FIX THE DAY AND NIGHT THEMES COMPLETELY
+
+The website already has a Day/Night theme system. Audit and repair it rather than replacing it with a new one.
+
+Day mode must remain the default.
+
+Night mode must remain available through the existing theme toggle.
+
+Persist the selected theme using the existing mechanism.
+
+Audit all public-facing elements, including:
+
+- Header and navigation.
+- Dropdowns and mega menus.
+- Hero and section surfaces.
+- Text and supporting labels.
+- Buttons and links.
+- Borders and separators.
+- Forms and inputs.
+- Chat widget and chat panel.
+- Mobile navigation.
+- Footer.
+- Dialogs and overlays.
+- Loading and error states.
+
+Check for hardcoded colors that cause elements to disappear or become unreadable when switching themes.
+
+Do not fix only the main background while leaving cards, menus, text, inputs, and overlays inconsistent.
+
+Maintain the intended cinematic dark surfaces for the hero, final CTA, hospitality feature, and Studio feature in both themes where appropriate.
+
+The 3D object should remain visually clear and well-lit in both themes.
+
+Verify:
+
+- Correct initial theme.
+- Theme toggle works.
+- Selected theme persists after reload.
+- All text remains readable.
+- Buttons have visible interaction states.
+- No unexpected white-on-white or black-on-black components.
+- No accidental violet or magenta public-facing elements.
+
+Use the existing token system instead of adding scattered hardcoded colors.
+
+---
+
+# 8. RESPONSIVE DESIGN — EVERY SCREEN SIZE
+
+The experience must work across phones, tablets, laptops, desktop monitors, and ultrawide displays.
+
+Test at minimum:
+
+- 320px
+- 360px
+- 375px
+- 390px
+- 414px
+- 430px
+- 768px
+- 1024px
+- 1280px
+- 1440px
+- 1920px
+
+Do not merely shrink the desktop design to fit a phone.
+
+Recompose the layout for small screens.
+
+## Responsive requirements
+
+- 3D object must remain properly positioned and scaled.
+- Hero text must remain readable and must not collide with the sculpture.
+- Important content must not be hidden behind the canvas.
+- No horizontal scrolling or clipped content.
+- Navigation must remain usable.
+- Buttons must have comfortable touch targets.
+- Forms must be easy to use.
+- Chat must fit within the viewport and account for mobile safe areas.
+- Images must crop intelligently.
+- Typography must scale fluidly.
+- No pinned sequence should trap or disorient a mobile visitor.
+- Reduce expensive 3D and motion effects on mobile where needed.
+
+For low-powered devices, provide a deliberate simplified experience rather than allowing the website to become slow or unstable.
+
+---
+
+# 9. AI CHATBOT — MAKE IT VISIBLE AND EASY TO USE
+
+The public AI chatbot option is currently not sufficiently visible.
+
+Investigate why it is not appearing and fix the actual issue.
+
+Create a small, polished floating chatbot launcher at the bottom-right corner of every public-facing page, excluding the admin dashboard.
+
+Design direction:
+
+- Compact and premium.
+- Charcoal or dark glass surface.
+- Silver border or subtle highlight.
+- Clear recognizable chat icon.
+- Subtle interaction feedback.
+- No distracting permanent pulsing animation.
+- Accessible label and keyboard focus state.
+
+Suggested desktop launcher size: approximately 56px.
+
+Suggested mobile launcher size: approximately 48px.
+
+On opening, show a refined chat panel that follows the Digital Field visual identity.
+
+The panel should be responsive, with an appropriate desktop layout and a mobile bottom-sheet treatment.
+
+Preserve the existing chatbot functionality exactly:
+
+- Existing Supabase integration.
+- Existing chat API.
+- Existing configuration fields.
+- Existing streaming behavior.
+- Existing stop, retry, and reset behavior.
+- Existing safe message rendering.
+- Existing session behavior.
+- Existing admin preview.
+- Existing error handling.
+
+Do not invent a new AI backend or replace the current provider system.
+
+If the backend is not configured, do not display fake AI responses. Keep the launcher visible and provide a clear, useful unavailable state with a link to the existing contact page.
+
+Keep chat controls accessible and usable with the keyboard.
+
+---
+
+# 10. ADMIN DASHBOARD — SIMPLIFY THE EXPERIENCE
+
+The current admin area is difficult to understand because many settings and AI provider configurations are presented together.
+
+Redesign the admin interface to be clearer, more organized, and easier to use.
+
+This is a presentation and UX redesign — not a backend rewrite.
+
+First inspect all existing admin modules, components, fields, provider options, and workflows.
+
+Organize the existing functionality into clear top-level areas based on the modules that actually exist. A possible organization is:
+
+- Overview
+- Content / CMS
+- AI Providers
+- Knowledge Base
+- Chat Preview
+- Usage and Settings
+
+Use the actual existing modules. Do not invent or remove functionality.
+
+## AI provider organization
+
+The AI provider area is a priority.
+
+There are multiple providers and configuration fields. Organize them into a clear selection experience.
+
+Requirements:
+
+- Group the existing providers into sensible categories based on the actual provider list.
+- Use a searchable or grouped dropdown when helpful.
+- Clearly show the currently selected provider.
+- Display the configuration fields relevant to that provider.
+- Put advanced configuration fields inside an expandable section.
+- Keep model selection clear.
+- Keep existing connection testing and status feedback.
+- Keep sensitive values masked.
+- Make it easy to switch between providers without losing saved configurations.
+- Keep the existing provider configuration system and data contracts intact.
+
+Do not delete provider options simply to make the interface smaller.
+
+Do not merge different providers into one generic configuration if they require different fields.
+
+Preserve all existing admin functionality, including CMS editing, portfolio management, AI settings, knowledge editing, usage information, and chat preview.
+
+## Strict admin protection
+
+You may reorganize the presentation components where necessary, but do not alter:
+
+- Supabase schema.
+- Database tables.
+- Edge functions.
+- Provider API contracts.
+- Existing data structures.
+- Authentication.
+- Credential storage.
+- Existing provider configuration behavior.
+- Admin actions or permissions.
+
+Do not replace real admin data with mock content.
+
+---
+
+# 11. ACCESSIBILITY, PERFORMANCE AND QUALITY
+
+The result must be visually impressive without becoming technically careless.
+
+Requirements:
+
+- Respect `prefers-reduced-motion`.
+- Keep keyboard navigation working.
+- Maintain visible focus indicators on interactive elements.
+- Maintain suitable text contrast in both themes.
+- Provide accessible names for buttons and controls.
+- Preserve image alternative text.
+- Avoid blocking the main thread with expensive animation work.
+- Lazy-load non-critical visuals and scenes.
+- Avoid unnecessary Three.js renderers.
+- Avoid memory leaks.
+- Avoid duplicate ScrollTriggers.
+- Avoid continuous animation when it is not needed.
+- Handle WebGL context loss or unavailable WebGL gracefully.
+- Preserve existing route behavior and page loading.
+- Do not break contact forms, chat, CMS, or admin workflows.
+
+Keep the existing SEO implementation and route structure intact.
+
+---
+
+# 12. STRICT FILE AND FUNCTIONALITY PROTECTION
+
+Do not recreate the project.
+
+Do not remove existing functionality to make the redesign easier.
+
+Do not modify environment variables, credentials, or secrets.
+
+Do not modify Supabase database schemas, migrations, edge functions, or backend behavior.
+
+Do not change existing route definitions or HashRouter behavior.
+
+Do not alter the chat backend or its API contracts.
+
+Do not remove CMS or admin modules.
+
+Do not introduce fake data, fake testimonials, fake statistics, or fake AI functionality.
+
+Do not change the business positioning or invent brand claims.
+
+Preserve existing logos and brand assets.
+
+Before modifying any protected or business-critical file, identify why the change is necessary and whether the same result can be achieved through a presentation component.
+
+If a dependency or file operation is denied, stop. Do not repeatedly retry, delete project files, recreate the application, or work around the restriction by changing permissions.
+
+---
+
+# 13. IMPLEMENTATION ROADMAP — WORK IN CONTROLLED PHASES
+
+Do not attempt a blind rewrite of the entire application.
+
+First audit the project and prepare a concise report containing:
+
+1. Current architecture.
+2. Existing 3D implementation.
+3. Current animation implementation.
+4. Existing theme issues.
+5. Chatbot visibility diagnosis.
+6. Admin interface structure.
+7. Existing reusable components.
+8. Dependencies already installed and dependencies genuinely needed.
+9. Pinterest reference accessibility.
+10. Proposed files to modify in each phase.
+
+Do not make code changes during the initial audit.
+
+After the audit, implement the redesign in the following order.
+
+### Phase 1 — Signature 3D experience
+
+Build the main Three.js brand sculpture and persistent public-site scene architecture.
+
+Implement the hero composition and the first scroll-controlled movement.
+
+Use the reference images to guide the final object style.
+
+Preserve existing content and route behavior.
+
+Run verification before proceeding.
+
+### Phase 2 — Lenis and GSAP motion system
+
+Implement the correct Lenis and ScrollTrigger integration.
+
+Build the global scroll animation system and the most important section transitions.
+
+Make sure scrolling, sticky elements, navigation, and the existing introduction experience continue to work.
+
+Run verification.
+
+### Phase 3 — Brand, themes and responsive redesign
+
+Complete the visual design across the public website.
+
+Fix all Day/Night inconsistencies.
+
+Improve layouts, typography, spacing, image composition, and mobile behavior.
+
+Run verification at the specified screen widths.
+
+### Phase 4 — Public chatbot
+
+Make the launcher visible on public pages and improve the panel's visual design.
+
+Preserve all existing chatbot functionality and backend contracts.
+
+Test configured and unconfigured states.
+
+### Phase 5 — Admin UX simplification
+
+Reorganize the admin presentation and provider selection experience.
+
+Preserve all current modules, fields, saved configurations, and actions.
+
+Test existing workflows.
+
+### Phase 6 — Final quality assurance
+
+Run the complete project checks.
+
+Review every public route and the admin dashboard.
+
+Fix visual, responsive, theme, interaction, and performance issues introduced by the changes.
+
+---
+
+# 14. TESTING AND COMPLETION CRITERIA
+
+After each implementation phase:
+
+- Run the project's existing lint/type-check command.
+- Run the production build.
+- Inspect the changed files.
+- Resolve errors introduced by the phase.
+- Check for console errors.
+- Confirm existing application functionality remains intact.
+- Report the exact files modified.
+- Report any limitations honestly.
+
+At final completion, verify:
+
+- Main 3D object renders correctly.
+- The object responds to scrolling.
+- The 3D experience works across public routes.
+- GSAP and Lenis remain synchronized.
+- No duplicate scene or animation loops exist.
+- Reduced-motion fallback works.
+- Day/Night themes both work.
+- All public routes remain functional.
+- No horizontal overflow at the target widths.
+- Chat launcher is visible and works.
+- Admin provider selection is organized.
+- Existing CMS and admin operations still work.
+- Contact form behavior is unchanged.
+- Production build passes.
+
+Do not report a test as passed unless it was actually run.
+
+At the end of each phase, provide:
+
+1. Summary of what was implemented.
+2. List of modified files.
+3. Dependencies added, if any.
+4. Tests actually performed and their results.
+5. Any remaining issues.
+6. The next phase to execute.
+
+## FINAL CREATIVE STANDARD
+
+The final website should feel like a premium interactive digital consultancy created by a professional 3D artist, motion designer, graphic designer, and senior frontend engineering team.
+
+It must not look like a standard template with a black background and a few animated cards.
+
+The 3D object should be memorable. The motion should feel intentional. The brand should be unmistakable. The layout should have confidence and space. The experience should feel coherent from the first screen to the final CTA.
+
+Prioritize design quality, brand consistency, performance, usability, and preservation of the existing working application.
+
+**Begin with Phase 0: inspect the project and produce the complete audit and implementation plan. Do not edit files during the audit. After presenting the audit, wait for my instruction to begin Phase 1.**

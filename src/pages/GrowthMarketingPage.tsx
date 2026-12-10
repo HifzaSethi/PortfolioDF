@@ -3,7 +3,6 @@ import { Container } from '../components/layout/Container';
 import { Section } from '../components/layout/Section';
 import { CtaBand } from '../components/sections/CtaBand';
 import { PracticeHero } from '../components/sections/PracticeHero';
-import { Eyebrow } from '../components/ui/Eyebrow';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { GROWTH_MARKETING_COPY, GROWTH_STAGES } from '../data/growthMarketing';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -21,8 +20,7 @@ export default function GrowthMarketingPage() {
     <>
       <PracticeHero
         routePath="/services/growth-marketing"
-        number="01"
-        eyebrow="Practice 04 · How DF. Acts"
+        imageKey="growth-spiral-rings"
         title="Growth Marketing."
         lead={GROWTH_MARKETING_COPY.lead}
         principle={GROWTH_MARKETING_COPY.cxConnection}
@@ -31,19 +29,21 @@ export default function GrowthMarketingPage() {
       <Section surface="tint" compact>
         <Container className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <Eyebrow number="02">Full-Lifecycle Growth Journey</Eyebrow>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+              Full-Lifecycle Growth Journey
+            </p>
             <div className="flex flex-wrap gap-2.5" role="group" aria-label="Filter growth stages">
               <button
                 type="button"
                 aria-pressed={selectedStageId === 'all'}
                 onClick={() => setSelectedStageId('all')}
-                className={`min-h-[40px] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.12em] border df-slant-block df-interactive df-chip-wipe ${
+                className={`min-h-[44px] rounded-[10px] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] border df-interactive cursor-pointer ${
                   selectedStageId === 'all'
-                    ? 'df-gradient-accent text-[var(--near-black)] border-transparent'
+                    ? 'df-gradient-accent text-[var(--deep-black)] border-transparent'
                     : 'bg-[var(--bg-elevated)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--link-accent)]'
                 }`}
               >
-                <span className="relative z-10 df-unslant inline-block">All 5 Stages (21 Services)</span>
+                All 5 Stages (21 Services)
               </button>
               {GROWTH_STAGES.map((stage) => {
                 const isSelected = selectedStageId === stage.id;
@@ -53,13 +53,13 @@ export default function GrowthMarketingPage() {
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setSelectedStageId(stage.id)}
-                    className={`min-h-[40px] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.12em] border df-slant-block df-interactive df-chip-wipe ${
+                    className={`min-h-[44px] rounded-[10px] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] border df-interactive cursor-pointer ${
                       isSelected
-                        ? 'bg-[var(--electric-blue)] text-[var(--off-white)] border-[var(--electric-blue)]'
+                        ? 'bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] border-[var(--link-accent)]'
                         : 'bg-[var(--bg-elevated)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--link-accent)]'
                     }`}
                   >
-                    <span className="relative z-10 df-unslant inline-block">{stage.stage}</span>
+                    {stage.stage}
                   </button>
                 );
               })}
@@ -67,16 +67,13 @@ export default function GrowthMarketingPage() {
           </div>
 
           <div className="space-y-8 pt-2">
-            {visibleStages.map((stage, idx) => (
+            {visibleStages.map((stage) => (
               <section
                 key={stage.id}
-                className="df-card-surface df-ambient df-panel-hairline df-frame-l p-4 sm:p-8"
+                className="df-card-surface df-ambient df-panel-hairline border-l-2 border-l-[var(--border-strong)] p-4 sm:p-8"
               >
                 <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
                   <div className="lg:col-span-4 space-y-2">
-                    <p className="text-xs font-bold tabular-nums uppercase tracking-[0.16em] text-[var(--eyebrow-magenta)]">
-                      Stage 0{idx + 1}
-                    </p>
                     <SectionHeading as="h2" size="h2">
                       {stage.stage}
                     </SectionHeading>

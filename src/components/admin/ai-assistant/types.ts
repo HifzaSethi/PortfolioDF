@@ -109,7 +109,7 @@ export interface AdminChatConfigResponse {
 }
 
 export const ADMIN_INPUT_CLASS =
-  'w-full min-h-[44px] border border-[var(--border-strong)] bg-[var(--input-bg)] px-3.5 py-2.5 text-sm text-[var(--input-text)] placeholder:text-[var(--text-subtle)] df-input-focus focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] focus-visible:outline-offset-2';
+  'w-full min-h-[44px] border border-[var(--border-strong)] bg-[var(--input-bg)] px-3.5 py-2.5 text-sm text-[var(--input-text)] placeholder:text-[var(--text-subtle)] df-input-focus focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2';
 
 export const HANDOFF_PATH_OPTIONS: Array<{ value: string; label: string }> = [
   { value: '/contact', label: '/contact (Contact & Inquiries)' },

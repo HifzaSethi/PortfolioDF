@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 
 export type DfTheme = 'day' | 'night';
 
+export const DEFAULT_THEME: DfTheme = 'day';
+
 const STORAGE_KEY = 'df-theme';
 
 interface ThemeContextValue {
@@ -17,7 +19,7 @@ function syncThemeMeta(theme: DfTheme) {
   document.documentElement.setAttribute('data-theme', theme);
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) {
-    meta.content = theme === 'night' ? '#010102' : '#F4F1EA';
+    meta.content = theme === 'night' ? '#08090B' : '#F2F2F0';
   }
 }
 
@@ -28,11 +30,11 @@ function readInitialTheme(): DfTheme {
   }
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === 'day') return 'day';
+    if (saved === 'day' || saved === 'night') return saved;
   } catch {
     // Ignore storage access errors
   }
-  return 'night';
+  return DEFAULT_THEME;
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

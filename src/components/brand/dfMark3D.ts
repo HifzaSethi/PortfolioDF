@@ -93,39 +93,40 @@ export function createDfMaterials(
 
   if (softwareGl) {
     const chromeMaterial = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(isNight ? 0x141320 : 0x161622),
-      metalness: 0.72,
+      color: new THREE.Color(isNight ? 0x4b515c : 0x22262d),
+      metalness: 0.65,
       roughness: 0.24,
     });
     const dotMaterial = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(0xe23389),
-      emissive: new THREE.Color(0xe23389),
-      emissiveIntensity: isNight ? 0.52 : 0.24,
-      metalness: 0.35,
-      roughness: 0.22,
+      color: new THREE.Color(0xf2f2f0),
+      emissive: new THREE.Color(0xb9bec5),
+      emissiveIntensity: isNight ? 0.16 : 0.06,
+      metalness: 0.88,
+      roughness: 0.14,
     });
     return { chromeMaterial, dotMaterial };
   }
 
   const chromeMaterial = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(isNight ? 0x0b0b12 : 0x0d0d15),
+    color: new THREE.Color(isNight ? 0x353a45 : 0x191c22),
     metalness: 0.94,
     roughness: 0.14,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.08,
+    clearcoatRoughness: 0.06,
     reflectivity: 1.0,
-    envMapIntensity: isNight ? 2.1 : 1.7,
+    envMapIntensity: isNight ? 2.5 : 1.9,
   });
 
   const dotMaterial = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(0xe23389),
-    emissive: new THREE.Color(0xe23389),
-    emissiveIntensity: isNight ? 0.42 : 0.16,
-    metalness: 0.42,
-    roughness: 0.16,
+    color: new THREE.Color(0xf2f2f0),
+    emissive: new THREE.Color(0xb9bec5),
+    emissiveIntensity: isNight ? 0.12 : 0.05,
+    metalness: 0.95,
+    roughness: 0.1,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.1,
-    envMapIntensity: 1.6,
+    clearcoatRoughness: 0.05,
+    reflectivity: 1.0,
+    envMapIntensity: 2.1,
   });
 
   return { chromeMaterial, dotMaterial };
@@ -167,7 +168,7 @@ export function buildDfMarkGroup(
     markGroup.add(mesh);
   }
 
-  // Center the assembled mark preserving exact spatial relation between DF body and magenta dot
+  // Center the assembled mark preserving exact spatial relation between DF body and platinum accent dot
   const box = new THREE.Box3().setFromObject(markGroup);
   const center = new THREE.Vector3();
   const size = new THREE.Vector3();

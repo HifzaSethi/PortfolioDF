@@ -27,9 +27,9 @@ function createGlowTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const grad = ctx.createRadialGradient(128, 64, 6, 128, 64, 120);
-    grad.addColorStop(0, 'rgba(179, 79, 255, 0.42)');
-    grad.addColorStop(0.45, 'rgba(226, 51, 137, 0.22)');
-    grad.addColorStop(1, 'rgba(1, 1, 2, 0)');
+    grad.addColorStop(0, 'rgba(185, 190, 197, 0.32)');
+    grad.addColorStop(0.45, 'rgba(242, 242, 240, 0.14)');
+    grad.addColorStop(1, 'rgba(8, 9, 11, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 256, 128);
   }
@@ -204,38 +204,65 @@ export default function IntroScene({
       roomEnv.dispose();
       pmrem.dispose();
     } else {
-      const hemi = new THREE.HemisphereLight(0xf4f1ea, 0x261038, 1.35);
+      const hemi = new THREE.HemisphereLight(0xf2f2f0, 0x17191d, 1.35);
       scene.add(hemi);
     }
 
-    // Brand-only lighting rig
-    const ambientLight = new THREE.AmbientLight(0xffffff, isSoftwareGl ? 0.55 : 0.28);
+    // Luxury monochrome studio lighting rig
+    const ambientLight = new THREE.AmbientLight(0xffffff, isSoftwareGl ? 0.55 : 0.3);
     scene.add(ambientLight);
 
-    const keyLight = new THREE.DirectionalLight(0xf4f1ea, isSoftwareGl ? 2.1 : 1.65);
+    const keyLight = new THREE.DirectionalLight(0xf2f2f0, isSoftwareGl ? 2.15 : 1.75);
     keyLight.position.set(-4.5, 5.2, 6);
     scene.add(keyLight);
 
-    const violetRim = new THREE.PointLight(0xb34fff, 34, 20, 1.5);
-    violetRim.position.set(-4.4, -2.6, 2.2);
-    scene.add(violetRim);
+    const leftRimLight = new THREE.PointLight(0xb9bec5, 28, 20, 1.5);
+    leftRimLight.position.set(-4.4, -2.6, 2.2);
+    scene.add(leftRimLight);
 
-    const magentaRim = new THREE.PointLight(0xe23389, 36, 20, 1.5);
-    magentaRim.position.set(4.4, -2.2, 2.4);
-    scene.add(magentaRim);
+    const rightRimLight = new THREE.PointLight(0xf2f2f0, 30, 20, 1.5);
+    rightRimLight.position.set(4.4, -2.2, 2.4);
+    scene.add(rightRimLight);
 
-    const blueKicker = new THREE.DirectionalLight(0x0057ff, 1.45);
-    blueKicker.position.set(4.2, 4.2, -3.2);
-    scene.add(blueKicker);
+    const topKicker = new THREE.DirectionalLight(0xb9bec5, 1.5);
+    topKicker.position.set(4.2, 4.2, -3.2);
+    scene.add(topKicker);
+
+    const frontFillLight = new THREE.DirectionalLight(0xe6e8ec, isSoftwareGl ? 1.75 : 1.15);
+    frontFillLight.position.set(2.8, 1.8, 6.8);
+    scene.add(frontFillLight);
 
     const { chromeMaterial, dotMaterial } = createDfMaterials('night', isSoftwareGl);
     if ('envMapIntensity' in chromeMaterial) {
-      chromeMaterial.envMapIntensity = 1.98;
+      chromeMaterial.envMapIntensity = 2.05;
     }
     const { markGroup, geometries } = buildDfMarkGroup(chromeMaterial, dotMaterial);
 
     const markPivot = new THREE.Group();
     markPivot.add(markGroup);
+
+    // Subtle orbital meridian frame previewing the Hero 3D sculpture motif
+    const meridianPts: THREE.Vector3[] = [];
+    for (let i = 0; i <= 96; i++) {
+      const a = (i / 96) * Math.PI * 2;
+      meridianPts.push(new THREE.Vector3(Math.cos(a) * 2.58, Math.sin(a) * 2.58, 0));
+    }
+    const outerOrbitGeo = new THREE.BufferGeometry().setFromPoints(meridianPts);
+    const orbitLineMat = new THREE.LineBasicMaterial({
+      color: 0xb9bec5,
+      transparent: true,
+      opacity: 0.24,
+    });
+    const outerOrbitRing = new THREE.LineLoop(outerOrbitGeo, orbitLineMat);
+    outerOrbitRing.rotation.set(0.84, -0.26, -0.21);
+
+    const innerOrbitGeo = new THREE.TorusGeometry(2.26, 0.014, 12, 96);
+    const innerOrbitRing = new THREE.Mesh(innerOrbitGeo, dotMaterial);
+    innerOrbitRing.rotation.set(-0.62, 0.42, 0.18);
+
+    const orbitGroup = new THREE.Group();
+    orbitGroup.add(outerOrbitRing, innerOrbitRing);
+    scene.add(orbitGroup);
     scene.add(markPivot);
 
     // Contact glow shadow beneath mark
@@ -243,7 +270,7 @@ export default function IntroScene({
     const glowMat = new THREE.MeshBasicMaterial({
       map: glowTexture,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.56,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
@@ -256,6 +283,9 @@ export default function IntroScene({
     const disposables: Array<{ dispose: () => void }> = [
       chromeMaterial,
       dotMaterial,
+      outerOrbitGeo,
+      innerOrbitGeo,
+      orbitLineMat,
       glowTexture,
       glowMat,
       glowGeom,
@@ -263,7 +293,7 @@ export default function IntroScene({
     ];
     if (envTarget) disposables.push(envTarget);
 
-    // Mirrored floor reflection & drifting dust (disabled on software GL or slow devices)
+    // Mirrored floor reflection & subtle atmospheric dust (disabled on software GL or slow devices)
     let reflectionPivot: THREE.Group | null = null;
     let dustPoints: THREE.Points | null = null;
     let dustCount = 0;
@@ -271,20 +301,20 @@ export default function IntroScene({
     if (!isSoftwareGl && !reducedRef.current) {
       const alphaTex = createAlphaFadeTexture();
       const reflChromeMat = new THREE.MeshPhysicalMaterial({
-        color: 0x0b0b12,
+        color: 0x0b0c0f,
         metalness: 0.9,
         roughness: 0.25,
         transparent: true,
-        opacity: 0.12,
+        opacity: 0.1,
         alphaMap: alphaTex,
         depthWrite: false,
       });
       const reflDotMat = new THREE.MeshPhysicalMaterial({
-        color: 0xe23389,
-        emissive: 0xe23389,
-        emissiveIntensity: 0.3,
+        color: 0xb9bec5,
+        emissive: 0xb9bec5,
+        emissiveIntensity: 0.14,
         transparent: true,
-        opacity: 0.14,
+        opacity: 0.12,
         alphaMap: alphaTex,
         depthWrite: false,
       });
@@ -298,20 +328,20 @@ export default function IntroScene({
 
       disposables.push(alphaTex, reflChromeMat, reflDotMat, ...reflBuilt.geometries);
 
-      // Subtle <= 52 brand dust particles
-      dustCount = 52;
+      // Subtle restrained monochrome silver motes (24 max)
+      dustCount = 24;
       const positions = new Float32Array(dustCount * 3);
       const colors = new Float32Array(dustCount * 3);
-      const cViolet = new THREE.Color(0xb34fff);
-      const cMagenta = new THREE.Color(0xe23389);
-      const cWhite = new THREE.Color(0xf4f1ea);
+      const cSilver = new THREE.Color(0xb9bec5);
+      const cCharcoal = new THREE.Color(0x8c939e);
+      const cWhite = new THREE.Color(0xf2f2f0);
 
       for (let i = 0; i < dustCount; i++) {
         positions[i * 3] = (((i * 73) % 100) / 100 - 0.5) * 9.5;
         positions[i * 3 + 1] = (((i * 41) % 100) / 100 - 0.5) * 6.0;
         positions[i * 3 + 2] = -0.8 - ((i * 29) % 100) / 28;
 
-        const c = i % 3 === 0 ? cViolet : i % 3 === 1 ? cMagenta : cWhite;
+        const c = i % 3 === 0 ? cSilver : i % 3 === 1 ? cCharcoal : cWhite;
         colors[i * 3] = c.r;
         colors[i * 3 + 1] = c.g;
         colors[i * 3 + 2] = c.b;
@@ -322,10 +352,10 @@ export default function IntroScene({
       dustGeom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
       const dustMat = new THREE.PointsMaterial({
-        size: 0.042,
+        size: 0.028,
         vertexColors: true,
         transparent: true,
-        opacity: 0.55,
+        opacity: 0.28,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
       });
@@ -399,15 +429,15 @@ export default function IntroScene({
             const p = elapsed / 0.95;
             const ep = 1 - Math.pow(1 - p, 2);
             keyLight.position.x = -7.5 + ep * 15.0;
-            keyLight.intensity = (isSoftwareGl ? 2.1 : 1.65) * (1 + Math.sin(p * Math.PI) * 0.42);
+            keyLight.intensity = (isSoftwareGl ? 2.15 : 1.75) * (1 + Math.sin(p * Math.PI) * 0.42);
           } else {
             const settle = (elapsed - 0.95) / 0.4;
             keyLight.position.x = 7.5 + (-4.5 - 7.5) * smoothstep01(0, 1, settle);
-            keyLight.intensity = isSoftwareGl ? 2.1 : 1.65;
+            keyLight.intensity = isSoftwareGl ? 2.15 : 1.75;
           }
         } else {
           keyLight.position.x = -4.5;
-          keyLight.intensity = isSoftwareGl ? 2.1 : 1.65;
+          keyLight.intensity = isSoftwareGl ? 2.15 : 1.75;
         }
       }
 
@@ -417,8 +447,10 @@ export default function IntroScene({
         s.yaw = -0.9 * (1 - eased);
         const entranceScale = 0.94 + 0.06 * eased;
         markPivot.scale.setScalar(entranceScale);
+        orbitGroup.scale.setScalar(entranceScale);
       } else if (!openingRef.current) {
         markPivot.scale.setScalar(1);
+        orbitGroup.scale.setScalar(1);
       }
 
       if (!reducedRef.current) {
@@ -460,7 +492,7 @@ export default function IntroScene({
           }
           if (s.pulseElapsed < 0.6) {
             const k = 1 - s.pulseElapsed / 0.6;
-            lightBoost = 1 + 0.8 * k * k;
+            lightBoost = 1 + 0.7 * k * k;
           }
           if (
             s.pulseElapsed > 0.35 &&
@@ -473,8 +505,8 @@ export default function IntroScene({
           }
         }
 
-        violetRim.intensity = 34 * lightBoost;
-        magentaRim.intensity = 36 * lightBoost;
+        leftRimLight.intensity = 28 * lightBoost;
+        rightRimLight.intensity = 30 * lightBoost;
 
         const pitchSway = Math.sin(elapsed * 0.85) * 0.06 * s.idleWeight;
         const floatBob = Math.sin(elapsed * 0.9) * 0.055;
@@ -482,6 +514,9 @@ export default function IntroScene({
         markPivot.position.y = floatBob;
         markPivot.rotation.y = s.yaw + s.pulseAngle;
         markPivot.rotation.x = s.pitch + pitchSway;
+        orbitGroup.position.y = floatBob * 0.6;
+        orbitGroup.rotation.y = -elapsed * 0.14 + (s.yaw + s.pulseAngle) * 0.25;
+        orbitGroup.rotation.x = (s.pitch + pitchSway) * 0.3;
         if (!openingRef.current && (s.entranceT >= 1 || s.hasInteracted)) {
           markPivot.scale.setScalar(pulseScale);
         }
@@ -496,7 +531,7 @@ export default function IntroScene({
           const posAttr = dustPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
           const arr = posAttr.array as Float32Array;
           for (let i = 0; i < dustCount; i++) {
-            arr[i * 3 + 1] += dt * (0.04 + (i % 5) * 0.008);
+            arr[i * 3 + 1] += dt * (0.035 + (i % 5) * 0.006);
             if (arr[i * 3 + 1] > 3.0) {
               arr[i * 3 + 1] = -3.0;
             }
@@ -508,17 +543,19 @@ export default function IntroScene({
         markPivot.rotation.y = s.hasInteracted ? s.yaw : 0;
         markPivot.rotation.x = s.pitch;
         markPivot.scale.setScalar(1);
+        orbitGroup.scale.setScalar(1);
         if (readyCalled && !s.isDragging && !openingRef.current && frameCounter % 12 !== 0) {
           return;
         }
       }
 
-      // Opening camera push (0 -> 600ms)
+      // Opening camera push (0 -> 420ms crisp transition)
       if (openingRef.current) {
-        s.openingElapsed = Math.min(0.6, s.openingElapsed + dt);
-        const t = Math.min(1, s.openingElapsed / 0.55);
-        const pushScale = 1 + 0.12 * t;
+        s.openingElapsed = Math.min(0.45, s.openingElapsed + dt);
+        const t = Math.min(1, s.openingElapsed / 0.4);
+        const pushScale = 1 + 0.1 * t;
         markPivot.scale.setScalar(pushScale);
+        orbitGroup.scale.setScalar(1 + 0.18 * t);
         renderer.domElement.style.opacity = String(Math.max(0, 1 - t));
       }
 
@@ -636,7 +673,7 @@ export default function IntroScene({
       onPointerCancel={() => {
         interactionRef.current.isDragging = false;
       }}
-      className="h-full w-full cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] focus-visible:outline-offset-[-4px]"
+      className="h-full w-full cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-[-4px]"
       style={{ touchAction: 'none' }}
     />
   );

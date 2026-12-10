@@ -3,7 +3,6 @@ import { Container } from '../components/layout/Container';
 import { Section } from '../components/layout/Section';
 import { CtaBand } from '../components/sections/CtaBand';
 import { PracticeHero } from '../components/sections/PracticeHero';
-import { Eyebrow } from '../components/ui/Eyebrow';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { PERFORMANCE_CHANNEL_BRAND_LOOKUP } from '../data/performanceMarketing';
 import { useContent } from '../context/ContentContext';
@@ -21,8 +20,7 @@ export default function PerformanceMarketingPage() {
     <>
       <PracticeHero
         routePath="/services/performance-marketing"
-        number="01"
-        eyebrow="Practice 02 · How DF. Acts"
+        imageKey="performance-hotel-lobby"
         title="Performance Marketing."
         lead={leadCopy.lead}
         principle={leadCopy.principle}
@@ -32,22 +30,19 @@ export default function PerformanceMarketingPage() {
         <Container>
           <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
             {/* Sticky Side Index */}
-            <aside className="lg:col-span-4 lg:sticky lg:top-24 df-card-surface df-ambient df-panel-hairline df-frame-l p-4 sm:p-6 space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-magenta)]">
+            <aside className="lg:col-span-4 lg:sticky lg:top-24 df-card-surface df-ambient df-panel-hairline border-l-2 border-l-[var(--border-strong)] p-4 sm:p-6 space-y-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
                 Channel Index
               </p>
               <nav aria-label="Performance Marketing sections">
                 <ul className="space-y-1.5">
-                  {sections.map((sec, idx) => (
+                  {sections.map((sec) => (
                     <li key={sec.id}>
                       <button
                         type="button"
                         onClick={() => scrollToSection(sec.id)}
-                        className="w-full min-h-[40px] flex items-center gap-3 px-3 py-1.5 text-left text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--link-accent)] df-interactive"
+                        className="w-full min-h-[44px] flex items-center gap-3 rounded-[10px] px-3 py-2 text-left text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--link-accent)] df-interactive"
                       >
-                        <span className="text-xs tabular-nums text-[var(--text-muted)]">
-                          0{idx + 1}
-                        </span>
                         <span>{sec.title}</span>
                       </button>
                     </li>
@@ -58,17 +53,19 @@ export default function PerformanceMarketingPage() {
 
             {/* Six Practice Sections */}
             <div className="lg:col-span-8 space-y-16">
-              {sections.map((section, idx) => {
+              {sections.map((section) => {
                 const showBrandLogos = BRANDED_SECTION_IDS.has(section.id);
 
                 return (
                   <section
                     key={section.id}
                     id={section.id}
-                    className="df-frame-t pt-10 space-y-6"
+                    className="border-t border-[var(--border-strong)] pt-10 space-y-6"
                   >
                     <div className="space-y-3">
-                      <Eyebrow number={`0${idx + 1}`}>Channel Practice</Eyebrow>
+                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                        Channel Practice
+                      </p>
                       <SectionHeading as="h2" size="h2">
                         {section.title}
                       </SectionHeading>
@@ -115,7 +112,7 @@ export default function PerformanceMarketingPage() {
                       {section.subBlocks.map((block) => (
                         <div
                           key={block.id}
-                          className="df-card-surface df-ambient df-frame-l p-4 sm:p-6 space-y-4"
+                          className="df-card-surface df-ambient border-l-2 border-l-[var(--border-strong)] p-4 sm:p-6 space-y-4"
                         >
                           <h3 className="text-xl font-extrabold text-[var(--text-primary)]">
                             {block.title}
@@ -131,7 +128,7 @@ export default function PerformanceMarketingPage() {
                               >
                                 <span
                                   aria-hidden="true"
-                                  className="h-1.5 w-1.5 bg-[var(--eyebrow-blue)] shrink-0"
+                                  className="h-1.5 w-1.5 bg-[var(--text-muted)] shrink-0"
                                 />
                                 <span>{item}</span>
                               </li>

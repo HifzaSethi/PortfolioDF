@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ROUTE_META } from '../config/seo';
 import { scrollToTop } from '../lib/scroll';
+import { refreshScrollTriggers } from '../lib/smoothScroll';
 
 export function ScrollManager() {
   const { pathname } = useLocation();
@@ -10,13 +11,16 @@ export function ScrollManager() {
 
   useEffect(() => {
     scrollToTop();
+    const refreshId = window.setTimeout(() => {
+      refreshScrollTriggers();
+    }, 80);
 
     const meta = ROUTE_META[pathname] ?? ROUTE_META['/404'];
     setAnnouncement(`Navigated to ${meta.title}`);
 
     if (isFirstMount.current) {
       isFirstMount.current = false;
-      return;
+      return () => window.clearTimeout(refreshId);
     }
 
     // Move focus to main heading (or main landmark) on route transitions for screen readers/keyboard
@@ -32,7 +36,10 @@ export function ScrollManager() {
       }
     }, 60);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(refreshId);
+      window.clearTimeout(timer);
+    };
   }, [pathname]);
 
   return (

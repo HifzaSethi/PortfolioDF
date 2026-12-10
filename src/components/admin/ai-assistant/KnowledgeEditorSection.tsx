@@ -38,16 +38,16 @@ export function KnowledgeEditorSection({
     <section className="df-card-surface p-5 sm:p-6 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <BookOpen aria-hidden="true" className="h-4 w-4 text-[var(--eyebrow-magenta)]" />
+          <div className="flex flex-wrap items-center gap-2">
+            <BookOpen aria-hidden="true" className="h-4 w-4 text-[var(--text-primary)]" />
             <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-              5. Approved Business Knowledge
+              Approved Business Knowledge
             </h2>
             <span
-              className={`border px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] ${
+              className={`border px-2 py-0.5 text-xs font-bold uppercase tracking-[0.08em] ${
                 hasDraft
-                  ? 'border-[var(--magenta)] bg-[var(--magenta-soft)] text-[var(--eyebrow-magenta)]'
-                  : 'border-[var(--electric-blue)] bg-[var(--blue-soft)] text-[var(--eyebrow-blue)]'
+                  ? 'border-[var(--text-primary)] bg-[var(--bg-tint)] text-[var(--text-primary)]'
+                  : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-muted)]'
               }`}
             >
               {hasDraft ? 'Draft ahead of Published' : bundle.published ? 'Published' : 'Default Seed'}
@@ -77,9 +77,9 @@ export function KnowledgeEditorSection({
       {isLarge && (
         <div
           role="status"
-          className="flex items-start gap-2.5 border border-[var(--magenta)] bg-[var(--magenta-soft)] p-3 text-xs text-[var(--text-primary)]"
+          className="flex items-start gap-2.5 border border-[var(--border-strong)] bg-[var(--bg-tint)] p-3 text-xs text-[var(--text-primary)]"
         >
-          <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--eyebrow-magenta)]" />
+          <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-primary)]" />
           <span>
             This knowledge text is large (~{estimatedTokens.toLocaleString()} tokens). Remember that this text is sent with every question and affects cost and response latency.
           </span>
@@ -137,7 +137,7 @@ export function KnowledgeEditorSection({
           type="button"
           onClick={() => void onPublish()}
           disabled={busy || !content.trim()}
-          className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--near-black)] cursor-pointer disabled:opacity-50"
+          className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--deep-black)] cursor-pointer disabled:opacity-50"
         >
           <UploadCloud aria-hidden="true" className="h-4 w-4" />
           <span>Publish Knowledge</span>

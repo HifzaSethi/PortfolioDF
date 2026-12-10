@@ -167,7 +167,8 @@ export function IntelligenceTransform({
     let timeSec = 0;
     let disposed = false;
 
-    const paletteColors = ['#B34FFF', '#E23389', '#0057FF'];
+    const darkPalette = ['#7D848F', '#B9BEC5', '#F2F2F0'];
+    const lightPalette = ['#454A54', '#2E3239', '#08090B'];
     const slantedSkew = -0.21256; // tan(-12deg)
 
     const drawSlantRect = (x: number, y: number, w: number, h: number) => {
@@ -196,22 +197,20 @@ export function IntelligenceTransform({
       const ph = sub ? 34 : 24;
 
       ctx.translate(cx, cy);
-      ctx.transform(1, 0, slantedSkew, 1, 0, 0);
-      ctx.fillStyle = darkBg ? 'rgba(1, 1, 2, 0.78)' : 'rgba(244, 241, 234, 0.88)';
+      ctx.fillStyle = darkBg ? 'rgba(8, 9, 11, 0.84)' : 'rgba(255, 255, 255, 0.92)';
       ctx.strokeStyle =
-        accentStroke ?? (darkBg ? 'rgba(244, 241, 234, 0.28)' : 'rgba(1, 1, 2, 0.24)');
+        accentStroke ?? (darkBg ? 'rgba(185, 190, 197, 0.34)' : 'rgba(8, 9, 11, 0.24)');
       ctx.lineWidth = 1;
       ctx.fillRect(-pw * 0.5, -ph * 0.5, pw, ph);
       ctx.strokeRect(-pw * 0.5, -ph * 0.5, pw, ph);
 
-      ctx.transform(1, 0, -slantedSkew, 1, 0, 0);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = darkBg ? '#F4F1EA' : '#010102';
+      ctx.fillStyle = darkBg ? '#F2F2F0' : '#08090B';
       ctx.fillText(label, 0, sub ? -5 : 0);
       if (sub) {
         ctx.font = '500 8.5px Sora, sans-serif';
-        ctx.fillStyle = darkBg ? 'rgba(244, 241, 234, 0.62)' : 'rgba(1, 1, 2, 0.62)';
+        ctx.fillStyle = darkBg ? 'rgba(185, 190, 197, 0.72)' : 'rgba(8, 9, 11, 0.62)';
         ctx.fillText(sub, 0, 8);
       }
       ctx.restore();
@@ -258,6 +257,7 @@ export function IntelligenceTransform({
 
       const p = clamp01(progressRef.current);
       const darkBg = isInsideDarkContainer() || themeRef.current === 'night';
+      const paletteColors = darkBg ? darkPalette : lightPalette;
 
       // Stage weights with smooth overlapping transitions
       const wContext = smoothstep(0.18, 0.34, p);
@@ -276,7 +276,7 @@ export function IntelligenceTransform({
       ctx.clearRect(0, 0, width, height);
 
       // Subtle architectural grid lines
-      ctx.strokeStyle = darkBg ? 'rgba(244, 241, 234, 0.055)' : 'rgba(1, 1, 2, 0.06)';
+      ctx.strokeStyle = darkBg ? 'rgba(185, 190, 197, 0.06)' : 'rgba(8, 9, 11, 0.06)';
       ctx.lineWidth = 1;
       for (let gx = width * 0.2; gx < width; gx += width * 0.2) {
         ctx.beginPath();
@@ -347,12 +347,16 @@ export function IntelligenceTransform({
               const alpha = proximity * lerp(0.24, 0.42, wIntel) * linkWeight;
               ctx.strokeStyle =
                 i % 3 === 0
-                  ? `rgba(179, 79, 255, ${alpha.toFixed(3)})`
+                  ? darkBg
+                    ? `rgba(242, 242, 240, ${alpha.toFixed(3)})`
+                    : `rgba(8, 9, 11, ${alpha.toFixed(3)})`
                   : i % 3 === 1
-                    ? `rgba(226, 51, 137, ${alpha.toFixed(3)})`
+                    ? darkBg
+                      ? `rgba(185, 190, 197, ${alpha.toFixed(3)})`
+                      : `rgba(23, 25, 29, ${alpha.toFixed(3)})`
                     : darkBg
-                      ? `rgba(0, 87, 255, ${(alpha * 1.15).toFixed(3)})`
-                      : `rgba(1, 1, 2, ${alpha.toFixed(3)})`;
+                      ? `rgba(125, 132, 143, ${(alpha * 1.1).toFixed(3)})`
+                      : `rgba(69, 74, 84, ${alpha.toFixed(3)})`;
               ctx.beginPath();
               ctx.moveTo(ax, ay);
               ctx.lineTo(screenPtsX[j], screenPtsY[j]);
@@ -362,16 +366,16 @@ export function IntelligenceTransform({
         }
       }
 
-      // Draw Action slanted light beam & rising "Commercial growth" silhouette
+      // Draw Action light beam & rising "Commercial growth" silhouette
       if (wAction > 0.02) {
         ctx.save();
         ctx.globalAlpha = wAction;
         if (darkBg) ctx.globalCompositeOperation = 'lighter';
 
         const beamGrad = ctx.createLinearGradient(dotCx, dotCy, chartEndX, chartTopY);
-        beamGrad.addColorStop(0, 'rgba(226, 51, 137, 0.62)');
-        beamGrad.addColorStop(0.55, 'rgba(179, 79, 255, 0.36)');
-        beamGrad.addColorStop(1, 'rgba(0, 87, 255, 0.14)');
+        beamGrad.addColorStop(0, darkBg ? 'rgba(242, 242, 240, 0.36)' : 'rgba(8, 9, 11, 0.22)');
+        beamGrad.addColorStop(0.55, darkBg ? 'rgba(185, 190, 197, 0.22)' : 'rgba(23, 25, 29, 0.14)');
+        beamGrad.addColorStop(1, darkBg ? 'rgba(125, 132, 143, 0.08)' : 'rgba(69, 74, 84, 0.05)');
         ctx.fillStyle = beamGrad;
 
         ctx.beginPath();
@@ -393,23 +397,22 @@ export function IntelligenceTransform({
           const bh = lerp(18, chartBaseY - chartTopY, Math.pow(frac, 1.15));
           const bx = chartStartX + b * ((chartEndX - chartStartX) / barSteps);
           const by = chartBaseY - bh * wAction;
-          ctx.fillStyle =
-            b === barSteps - 1
-              ? '#0057FF'
+          ctx.fillStyle = darkBg
+            ? b === barSteps - 1
+              ? '#F2F2F0'
               : b >= barSteps - 2
-                ? 'rgba(226, 51, 137, 0.85)'
-                : darkBg
-                  ? 'rgba(179, 79, 255, 0.56)'
-                  : 'rgba(179, 79, 255, 0.72)';
-          ctx.save();
-          ctx.translate(bx + barW * 0.5, by + (bh * wAction) * 0.5);
-          ctx.transform(1, 0, slantedSkew * 0.5, 1, 0, 0);
-          ctx.fillRect(-barW * 0.5, -(bh * wAction) * 0.5, barW, bh * wAction);
-          ctx.restore();
+                ? 'rgba(185, 190, 197, 0.85)'
+                : 'rgba(125, 132, 143, 0.65)'
+            : b === barSteps - 1
+              ? '#08090B'
+              : b >= barSteps - 2
+                ? 'rgba(23, 25, 29, 0.85)'
+                : 'rgba(69, 74, 84, 0.72)';
+          ctx.fillRect(bx, by, barW, bh * wAction);
         }
 
         // Baseline + Commercial growth label
-        ctx.strokeStyle = darkBg ? 'rgba(244, 241, 234, 0.36)' : 'rgba(1, 1, 2, 0.36)';
+        ctx.strokeStyle = darkBg ? 'rgba(185, 190, 197, 0.36)' : 'rgba(8, 9, 11, 0.36)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(chartStartX - 6, chartBaseY + 2);
@@ -417,7 +420,7 @@ export function IntelligenceTransform({
         ctx.stroke();
 
         ctx.font = '700 11px Sora, sans-serif';
-        ctx.fillStyle = darkBg ? '#F4F1EA' : '#010102';
+        ctx.fillStyle = darkBg ? '#F2F2F0' : '#08090B';
         ctx.textAlign = 'left';
         ctx.fillText('COMMERCIAL GROWTH', chartStartX, chartBaseY + 20);
         ctx.restore();
@@ -437,8 +440,8 @@ export function IntelligenceTransform({
 
         if (colorWeight < 0.08) {
           ctx.fillStyle = darkBg
-            ? `rgba(244, 241, 234, ${alpha.toFixed(2)})`
-            : `rgba(1, 1, 2, ${alpha.toFixed(2)})`;
+            ? `rgba(242, 242, 240, ${alpha.toFixed(2)})`
+            : `rgba(8, 9, 11, ${alpha.toFixed(2)})`;
         } else {
           ctx.globalAlpha = alpha;
           ctx.fillStyle = paletteColors[pt.colorIdx];
@@ -447,16 +450,26 @@ export function IntelligenceTransform({
       }
       ctx.restore();
 
-      // Stage 3 & 4 central slanted magenta DF. Dot resolution + lock pulse
+      // Stage 3 & 4 central slanted DF. Dot resolution + lock pulse
       if (wIntel > 0.08) {
         const pulse = Math.sin(clamp01((p - 0.52) / 0.22) * Math.PI);
         const haloR = lerp(18, 66, wIntel) + pulse * 18;
         ctx.save();
         if (darkBg) ctx.globalCompositeOperation = 'lighter';
         const radGrad = ctx.createRadialGradient(dotCx, dotCy, 2, dotCx, dotCy, haloR);
-        radGrad.addColorStop(0, `rgba(226, 51, 137, ${(0.78 * wIntel).toFixed(2)})`);
-        radGrad.addColorStop(0.55, `rgba(179, 79, 255, ${(0.32 * wIntel).toFixed(2)})`);
-        radGrad.addColorStop(1, 'rgba(179, 79, 255, 0)');
+        radGrad.addColorStop(
+          0,
+          darkBg
+            ? `rgba(242, 242, 240, ${(0.55 * wIntel).toFixed(2)})`
+            : `rgba(8, 9, 11, ${(0.28 * wIntel).toFixed(2)})`
+        );
+        radGrad.addColorStop(
+          0.55,
+          darkBg
+            ? `rgba(185, 190, 197, ${(0.24 * wIntel).toFixed(2)})`
+            : `rgba(69, 74, 84, ${(0.12 * wIntel).toFixed(2)})`
+        );
+        radGrad.addColorStop(1, 'rgba(185, 190, 197, 0)');
         ctx.fillStyle = radGrad;
         ctx.beginPath();
         ctx.arc(dotCx, dotCy, haloR, 0, Math.PI * 2);
@@ -466,7 +479,7 @@ export function IntelligenceTransform({
         // Central slanted DF square dot
         ctx.save();
         ctx.globalAlpha = wIntel;
-        ctx.fillStyle = '#E23389';
+        ctx.fillStyle = darkBg ? '#F2F2F0' : '#08090B';
         const dotSize = lerp(10, 18, wIntel) * (1 - wAction * 0.12);
         drawSlantRect(dotCx, dotCy, dotSize, dotSize);
         ctx.restore();
@@ -518,7 +531,7 @@ export function IntelligenceTransform({
             undefined,
             intelLabelAlpha,
             darkBg,
-            '#E23389'
+            darkBg ? '#B9BEC5' : '#08090B'
           );
         }
       }
@@ -544,8 +557,8 @@ export function IntelligenceTransform({
         aria-label="DF. Intelligence Framework visual progression"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-dark)] pb-3">
-          <span className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--magenta)]">
-            Stage 0{activeIndex + 1} · {activeStage.label}
+          <span className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--metallic-silver)]">
+            Stage {activeIndex + 1} · {activeStage.label}
           </span>
           <span className="text-xs text-[var(--on-dark-muted)]">{activeStage.question}</span>
         </div>
@@ -556,14 +569,12 @@ export function IntelligenceTransform({
               {METRIC_CHIPS.map((chip) => (
                 <div
                   key={chip.label}
-                  className="border border-[var(--border-dark-strong)] bg-[var(--near-black)]/70 px-3.5 py-2 df-slant-block"
+                  className="border border-[var(--border-dark-strong)] bg-[var(--deep-black)]/75 px-3.5 py-2"
                 >
-                  <div className="df-unslant">
-                    <p className="text-sm font-bold text-[var(--off-white)]">{chip.label}</p>
-                    {chip.sub && (
-                      <p className="text-[10px] text-[var(--on-dark-subtle)]">{chip.sub}</p>
-                    )}
-                  </div>
+                  <p className="text-sm font-bold text-[var(--soft-white)]">{chip.label}</p>
+                  {chip.sub && (
+                    <p className="text-[12px] text-[var(--on-dark-subtle)]">{chip.sub}</p>
+                  )}
                 </div>
               ))}
             </div>
@@ -571,20 +582,12 @@ export function IntelligenceTransform({
 
           {activeIndex === 1 && (
             <div className="flex flex-wrap gap-2.5">
-              {CONTEXT_CLUSTER_LABELS.map((label, idx) => (
+              {CONTEXT_CLUSTER_LABELS.map((label) => (
                 <span
                   key={label}
-                  className="border border-[var(--border-dark-strong)] bg-[var(--near-black)]/70 px-3.5 py-2 text-xs font-bold text-[var(--off-white)] df-slant-block"
-                  style={{
-                    borderColor:
-                      idx % 3 === 0
-                        ? 'var(--violet)'
-                        : idx % 3 === 1
-                          ? 'var(--magenta)'
-                          : 'var(--electric-blue)',
-                  }}
+                  className="border border-[var(--border-dark-strong)] bg-[var(--deep-black)]/75 px-3.5 py-2 text-xs font-bold text-[var(--soft-white)]"
                 >
-                  <span className="df-unslant block">{label}</span>
+                  {label}
                 </span>
               ))}
             </div>
@@ -594,13 +597,13 @@ export function IntelligenceTransform({
             <div className="flex flex-wrap items-center gap-5">
               <span
                 aria-hidden="true"
-                className="h-7 w-7 bg-[var(--magenta)] df-slant-block shadow-[0_0_24px_var(--glow-magenta)]"
+                className="h-7 w-7 bg-[var(--soft-white)]"
               />
               <div className="flex flex-wrap gap-2.5">
                 {CAUSE_TAGS.map((tag) => (
                   <span
                     key={tag.label}
-                    className="border border-[var(--magenta)] bg-[var(--magenta-soft)] px-3.5 py-1.5 text-xs font-bold text-[var(--off-white)]"
+                    className="border border-[var(--metallic-silver)] bg-[color-mix(in_srgb,var(--metallic-silver)_14%,transparent)] px-3.5 py-1.5 text-xs font-bold text-[var(--soft-white)]"
                   >
                     {tag.label}
                   </span>
@@ -613,7 +616,7 @@ export function IntelligenceTransform({
             <div className="flex flex-wrap items-center gap-6">
               <span
                 aria-hidden="true"
-                className="h-6 w-6 bg-[var(--magenta)] df-slant-block"
+                className="h-6 w-6 bg-[var(--soft-white)]"
               />
               <span
                 aria-hidden="true"
@@ -623,7 +626,7 @@ export function IntelligenceTransform({
                 {[24, 34, 44, 56, 64].map((h, idx) => (
                   <span
                     key={h}
-                    className="w-3 bg-[var(--electric-blue)] df-slant-block"
+                    className="w-3 bg-[var(--soft-white)]"
                     style={{
                       height: `${h}%`,
                       opacity: 0.45 + idx * 0.13,
@@ -631,7 +634,7 @@ export function IntelligenceTransform({
                   />
                 ))}
               </div>
-              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--off-white)]">
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--soft-white)]">
                 Commercial growth
               </span>
             </div>
@@ -641,7 +644,7 @@ export function IntelligenceTransform({
         <p className="sr-only">
           Four transformation stages: Data shows disconnected metrics (Clicks, Impressions, CPC, CTR
           up 12 percent illustrative example); Context clusters surrounding influences; Intelligence
-          resolves signals onto the core business objective dot; Action directs commercial growth.
+          resolves signals onto the core business objective; Action directs commercial growth.
         </p>
       </div>
     );
@@ -663,15 +666,13 @@ export function IntelligenceTransform({
                 key={stage.id}
                 type="button"
                 onClick={() => onSelectStage(idx)}
-                className={`min-h-[44px] md:min-h-[34px] px-3 md:px-2.5 py-2 md:py-1 text-[10px] font-bold uppercase tracking-[0.12em] border df-slant-block transition-colors cursor-pointer ${
+                className={`min-h-[44px] md:min-h-[34px] px-3 md:px-2.5 py-2 md:py-1 text-[12px] font-bold uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
                   current
-                    ? 'border-[var(--magenta)] bg-[var(--magenta)] text-[var(--near-black)]'
-                    : 'border-[var(--border-dark-strong)] bg-[var(--near-black)]/85 text-[var(--off-white)]/85 hover:border-[var(--violet)]'
+                    ? 'border-[var(--soft-white)] bg-[var(--soft-white)] text-[var(--deep-black)]'
+                    : 'border-[var(--border-dark-strong)] bg-[var(--deep-black)]/85 text-[var(--soft-white)]/85 hover:border-[var(--soft-white)]'
                 }`}
               >
-                <span className="df-unslant block">
-                  0{idx + 1} {stage.label}
-                </span>
+                <span>{stage.label}</span>
               </button>
             );
           })}
@@ -681,9 +682,9 @@ export function IntelligenceTransform({
           <button
             type="button"
             onClick={onReplay}
-            className="md:pointer-events-auto min-h-[44px] md:min-h-[34px] px-3 md:px-2.5 py-2 md:py-1 text-[10px] font-bold uppercase tracking-[0.12em] border border-[var(--border-dark-strong)] bg-[var(--near-black)]/85 text-[var(--off-white)] hover:border-[var(--electric-blue)] df-slant-block cursor-pointer"
+            className="md:pointer-events-auto min-h-[44px] md:min-h-[34px] px-3 md:px-2.5 py-2 md:py-1 text-[12px] font-bold uppercase tracking-[0.12em] border border-[var(--border-dark-strong)] bg-[var(--deep-black)]/85 text-[var(--soft-white)] hover:border-[var(--soft-white)] cursor-pointer"
           >
-            <span className="df-unslant block">Replay</span>
+            <span>Replay</span>
           </button>
         )}
       </div>
@@ -702,8 +703,8 @@ export function IntelligenceTransform({
           Interactive transformation visualization: Data shows scattered signals and metric chips
           including Clicks, Impressions, CPC, and CTR up 12 percent as an illustrative example;
           Context groups PR coverage, Search demand, Content mix, Seasonality, Pricing, and
-          Offline activity into clusters; Intelligence fuses all signals onto the magenta DF dot;
-          Action directs a slanted beam into rising Commercial growth.
+          Offline activity into clusters; Intelligence fuses all signals onto the central DF anchor;
+          Action directs a light beam into rising Commercial growth.
         </p>
       </div>
     </div>

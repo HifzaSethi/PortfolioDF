@@ -14,7 +14,7 @@ export function Breadcrumbs({ routePath, tone = 'auto' }: BreadcrumbsProps) {
   const mutedClass =
     tone === 'dark' ? 'text-[var(--on-dark-muted)]' : 'text-[var(--text-muted)]';
   const currentClass =
-    tone === 'dark' ? 'text-[var(--off-white)]' : 'text-[var(--text-primary)]';
+    tone === 'dark' ? 'text-[var(--soft-white)]' : 'text-[var(--text-primary)]';
 
   return (
     <nav aria-label="Breadcrumb" className="mb-6">
@@ -31,7 +31,7 @@ export function Breadcrumbs({ routePath, tone = 'auto' }: BreadcrumbsProps) {
               ) : (
                 <Link
                   to={crumb.path}
-                  className="df-link-sweep hover:text-[var(--link-accent)] transition-colors"
+                  className="df-link-sweep inline-flex min-h-[44px] min-w-[44px] items-center hover:text-[var(--link-accent)] transition-colors"
                 >
                   {crumb.name}
                 </Link>

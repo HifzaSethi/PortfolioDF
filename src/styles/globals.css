@@ -3,11 +3,11 @@
     font-family: var(--font-sans);
     background-color: var(--bg-page);
     color: var(--text-primary);
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    transition: background-color 300ms ease, color 300ms ease;
+    transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
   }
 
   body {
@@ -18,10 +18,10 @@
     font-weight: 400;
     line-height: 1.65;
     overflow-x: clip;
-    transition: background-color 300ms ease, color 300ms ease;
+    transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
   }
 
-  /* Smooth 300ms Day/Night transition on themed surfaces and controls */
+  /* Smooth theme transition on surfaces and controls */
   header,
   footer,
   section,
@@ -33,19 +33,39 @@
   button,
   a {
     transition-property: background-color, border-color, color, box-shadow, opacity;
-    transition-duration: 300ms;
-    transition-timing-function: ease;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-out);
   }
 
-  /* Visible Electric Blue focus ring for WCAG 2.2 AA compliance */
+  /* Visible accessible focus ring (2px solid, 3px offset; Day #08090B / Night #F2F2F0) */
   :focus-visible {
-    outline: 2px solid var(--electric-blue);
+    outline: 2px solid var(--focus-color);
     outline-offset: 3px;
   }
 
+  /* Programmatic route-transition focus on non-interactive main heading shouldn't draw a box */
+  main h1[tabindex='-1']:focus {
+    outline: none;
+  }
+
   ::selection {
-    background-color: var(--electric-blue);
-    color: var(--off-white);
+    background-color: var(--text-primary);
+    color: var(--bg-page);
+  }
+
+  a:not([class]) {
+    color: var(--link-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+    letter-spacing: normal;
   }
 
   h1, h2, h3, h4 {
@@ -64,7 +84,7 @@ html[data-intro='pending'] body::before {
   content: '';
   position: fixed;
   inset: 0;
-  background: #010102;
+  background: #08090B;
   z-index: 190;
 }
 
@@ -77,7 +97,7 @@ html[data-intro='pending'] body::before {
   background-color: transparent;
 }
 
-/* Fixed ambient Night lighting layer (violet bottom-left, magenta bottom-right, blue top-right) */
+/* Fixed ambient Night lighting layer (subtle metallic silver & charcoal obsidian depth) */
 [data-theme="night"] body::after {
   content: '';
   position: fixed;
@@ -85,64 +105,59 @@ html[data-intro='pending'] body::before {
   z-index: 0;
   pointer-events: none;
   background-image:
-    radial-gradient(ellipse 68% 58% at 6% 96%, color-mix(in srgb, var(--violet) 13%, transparent) 0%, transparent 66%),
-    radial-gradient(ellipse 64% 56% at 94% 94%, color-mix(in srgb, var(--magenta) 11%, transparent) 0%, transparent 64%),
-    radial-gradient(ellipse 52% 48% at 92% 8%, color-mix(in srgb, var(--electric-blue) 6%, transparent) 0%, transparent 64%);
+    radial-gradient(ellipse 68% 58% at 6% 96%, rgba(185, 190, 197, 0.055) 0%, transparent 66%),
+    radial-gradient(ellipse 64% 56% at 94% 94%, rgba(23, 25, 29, 0.45) 0%, transparent 64%),
+    radial-gradient(ellipse 52% 48% at 92% 8%, rgba(242, 242, 240, 0.04) 0%, transparent 64%);
 }
 
-/* Signature Dark-Centre Gradient Mesh (Day hero/footer bands & Night surfaces) */
+/* Signature Dark-Centre Gradient Mesh (Day hero/footer bands & Night surfaces; <= 8% falloff) */
 .df-mesh-dark {
   position: relative;
-  background-color: var(--near-black);
+  background-color: var(--deep-black);
   background-image:
-    radial-gradient(ellipse 68% 62% at 0% 0%, var(--near-black) 0%, transparent 66%),
-    radial-gradient(ellipse 68% 62% at 100% 0%, var(--near-black) 0%, transparent 66%),
-    radial-gradient(ellipse 64% 60% at 0% 100%, var(--violet) 0%, transparent 64%),
-    radial-gradient(ellipse 64% 60% at 100% 100%, var(--magenta) 0%, transparent 64%);
-  color: var(--off-white);
-  isolation: isolate;
+    radial-gradient(ellipse 68% 60% at 0% 100%, rgba(185, 190, 197, 0.08) 0%, transparent 66%),
+    radial-gradient(ellipse 68% 60% at 100% 0%, rgba(242, 242, 240, 0.04) 0%, transparent 66%);
+  border-top: 1px solid var(--border-dark);
+  color: var(--soft-white);
 }
 
 .df-mesh-dark::after {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
-  opacity: 0.045;
+  opacity: 0.035;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Day Hero Ambient Mesh (subtle radial edge glow over Off-White #F4F1EA) */
+/* Day Hero Ambient Mesh (restrained <= 8% editorial mist over Soft White #F2F2F0) */
 .df-mesh-day {
   position: relative;
   background-color: var(--bg-page);
   background-image:
-    radial-gradient(ellipse 56% 52% at 10% 92%, color-mix(in srgb, var(--violet) 16%, transparent) 0%, transparent 72%),
-    radial-gradient(ellipse 54% 52% at 92% 88%, color-mix(in srgb, var(--magenta) 14%, transparent) 0%, transparent 72%),
-    radial-gradient(ellipse 40% 40% at 86% 14%, color-mix(in srgb, var(--electric-blue) 9%, transparent) 0%, transparent 70%);
+    radial-gradient(ellipse 56% 52% at 10% 92%, rgba(8, 9, 11, 0.05) 0%, transparent 72%),
+    radial-gradient(ellipse 54% 52% at 92% 88%, rgba(185, 190, 197, 0.08) 0%, transparent 72%);
+  border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  isolation: isolate;
 }
 
 /* Night Surface Elevated Band */
 [data-theme="night"] .df-night-mesh-subtle {
   background-image:
-    radial-gradient(ellipse 60% 55% at 0% 100%, color-mix(in srgb, var(--violet) 22%, transparent) 0%, transparent 70%),
-    radial-gradient(ellipse 60% 55% at 100% 100%, color-mix(in srgb, var(--magenta) 18%, transparent) 0%, transparent 70%);
+    radial-gradient(ellipse 60% 55% at 0% 100%, rgba(185, 190, 197, 0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 55% at 100% 100%, rgba(242, 242, 240, 0.04) 0%, transparent 70%);
 }
 
-/* Deeper gradient mesh treatment for Hospitality */
+/* Deeper cinematic obsidian gradient mesh treatment for Hospitality */
 .df-mesh-hospitality {
   position: relative;
-  background-color: var(--near-black);
+  background-color: var(--deep-black);
   background-image:
-    radial-gradient(ellipse 70% 60% at 10% 0%, var(--near-black) 0%, transparent 68%),
-    radial-gradient(ellipse 70% 60% at 90% 0%, var(--near-black) 0%, transparent 68%),
-    radial-gradient(ellipse 68% 68% at 0% 100%, color-mix(in srgb, var(--violet) 88%, var(--electric-blue)) 0%, transparent 68%),
-    radial-gradient(ellipse 68% 68% at 100% 100%, var(--magenta) 0%, transparent 66%);
-  color: var(--off-white);
-  isolation: isolate;
+    radial-gradient(ellipse 68% 68% at 0% 100%, rgba(185, 190, 197, 0.08) 0%, transparent 68%),
+    radial-gradient(ellipse 68% 68% at 100% 0%, rgba(242, 242, 240, 0.05) 0%, transparent 66%);
+  border-top: 1px solid var(--border-dark);
+  color: var(--soft-white);
 }
 
 .df-mesh-hospitality::after {
@@ -151,21 +166,25 @@ html[data-intro='pending'] body::before {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.05;
+  opacity: 0.04;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Bold 2-Colour Abstract Accent Gradient */
+/* Brushed Metallic Silver Accent Gradient (high-contrast base for dark ink) */
 .df-gradient-accent {
-  background-image: linear-gradient(112deg, var(--violet) 0%, var(--magenta) 100%);
+  background-image: linear-gradient(112deg, #D5D9DF 0%, #F2F2F0 52%, #B9BEC5 100%);
 }
 
-/* Gradient text: key brand headlines */
+/* Gradient text: key brand headlines (adaptive obsidian ink in Day, platinum silver in Night) */
 .df-gradient-text {
-  background-image: linear-gradient(112deg, var(--violet) 0%, var(--magenta) 100%);
+  background-image: linear-gradient(112deg, #08090B 0%, #454A54 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+[data-theme="night"] .df-gradient-text {
+  background-image: linear-gradient(112deg, #F2F2F0 0%, #B9BEC5 100%);
 }
 
 /* Forward-leaning display slant */
@@ -189,32 +208,35 @@ html[data-intro='pending'] body::before {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-dark);
+  border-radius: 12px;
 }
 
 [data-theme="night"] .df-card-surface {
-  background-color: rgba(255, 255, 255, 0.02);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--shadow-subtle);
+  background-color: color-mix(in srgb, var(--bg-elevated) 84%, transparent);
+  background-image: linear-gradient(180deg, rgba(185, 190, 197, 0.07), rgba(23, 25, 29, 0.35));
+  box-shadow: inset 0 1px 0 rgba(242, 242, 240, 0.07), var(--shadow-subtle);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-strong);
+  border-radius: 12px;
 }
 
 [data-theme="day"] .df-card-surface {
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-strong);
+  border-radius: 12px;
 }
 
-/* Subtle 1px brand hairline option on major feature panels */
+/* Subtle 1px metallic hairline option on major feature panels */
 [data-theme="night"] .df-panel-hairline {
-  border-color: color-mix(in srgb, var(--violet) 32%, var(--border-strong));
+  border-color: color-mix(in srgb, var(--metallic-silver) 42%, var(--border-strong));
 }
 
 /* Architectural L-Shape, T-Shape, and Top-Rim Emphasis Framing */
 .df-frame-l {
   position: relative;
-  border-left: 3px solid var(--magenta);
-  border-bottom: 3px solid var(--violet);
+  border-left: 3px solid var(--text-primary);
+  border-bottom: 3px solid var(--border-strong);
 }
 
 .df-frame-t {
@@ -229,11 +251,11 @@ html[data-intro='pending'] body::before {
   left: 0;
   width: 72px;
   height: 3px;
-  background-image: linear-gradient(90deg, var(--violet), var(--magenta));
+  background-image: linear-gradient(90deg, var(--text-primary), var(--border-strong));
 }
 
 [data-theme="day"] .df-card-surface.df-frame-t {
-  background-image: linear-gradient(90deg, var(--violet), var(--magenta));
+  background-image: linear-gradient(90deg, #08090B, rgba(8, 9, 11, 0.28));
   background-size: 72px 3px;
   background-position: 0 0;
   background-repeat: no-repeat;
@@ -241,8 +263,8 @@ html[data-intro='pending'] body::before {
 
 [data-theme="night"] .df-card-surface.df-frame-t {
   background-image:
-    linear-gradient(90deg, var(--violet), var(--magenta)),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+    linear-gradient(90deg, #F2F2F0, rgba(185, 190, 197, 0.35)),
+    linear-gradient(180deg, rgba(185, 190, 197, 0.07), rgba(23, 25, 29, 0.35));
   background-size: 72px 3px, 100% 100%;
   background-position: 0 0, 0 0;
   background-repeat: no-repeat, no-repeat;
@@ -250,7 +272,7 @@ html[data-intro='pending'] body::before {
 
 /* 2px top accent rim for sibling-unified emphasis cards (F5) */
 [data-theme="day"] .df-accent-top-rim {
-  background-image: linear-gradient(90deg, var(--violet), var(--magenta));
+  background-image: linear-gradient(90deg, #08090B, rgba(8, 9, 11, 0.28));
   background-size: 100% 2px;
   background-position: 0 0;
   background-repeat: no-repeat;
@@ -258,8 +280,8 @@ html[data-intro='pending'] body::before {
 
 [data-theme="night"] .df-accent-top-rim {
   background-image:
-    linear-gradient(90deg, var(--violet), var(--magenta)),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+    linear-gradient(90deg, #F2F2F0, #B9BEC5, rgba(185, 190, 197, 0.28)),
+    linear-gradient(180deg, rgba(185, 190, 197, 0.08), rgba(23, 25, 29, 0.35));
   background-size: 100% 2px, 100% 100%;
   background-position: 0 0, 0 0;
   background-repeat: no-repeat, no-repeat;
@@ -277,10 +299,22 @@ html[data-intro='pending'] body::before {
   z-index: 3;
 }
 
-/* Slanted link underline sweep */
+/* Slanted link underline sweep + Day mode underline affordance */
 .df-link-sweep {
   position: relative;
   display: inline-block;
+}
+
+[data-theme="day"] main .df-link-sweep {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+  text-decoration-color: rgba(8, 9, 11, 0.42);
+}
+
+[data-theme="day"] main .df-link-sweep:hover,
+[data-theme="day"] main .df-link-sweep:focus-visible {
+  text-decoration-color: transparent;
 }
 
 .df-link-sweep::after {
@@ -293,7 +327,7 @@ html[data-intro='pending'] body::before {
   background-color: var(--link-accent);
   transform: scaleX(0) skewX(var(--slant));
   transform-origin: left center;
-  transition: transform 200ms var(--ease-out);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 .df-link-sweep:hover::after,
@@ -325,7 +359,7 @@ html[data-intro='pending'] body::before {
   inset: -1px;
   padding: 1px;
   border-radius: inherit;
-  background: linear-gradient(120deg, var(--violet), var(--magenta));
+  background: linear-gradient(120deg, var(--text-primary), var(--border-strong));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -346,11 +380,20 @@ html[data-intro='pending'] body::before {
   opacity: 0;
   background: radial-gradient(
     260px circle at var(--mx, 50%) var(--my, 50%),
-    color-mix(in srgb, var(--violet) 22%, transparent),
-    color-mix(in srgb, var(--magenta) 10%, transparent) 45%,
+    rgba(8, 9, 11, 0.055),
+    rgba(8, 9, 11, 0.02) 45%,
     transparent 74%
   );
   transition: opacity var(--dur-out) var(--ease-out);
+}
+
+[data-theme="night"] .df-interactive[data-spotlight]:not(.df-mesh-dark):not(.df-mesh-hospitality)::after {
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(185, 190, 197, 0.14),
+    rgba(242, 242, 240, 0.05) 45%,
+    transparent 74%
+  );
 }
 
 /* Animated rotating gradient border for card-sized spotlight / tilt tiles (Section 5) */
@@ -410,8 +453,8 @@ html[data-intro='pending'] body::before {
   opacity: 0;
   background: radial-gradient(
     260px circle at var(--gx, 50%) var(--gy, 50%),
-    rgba(255, 255, 255, 0.1),
-    color-mix(in srgb, var(--violet) 10%, transparent) 45%,
+    rgba(242, 242, 240, 0.11),
+    rgba(185, 190, 197, 0.09) 45%,
     transparent 72%
   );
   transition: opacity var(--dur-out) var(--ease-out);
@@ -423,13 +466,13 @@ html[data-intro='pending'] body::before {
   inset: 0;
   padding: 1px;
   border-radius: inherit;
-  background: linear-gradient(120deg, var(--violet), var(--magenta));
+  background: linear-gradient(120deg, var(--text-primary), var(--border-strong));
   background: conic-gradient(
     from var(--angle, 0deg),
-    var(--violet),
-    var(--magenta),
-    var(--electric-blue),
-    var(--violet)
+    var(--text-primary),
+    var(--metallic-silver),
+    var(--border-strong),
+    var(--text-primary)
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -465,8 +508,7 @@ html[data-intro='pending'] body::before {
 
   .df-tilt-border:hover::before,
   .df-tilt-border:focus-within::before {
-    opacity: 0.9;
-    animation: df-border-rotate 4.8s linear infinite;
+    opacity: 0.72;
   }
 }
 
@@ -505,7 +547,7 @@ html[data-intro='pending'] body::before {
   }
 
   .df-interactive[data-touch-pulse='true'] {
-    border-color: color-mix(in srgb, var(--violet) 38%, var(--border-strong));
+    border-color: var(--link-accent);
   }
 
   .df-interactive[data-touch-pulse='true']::before {
@@ -539,12 +581,11 @@ html[data-intro='pending'] body::before {
   pointer-events: none;
   z-index: 1;
   opacity: 0;
-  transform: skewX(var(--slant));
   translate: -150% 0;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.34) 50%,
+    rgba(255, 255, 255, 0.28) 50%,
     transparent 100%
   );
 }
@@ -558,12 +599,21 @@ html[data-intro='pending'] body::before {
   z-index: 0;
   background: linear-gradient(
     112deg,
-    color-mix(in srgb, var(--violet) 14%, transparent),
-    color-mix(in srgb, var(--electric-blue) 12%, transparent)
+    rgba(8, 9, 11, 0.06),
+    rgba(8, 9, 11, 0.03)
   );
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform var(--dur-hover-out) var(--ease-out);
+}
+
+[data-theme="night"] .df-btn-secondary::after,
+[data-theme="night"] .df-chip-wipe::after {
+  background: linear-gradient(
+    112deg,
+    rgba(185, 190, 197, 0.14),
+    rgba(242, 242, 240, 0.07)
+  );
 }
 
 .df-btn-arrow {
@@ -573,7 +623,7 @@ html[data-intro='pending'] body::before {
 @media (any-hover: hover) and (any-pointer: fine) {
   .df-btn-primary:hover,
   .df-btn-secondary:hover {
-    translate: 0 -2px;
+    translate: 0 -1.5px;
   }
 
   .df-btn-primary:hover::after {
@@ -616,13 +666,22 @@ html[data-intro='pending'] body::before {
   z-index: 0;
   background: linear-gradient(
     100deg,
-    color-mix(in srgb, var(--violet) 10%, transparent) 0%,
-    color-mix(in srgb, var(--magenta) 8%, transparent) 60%,
+    rgba(8, 9, 11, 0.055) 0%,
+    rgba(8, 9, 11, 0.025) 60%,
     transparent 100%
   );
   transform: scaleX(0) skewX(var(--slant));
   transform-origin: left center;
   transition: transform var(--dur-hover-out) var(--ease-out);
+}
+
+[data-theme="night"] .df-row::after {
+  background: linear-gradient(
+    100deg,
+    rgba(185, 190, 197, 0.10) 0%,
+    rgba(242, 242, 240, 0.05) 60%,
+    transparent 100%
+  );
 }
 
 .df-row::before {
@@ -634,7 +693,7 @@ html[data-intro='pending'] body::before {
   height: 1px;
   pointer-events: none;
   z-index: 2;
-  background: linear-gradient(90deg, var(--violet), var(--magenta));
+  background: linear-gradient(90deg, var(--link-accent), var(--border-strong));
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform var(--dur-hover-out) var(--ease-out);
@@ -648,25 +707,37 @@ html[data-intro='pending'] body::before {
   transition-timing-function: var(--ease-out);
 }
 
+.df-row:focus-within::after,
+.df-row[data-active='true']::after {
+  transform: scaleX(1) skewX(var(--slant));
+  transition-duration: var(--dur-hover-in);
+}
+
+.df-row:focus-within::before,
+.df-row[data-active='true']::before {
+  transform: scaleX(1);
+  transition-duration: var(--dur-hover-in);
+}
+
+.df-row:focus-within .df-row-num,
+.df-row[data-active='true'] .df-row-num {
+  color: var(--link-accent);
+  text-shadow: 0 0 12px var(--glow-magenta);
+}
+
 @media (any-hover: hover) and (any-pointer: fine) {
-  .df-row:hover::after,
-  .df-row:focus-within::after,
-  .df-row[data-active='true']::after {
+  .df-row:hover::after {
     transform: scaleX(1) skewX(var(--slant));
     transition-duration: var(--dur-hover-in);
   }
 
-  .df-row:hover::before,
-  .df-row:focus-within::before,
-  .df-row[data-active='true']::before {
+  .df-row:hover::before {
     transform: scaleX(1);
     transition-duration: var(--dur-hover-in);
   }
 
-  .df-row:hover .df-row-num,
-  .df-row:focus-within .df-row-num,
-  .df-row[data-active='true'] .df-row-num {
-    color: var(--eyebrow-magenta);
+  .df-row:hover .df-row-num {
+    color: var(--link-accent);
     text-shadow: 0 0 12px var(--glow-magenta);
   }
 
@@ -681,113 +752,69 @@ html[data-intro='pending'] body::before {
   }
 }
 
-/* TIER 2: Non-clickable informational blocks (F4 Redesign) */
-@keyframes df-ambient-sweep {
-  0% {
-    translate: -140% 0;
-    opacity: 0;
-  }
-  18% {
-    opacity: 1;
-  }
-  82% {
-    opacity: 1;
-  }
-  100% {
-    translate: 240% 0;
-    opacity: 0;
-  }
-}
-
+/* TIER 2: Non-clickable informational blocks — calm crisp 1px borders, no hover sweep or lift */
 .df-ambient {
   position: relative;
   cursor: default;
   isolation: isolate;
-  transition-property: translate, border-color, box-shadow;
-  transition-duration: var(--dur-hover-out);
-  transition-timing-function: var(--ease-out);
 }
 
-.df-ambient:not(.df-tilt) {
+/* Borderless Mouse-Reactive Project Plates */
+.df-project-plate {
+  position: relative;
   overflow: hidden;
+  border-radius: 12px;
+  box-shadow: var(--shadow-subtle);
+  transition: box-shadow var(--dur-slow) var(--ease-out);
 }
 
-.df-ambient:not(.df-tilt-border)::before {
-  content: '';
+.df-project-plate-inner {
+  position: relative;
+  transform: rotateX(var(--plate-rx, 0deg)) rotateY(var(--plate-ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.df-project-plate[data-plate-hover='true'] .df-project-plate-inner {
+  transition-duration: var(--dur-fast);
+}
+
+.df-project-plate-img {
+  transform: translate3d(var(--plate-tx, 0px), var(--plate-ty, 0px), 0) scale(var(--plate-scale, 1));
+  transition: transform var(--dur-slow) var(--ease-out);
+  will-change: transform;
+}
+
+.df-project-plate[data-plate-hover='true'] .df-project-plate-img {
+  transition-duration: var(--dur-base);
+}
+
+.df-project-plate-sheen {
   position: absolute;
   inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  background: linear-gradient(120deg, var(--violet), var(--magenta));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
   pointer-events: none;
-  z-index: 2;
-  transition: opacity var(--dur-hover-out) var(--ease-out);
-}
-
-.df-ambient:not(.df-tilt)::after,
-.df-ambient-sheen {
-  content: '';
-  position: absolute;
-  inset: -20% auto -20% 0;
-  width: 56%;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 1;
+  z-index: 25;
   opacity: 0;
-  transform: skewX(var(--slant));
-  translate: -140% 0;
-  background-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(179, 79, 255, 0.13) 34%,
-    rgba(244, 241, 234, 0.15) 50%,
-    rgba(226, 51, 137, 0.12) 66%,
-    transparent 100%
+  background: radial-gradient(
+    280px circle at var(--plate-gx, 50%) var(--plate-gy, 50%),
+    rgba(242, 242, 240, 0.14),
+    rgba(185, 190, 197, 0.06) 44%,
+    transparent 74%
   );
-}
-
-.df-ambient .df-ambient-eyebrow,
-.df-ambient .tabular-nums {
-  transition: color var(--dur-hover-in) var(--ease-out), filter var(--dur-hover-in) var(--ease-out);
+  transition: opacity var(--dur-base) var(--ease-out);
 }
 
 @media (any-hover: hover) and (any-pointer: fine) {
-  .df-ambient:hover,
-  .df-ambient:focus-within {
-    translate: 0 -2px;
-    transition-duration: var(--dur-hover-in);
-    border-color: color-mix(in srgb, var(--violet) 42%, var(--border-strong));
-    box-shadow: 0 8px 22px rgba(1, 1, 2, 0.08), 0 0 18px var(--glow-violet);
+  .df-project-plate:hover {
+    box-shadow: 0 22px 48px rgba(8, 9, 11, 0.24);
   }
 
-  [data-theme="night"] .df-ambient:hover,
-  [data-theme="night"] .df-ambient:focus-within {
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 22px var(--glow-violet);
+  [data-theme="night"] .df-project-plate:hover {
+    box-shadow: 0 26px 56px rgba(0, 0, 0, 0.68);
   }
 
-  .df-ambient:not(.df-tilt-border):hover::before,
-  .df-ambient:not(.df-tilt-border):focus-within::before {
-    transition-duration: var(--dur-hover-in);
-    opacity: var(--ring-ambient-opacity);
-  }
-
-  .df-ambient:not(.df-tilt):hover::after,
-  .df-ambient:not(.df-tilt):focus-within::after,
-  .df-ambient:hover .df-ambient-sheen,
-  .df-ambient:focus-within .df-ambient-sheen {
-    animation: df-ambient-sweep 900ms var(--ease-out) 1 forwards;
-  }
-
-  .df-ambient:hover .df-ambient-eyebrow,
-  .df-ambient:focus-within .df-ambient-eyebrow,
-  .df-ambient:hover .tabular-nums,
-  .df-ambient:focus-within .tabular-nums {
-    filter: brightness(1.18);
+  .df-project-plate[data-plate-hover='true'] .df-project-plate-sheen {
+    opacity: 1;
   }
 }
 
@@ -800,7 +827,7 @@ html[data-intro='pending'] body::before {
 .df-media .df-media-target,
 .df-media .df-media-pattern {
   transition-property: translate, scale;
-  transition-duration: 700ms;
+  transition-duration: var(--dur-slow);
   transition-timing-function: var(--ease-out);
 }
 
@@ -819,13 +846,13 @@ html[data-intro='pending'] body::before {
   }
 }
 
-/* Subtle Violet input focus glow */
+/* Neutral metallic input focus emphasis */
 .df-input-focus {
   transition: box-shadow var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
 }
 
 .df-input-focus:focus-visible {
-  box-shadow: 0 0 0 3px var(--glow-violet);
+  box-shadow: 0 0 0 2px var(--border-strong);
 }
 
 /* Floating/focused label settle for Contact form fields */
@@ -863,7 +890,7 @@ html[data-intro='pending'] body::before {
   opacity: 0;
   translate: 0 12px;
   transition-property: opacity, translate;
-  transition-duration: var(--dur-reveal);
+  transition-duration: var(--dur-slow);
   transition-timing-function: var(--ease-out);
   transition-delay: calc(var(--reveal-index, 0) * var(--stagger));
 }
@@ -877,32 +904,149 @@ html[data-intro='pending'] body::before {
   transition-delay: calc(var(--reveal-index, 0) * var(--stagger));
 }
 
+[data-reveal='clip'] {
+  opacity: 0.2;
+  clip-path: inset(0 0 100% 0);
+  transition-property: opacity, clip-path;
+  transition-duration: var(--dur-slow);
+  transition-timing-function: var(--ease-out);
+}
+
+[data-reveal='clip'].is-visible {
+  opacity: 1;
+  clip-path: inset(0 0 0% 0);
+}
+
 [data-reveal='fade'] {
   opacity: 0;
   transition: opacity var(--dur-reveal) var(--ease-out) calc(var(--reveal-index, 0) * var(--stagger));
 }
 
 .df-reveal.is-visible,
-[data-reveal].is-visible {
+[data-reveal]:not([data-reveal='clip']).is-visible {
   opacity: 1;
-  translate: 0 0;
-  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+  translate: none;
+  clip-path: none;
+}
+
+/* Liquid Chat Panel circular reveal, highlight sweep, caret & droplet animations */
+@keyframes df-chat-circle-open {
+  from {
+    clip-path: circle(0% at var(--chat-origin-x, 90%) var(--chat-origin-y, 94%));
+    opacity: 0.72;
+  }
+  to {
+    clip-path: circle(170% at var(--chat-origin-x, 90%) var(--chat-origin-y, 94%));
+    opacity: 1;
+  }
+}
+
+@keyframes df-chat-circle-close {
+  from {
+    clip-path: circle(170% at var(--chat-origin-x, 90%) var(--chat-origin-y, 94%));
+    opacity: 1;
+  }
+  to {
+    clip-path: circle(0% at var(--chat-origin-x, 90%) var(--chat-origin-y, 94%));
+    opacity: 0;
+  }
+}
+
+@keyframes df-chat-glass-sweep {
+  from {
+    opacity: 0.32;
+    transform: translate3d(-120%, 0, 0) skewX(-12deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(220%, 0, 0) skewX(-12deg);
+  }
+}
+
+@keyframes df-chat-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes df-chat-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes df-chat-caret-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes df-chat-droplet-pulse {
+  0%, 80%, 100% {
+    opacity: 0.28;
+    transform: scale(0.75);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.df-chat-panel-enter {
+  animation: df-chat-circle-open var(--dur-slow) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.df-chat-panel-exit {
+  animation: df-chat-circle-close var(--dur-slow) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.df-chat-sweep {
+  animation: df-chat-glass-sweep 620ms var(--ease-out) both;
+}
+
+.df-chat-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -0.15em;
+  background-color: var(--metallic-silver);
+  animation: df-chat-caret-blink 900ms steps(2, end) infinite;
+}
+
+.df-chat-droplet {
+  animation: df-chat-droplet-pulse 1200ms var(--ease-in-out) infinite;
+}
+
+.df-chat-droplet-2 {
+  animation-delay: 180ms;
+}
+
+.df-chat-droplet-3 {
+  animation-delay: 360ms;
 }
 
 /* Route transition */
 @keyframes df-route-enter {
   from {
     opacity: 0;
-    translate: -10px 8px;
   }
   to {
     opacity: 1;
-    translate: 0 0;
   }
 }
 
 .df-route-enter {
-  animation: df-route-enter 380ms var(--ease-out) forwards;
+  animation: df-route-enter var(--dur-base) var(--ease-out);
 }
 
 /* Subtle GPU mesh drift */
@@ -920,7 +1064,7 @@ html[data-intro='pending'] body::before {
   animation: df-mesh-drift 22s ease-in-out infinite;
 }
 
-/* Panel text crossfade (240ms) for IntelligenceFramework */
+/* Panel text crossfade for IntelligenceFramework */
 @keyframes df-panel-crossfade {
   from {
     opacity: 0.12;
@@ -931,7 +1075,7 @@ html[data-intro='pending'] body::before {
 }
 
 .df-panel-crossfade {
-  animation: df-panel-crossfade 240ms var(--ease-out) both;
+  animation: df-panel-crossfade var(--dur-base) var(--ease-out) both;
 }
 
 /* Section 6: Industries Stage Slanted Wipe + Scale-to-1 + Line Mask Reveal */
@@ -967,21 +1111,21 @@ html[data-intro='pending'] body::before {
 }
 
 .df-stage-wipe-in {
-  animation: df-stage-wipe-in 760ms var(--ease-cinematic) both;
+  animation: df-stage-wipe-in var(--dur-hero) var(--ease-cinematic) both;
 }
 
 .df-stage-fade-out {
-  animation: df-stage-fade-out 640ms var(--ease-out) both;
+  animation: df-stage-fade-out var(--dur-slow) var(--ease-out) both;
 }
 
 .df-line-mask-rise {
-  animation: df-line-mask-rise 540ms var(--ease-out) both;
+  animation: df-line-mask-rise var(--dur-slow) var(--ease-out) both;
 }
 
 .df-mobile-clip {
   clip-path: polygon(14% 0%, 14% 0%, 0% 100%, 0% 100%);
   opacity: 0.25;
-  transition: clip-path 760ms var(--ease-cinematic), opacity 540ms var(--ease-out);
+  transition: clip-path var(--dur-hero) var(--ease-cinematic), opacity var(--dur-slow) var(--ease-out);
 }
 
 .df-mobile-clip.is-revealed {
@@ -1105,8 +1249,8 @@ html[data-intro='pending'] body::before {
 .df-cinema-lightleak {
   background: radial-gradient(
     ellipse at 72% 44%,
-    rgba(226, 51, 137, 0.9) 0%,
-    rgba(179, 79, 255, 0.65) 45%,
+    rgba(242, 242, 240, 0.78) 0%,
+    rgba(185, 190, 197, 0.45) 45%,
     transparent 78%
   );
   animation: df-cinema-lightleak 270ms var(--ease-out) both;
@@ -1130,7 +1274,7 @@ html[data-intro='pending'] body::before {
 /* Header Logo Transform-Only Forward Glide along -12deg Slant (Hover & Focus-Visible Only) */
 .df-header-logo {
   transform: translate3d(0, 0, 0) scale(1);
-  transition: transform 280ms cubic-bezier(0.22, 1.35, 0.36, 1);
+  transition: transform var(--dur-base) var(--ease-out);
   will-change: transform;
 }
 
@@ -1149,7 +1293,7 @@ html[data-intro='pending'] body::before {
   border: 1px solid var(--border-strong);
   background-color: var(--bg-page);
   color: var(--text-primary);
-  transition: color 200ms var(--ease-out), background-color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 
 @media (any-hover: hover) and (any-pointer: fine) {
@@ -1412,11 +1556,39 @@ html[data-intro='pending'] body::before {
   }
 
   .df-reveal,
-  [data-reveal] {
+  [data-reveal],
+  [data-reveal='clip'] {
     opacity: 1 !important;
     translate: none !important;
     clip-path: none !important;
     transition: none !important;
+  }
+
+  .df-project-plate-inner,
+  .df-project-plate-img {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .df-project-plate-sheen,
+  .df-chat-sweep {
+    display: none !important;
+  }
+
+  .df-chat-panel-enter {
+    animation: df-chat-fade-in 120ms ease both !important;
+    clip-path: none !important;
+  }
+
+  .df-chat-panel-exit {
+    animation: df-chat-fade-out 120ms ease both !important;
+    clip-path: none !important;
+  }
+
+  .df-chat-caret,
+  .df-chat-droplet {
+    animation: none !important;
+    opacity: 0.85 !important;
   }
 
   .df-route-enter {

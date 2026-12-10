@@ -19,9 +19,9 @@ export function InlineStatus({
 
   const borderClass =
     variant === 'error'
-      ? 'border-[var(--magenta)] bg-[var(--magenta-soft)]'
+      ? 'border-[var(--status-error)] bg-[var(--bg-elevated)] text-[var(--status-error)]'
       : variant === 'success'
-        ? 'border-[var(--electric-blue)] bg-[var(--blue-soft)]'
+        ? 'border-[var(--text-primary)] bg-[var(--bg-elevated)]'
         : 'border-[var(--border-strong)] bg-[var(--bg-elevated)]';
 
   return (

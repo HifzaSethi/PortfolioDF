@@ -18,13 +18,13 @@ export function ModelComparison() {
               type="button"
               aria-pressed={selectedModel === mode}
               onClick={() => setSelectedModel(mode)}
-              className={`min-h-[40px] px-3.5 py-1.5 text-xs font-bold border df-slant-block df-interactive df-chip-wipe ${
+              className={`min-h-[44px] rounded-[10px] px-3.5 py-2 text-xs font-bold border df-interactive cursor-pointer ${
                 selectedModel === mode
-                  ? 'bg-[var(--electric-blue)] text-[var(--off-white)] border-[var(--electric-blue)]'
+                  ? 'bg-[var(--text-primary)] text-[var(--bg-page)] border-[var(--text-primary)]'
                   : 'border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--link-accent)]'
               }`}
             >
-              <span className="relative z-10 df-unslant block">
+              <span>
                 {mode === 'both'
                   ? 'Compare Both'
                   : mode === 'traditional'
@@ -38,8 +38,8 @@ export function ModelComparison() {
 
       <div className="space-y-4">
         {selectedModel !== 'df' && (
-          <div className="df-card-surface df-ambient df-frame-t p-4 sm:p-6">
-            <p className="df-ambient-eyebrow text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-blue)] mb-4">
+          <div className="df-card-surface df-ambient p-4 sm:p-6">
+            <p className="df-ambient-eyebrow text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)] mb-4">
               {MODEL_COMPARISON.traditional.label}
             </p>
             <div className="flex flex-wrap items-center gap-3">
@@ -59,7 +59,7 @@ export function ModelComparison() {
 
         {selectedModel !== 'traditional' && (
           <div className="df-card-surface df-ambient df-panel-hairline df-accent-top-rim p-4 sm:p-6">
-            <p className="df-ambient-eyebrow relative z-10 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-magenta)] mb-4">
+            <p className="df-ambient-eyebrow relative z-10 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-primary)] mb-4">
               {MODEL_COMPARISON.dfModel.label}
             </p>
             <div className="relative z-10 flex flex-wrap items-center gap-2.5">
@@ -68,16 +68,16 @@ export function ModelComparison() {
                   <span
                     className={`border px-3.5 py-2 text-sm font-bold ${
                       idx === 0
-                        ? 'border-[var(--magenta)] bg-[var(--magenta-soft)] text-[var(--text-primary)]'
+                        ? 'border-[var(--border-strong)] bg-[var(--bg-tint)] text-[var(--text-primary)]'
                         : idx === MODEL_COMPARISON.dfModel.steps.length - 1
-                          ? 'border-[var(--electric-blue)] bg-[var(--electric-blue)] text-[var(--off-white)]'
+                          ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-page)]'
                           : 'border-[var(--border-strong)] bg-[var(--bg-page)] text-[var(--text-primary)]'
                     }`}
                   >
                     {step}
                   </span>
                   {idx < MODEL_COMPARISON.dfModel.steps.length - 1 && (
-                    <ArrowRight aria-hidden="true" className="h-4 w-4 text-[var(--eyebrow-magenta)]" />
+                    <ArrowRight aria-hidden="true" className="h-4 w-4 text-[var(--text-muted)]" />
                   )}
                 </div>
               ))}

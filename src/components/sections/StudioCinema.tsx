@@ -2,10 +2,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Poin
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useContent } from '../../context/ContentContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { useTheme } from '../../hooks/useTheme';
 import { getPortfolioImageUrl } from '../../lib/supabase';
-import { ImageSlot } from '../brand/ImageSlot';
-import { renderStudioArtwork } from '../brand/slotArtwork';
 
 type FilmTransitionType = 'wipe' | 'push' | 'letterbox' | 'lightleak' | 'whip';
 
@@ -17,28 +14,8 @@ const TRANSITION_ORDER: FilmTransitionType[] = [
   'whip',
 ];
 
-export const SCENE_GRADIENTS: Record<string, string> = {
-  copywriting:
-    'radial-gradient(circle at 22% 78%, rgba(179,79,255,0.62) 0%, transparent 56%), radial-gradient(circle at 80% 24%, rgba(226,51,137,0.44) 0%, transparent 52%), linear-gradient(135deg, #010102 0%, #150821 100%)',
-  photography:
-    'radial-gradient(circle at 76% 32%, rgba(0,87,255,0.58) 0%, transparent 54%), radial-gradient(circle at 24% 72%, rgba(179,79,255,0.5) 0%, transparent 54%), linear-gradient(135deg, #010102 0%, #07132c 100%)',
-  videography:
-    'radial-gradient(circle at 30% 34%, rgba(226,51,137,0.62) 0%, transparent 56%), radial-gradient(circle at 76% 74%, rgba(0,87,255,0.48) 0%, transparent 54%), linear-gradient(135deg, #010102 0%, #170818 100%)',
-  'graphic-design':
-    'radial-gradient(circle at 82% 72%, rgba(179,79,255,0.64) 0%, transparent 54%), radial-gradient(circle at 18% 28%, rgba(0,87,255,0.52) 0%, transparent 54%), linear-gradient(135deg, #010102 0%, #0d0e26 100%)',
-  'motion-graphics':
-    'radial-gradient(circle at 68% 24%, rgba(226,51,137,0.64) 0%, transparent 52%), radial-gradient(circle at 28% 76%, rgba(179,79,255,0.56) 0%, transparent 56%), linear-gradient(135deg, #010102 0%, #1a0721 100%)',
-  'ai-content':
-    'radial-gradient(circle at 74% 66%, rgba(0,87,255,0.64) 0%, transparent 54%), radial-gradient(circle at 32% 30%, rgba(226,51,137,0.54) 0%, transparent 54%), linear-gradient(135deg, #010102 0%, #09122e 100%)',
-};
-
-export function renderDisciplineArtwork(disciplineId: string, theme: 'day' | 'night' = 'night') {
-  return renderStudioArtwork(disciplineId, theme);
-}
-
 export function StudioCinema() {
   const reducedMotion = useReducedMotion();
-  const { theme } = useTheme();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -173,6 +150,9 @@ export function StudioCinema() {
         ? 'df-cinema-out-whip'
         : 'df-cinema-out-fade';
 
+  const activeSrc = resolveDisciplineSrc(activeDiscipline);
+  const prevSrc = prevDiscipline ? resolveDisciplineSrc(prevDiscipline) : null;
+
   return (
     <div
       ref={rootRef}
@@ -191,34 +171,29 @@ export function StudioCinema() {
       onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className="space-y-4 focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] focus-visible:outline-offset-4"
+      className="space-y-4 focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-4"
     >
       {/* Cinema Stage (21:9 desktop, 16:9 mobile) */}
       <div
-        className="relative overflow-hidden border border-[var(--border-strong)] bg-[var(--near-black)]"
+        className="relative overflow-hidden rounded-[12px] border border-[var(--border-dark-strong)] bg-[var(--deep-black)]"
         aria-live="off"
       >
         <div className="relative overflow-hidden aspect-video lg:aspect-[21/9]">
           {/* Outgoing Slide Layer */}
-          {prevDiscipline && (
+          {prevDiscipline && prevSrc && (
             <div
               key={`out-${prevDiscipline.id}-${transitionSeed}`}
               aria-hidden="true"
               className={`pointer-events-none absolute inset-0 ${outgoingClass}`}
             >
-              <ImageSlot
-                src={resolveDisciplineSrc(prevDiscipline)}
+              <img
+                src={prevSrc}
                 srcSet={prevDiscipline.image?.srcSet}
                 sizes={prevDiscipline.image?.sizes}
                 alt=""
-                shotDescription={prevDiscipline.shotDescription}
-                aspectRatio="cinema"
-                tone="dark"
-                badgeLabel=""
-                gradientStyle={SCENE_GRADIENTS[prevDiscipline.id]}
-                artwork={renderStudioArtwork(prevDiscipline.id, theme)}
-                hideCaption
-                className="h-full w-full border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover"
               />
             </div>
           )}
@@ -228,23 +203,26 @@ export function StudioCinema() {
             key={`in-${activeDiscipline.id}-${transitionSeed}`}
             role="group"
             aria-roledescription="slide"
-            aria-label={`Scene ${safeIndex + 1} of ${total}: ${activeDiscipline.title}`}
+            aria-label={`Discipline ${safeIndex + 1} of ${total}: ${activeDiscipline.title}`}
             className={`relative h-full w-full ${incomingClass}`}
           >
-            <ImageSlot
-              src={resolveDisciplineSrc(activeDiscipline)}
-              srcSet={activeDiscipline.image?.srcSet}
-              sizes={activeDiscipline.image?.sizes}
-              alt={activeDiscipline.altText}
-              shotDescription={activeDiscipline.shotDescription}
-              aspectRatio="cinema"
-              tone="dark"
-              badgeLabel=""
-              gradientStyle={SCENE_GRADIENTS[activeDiscipline.id]}
-              artwork={renderStudioArtwork(activeDiscipline.id, theme)}
-              hideCaption
-              className="h-full w-full border-0"
-            />
+            {activeSrc ? (
+              <img
+                src={activeSrc}
+                srcSet={activeDiscipline.image?.srcSet}
+                sizes={activeDiscipline.image?.sizes}
+                alt={activeDiscipline.altText}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-start justify-between bg-[linear-gradient(135deg,#08090B_0%,#17191D_65%,#08090B_100%)] p-6 sm:p-10">
+                <p className="max-w-xl text-sm sm:text-base leading-relaxed text-[var(--metallic-silver)]">
+                  {activeDiscipline.shotDescription}
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Letterbox 2.39:1 Squeeze Bars (triggered during letterbox transition only) */}
@@ -253,23 +231,14 @@ export function StudioCinema() {
               <div
                 key={`lb-top-${transitionSeed}`}
                 aria-hidden="true"
-                className="df-cinema-letterbox-bar pointer-events-none absolute inset-x-0 top-0 z-20 h-[14%] origin-top bg-[#010102]"
+                className="df-cinema-letterbox-bar pointer-events-none absolute inset-x-0 top-0 z-20 h-[14%] origin-top bg-[#08090B]"
               />
               <div
                 key={`lb-bot-${transitionSeed}`}
                 aria-hidden="true"
-                className="df-cinema-letterbox-bar pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[14%] origin-bottom bg-[#010102]"
+                className="df-cinema-letterbox-bar pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[14%] origin-bottom bg-[#08090B]"
               />
             </>
-          )}
-
-          {/* Brief Light-Leak Radial Wash (triggered during lightleak transition only) */}
-          {transitionSeed > 0 && transitionType === 'lightleak' && !reducedMotion && (
-            <div
-              key={`leak-${transitionSeed}`}
-              aria-hidden="true"
-              className="df-cinema-lightleak pointer-events-none absolute inset-0 z-20"
-            />
           )}
 
           {/* Static SVG feTurbulence Film Grain Overlay (~6% opacity) */}
@@ -280,13 +249,12 @@ export function StudioCinema() {
         </div>
 
         {/* Below stage on mobile (<sm) so 16:9 canvas is unobstructed; scrim overlay on sm+ */}
-        <div className="relative sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-0 z-30 border-t border-[var(--border-dark)] sm:border-t-0 bg-[var(--near-black)] sm:bg-transparent sm:bg-gradient-to-t sm:from-[#010102]/95 sm:via-[#010102]/70 sm:to-transparent p-4 sm:p-8 sm:pt-16 text-[var(--off-white)]">
+        <div className="relative sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-0 z-30 border-t border-[var(--border-dark)] sm:border-t-0 bg-[var(--deep-black)] sm:bg-transparent sm:bg-gradient-to-t sm:from-[#08090B]/95 sm:via-[#08090B]/70 sm:to-transparent p-4 sm:p-8 sm:pt-16 text-[var(--soft-white)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--violet)] tabular-nums">
-              SCENE {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')} &middot;{' '}
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--metallic-silver)] tabular-nums">
               {activeDiscipline.title.toUpperCase()}
             </p>
-            <p className="hidden sm:block text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--off-white)]/65 tabular-nums">
+            <p className="hidden sm:block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--soft-white)]/65 tabular-nums">
               2.39:1 &middot; DF. STUDIO REEL
             </p>
           </div>
@@ -296,12 +264,12 @@ export function StudioCinema() {
             className="mt-2 max-w-3xl space-y-1.5"
           >
             <div className="overflow-hidden">
-              <h3 className="df-line-mask-rise text-xl sm:text-4xl font-extrabold tracking-tight text-[var(--off-white)]">
+              <h3 className="df-line-mask-rise text-xl sm:text-4xl font-extrabold tracking-tight text-[var(--soft-white)]">
                 {activeDiscipline.title}
               </h3>
             </div>
             <div className="overflow-hidden">
-              <p className="df-line-mask-rise text-xs sm:text-base font-medium text-[var(--off-white)]/88">
+              <p className="df-line-mask-rise text-xs sm:text-base font-medium text-[var(--soft-white)]/88">
                 {activeDiscipline.tagline}
               </p>
             </div>
@@ -309,7 +277,7 @@ export function StudioCinema() {
         </div>
       </div>
 
-      {/* Carousel Controls & Slanted Frame Progress Ticks */}
+      {/* Carousel Controls & Frame Progress Ticks */}
       <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div
           className="grid grid-cols-6 w-full sm:w-auto sm:flex sm:items-center sm:gap-2"
@@ -324,16 +292,16 @@ export function StudioCinema() {
                 type="button"
                 role="tab"
                 aria-selected={isCurrent}
-                aria-label={`Scene 0${idx + 1}: ${disc.title}`}
+                aria-label={`${disc.title} (${idx + 1} of ${total})`}
                 onClick={() => goToIndex(idx)}
                 className="group flex h-11 min-w-[44px] items-center justify-center px-1 sm:px-1.5 cursor-pointer"
               >
                 <span
                   aria-hidden="true"
-                  className={`block h-2.5 df-slant-block transition-[width,background-color,box-shadow] duration-300 ${
+                  className={`block h-2 transition-[width,background-color] duration-[var(--dur-base)] ease-[var(--ease-out)] ${
                     isCurrent
-                      ? 'w-7 sm:w-9 bg-[var(--magenta)] shadow-[0_0_12px_var(--glow-magenta)]'
-                      : 'w-4 sm:w-5 bg-[var(--border-strong)] group-hover:bg-[var(--violet)]'
+                      ? 'w-7 sm:w-9 bg-[var(--text-primary)]'
+                      : 'w-4 sm:w-5 bg-[var(--border-strong)] group-hover:bg-[var(--text-muted)]'
                   }`}
                 />
               </button>
@@ -347,7 +315,7 @@ export function StudioCinema() {
             onClick={() => setUserPaused((p) => !p)}
             aria-pressed={userPaused}
             aria-label={userPaused ? 'Play discipline reel' : 'Pause discipline reel'}
-            className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-primary)] df-interactive hover:border-[var(--link-accent)]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-primary)] df-interactive hover:border-[var(--link-accent)] cursor-pointer"
           >
             {userPaused ? (
               <>
@@ -366,7 +334,7 @@ export function StudioCinema() {
             type="button"
             onClick={() => goToIndex(activeIndex - 1)}
             aria-label="Previous discipline scene"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] df-interactive hover:border-[var(--link-accent)]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] df-interactive hover:border-[var(--link-accent)] cursor-pointer"
           >
             <ChevronLeft aria-hidden="true" className="h-4 w-4" />
           </button>
@@ -375,7 +343,7 @@ export function StudioCinema() {
             type="button"
             onClick={() => goToIndex(activeIndex + 1)}
             aria-label="Next discipline scene"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] df-interactive hover:border-[var(--link-accent)]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] df-interactive hover:border-[var(--link-accent)] cursor-pointer"
           >
             <ChevronRight aria-hidden="true" className="h-4 w-4" />
           </button>

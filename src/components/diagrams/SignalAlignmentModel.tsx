@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useTheme } from '../../hooks/useTheme';
-import { BrandPattern } from '../brand/BrandPattern';
 import { GlowCore } from './shared/GlowCore';
 import { SignalNode } from './shared/SignalNode';
 import { getGroupPalette, type SignalGroup } from './shared/diagramTokens';
@@ -439,7 +438,7 @@ export function SignalAlignmentModel() {
     });
   }, []);
 
-  const ringStroke = theme === 'night' ? 'rgba(244,241,234,0.08)' : 'rgba(1,1,2,0.08)';
+  const ringStroke = theme === 'night' ? 'rgba(185,190,197,0.10)' : 'rgba(8,9,11,0.08)';
   const ariaLabel = isAligned
     ? 'Interactive signal alignment diagram showing Brand, Search, Content, Media, CX & CRM, and Offline & PR resolving along curved paths to one central Business Objective anchor'
     : 'Interactive signal alignment diagram showing Brand, Search, Content, Media, CX & CRM, and Offline & PR operating independently in disconnected positions';
@@ -448,14 +447,14 @@ export function SignalAlignmentModel() {
     () =>
       theme === 'night'
         ? {
-            backgroundColor: 'rgba(9, 7, 15, 0.92)',
-            borderColor: isAligned ? 'rgba(226, 51, 137, 0.72)' : 'rgba(226, 51, 137, 0.4)',
-            color: '#F4F1EA',
+            backgroundColor: 'rgba(8, 9, 11, 0.92)',
+            borderColor: isAligned ? 'rgba(242, 242, 240, 0.72)' : 'rgba(185, 190, 197, 0.36)',
+            color: '#F2F2F0',
           }
         : {
-            backgroundColor: 'rgba(244, 241, 234, 0.96)',
-            borderColor: isAligned ? '#B81B68' : 'rgba(184, 27, 104, 0.45)',
-            color: '#010102',
+            backgroundColor: 'rgba(255, 255, 255, 0.96)',
+            borderColor: isAligned ? '#08090B' : 'rgba(8, 9, 11, 0.38)',
+            color: '#08090B',
           },
     [theme, isAligned]
   );
@@ -464,7 +463,7 @@ export function SignalAlignmentModel() {
     <div
       ref={containerRef}
       data-diagram-paused={!shouldAnimate ? 'true' : 'false'}
-      className="lg:col-span-6 df-card-surface df-ambient df-panel-hairline df-frame-l p-4 sm:p-7 space-y-4"
+      className="lg:col-span-6 df-card-surface df-ambient df-panel-hairline p-4 sm:p-7 space-y-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
@@ -474,9 +473,9 @@ export function SignalAlignmentModel() {
           type="button"
           aria-pressed={isAligned}
           onClick={handleToggle}
-          className="min-h-[44px] sm:min-h-[40px] px-4 py-1.5 border border-[var(--border-strong)] bg-[var(--bg-page)] text-xs font-bold uppercase tracking-[0.06em] text-[var(--text-primary)] hover:border-[var(--link-accent)] hover:text-[var(--link-accent)] df-slant-block df-interactive df-chip-wipe"
+          className="min-h-[44px] rounded-[11px] px-4 py-1.5 border border-[var(--border-strong)] bg-[var(--bg-page)] text-xs font-bold uppercase tracking-[0.06em] text-[var(--text-primary)] hover:border-[var(--link-accent)] hover:text-[var(--link-accent)] df-interactive cursor-pointer"
         >
-          <span className="relative z-10 df-unslant inline-block">
+          <span>
             {isAligned ? 'Show Disconnected State' : 'Resolve to Business Objective'}
           </span>
         </button>
@@ -491,10 +490,8 @@ export function SignalAlignmentModel() {
       <div
         role="img"
         aria-label={ariaLabel}
-        className="relative w-full aspect-[400/260] min-h-[230px] border border-[var(--border-subtle)] bg-[var(--bg-page)] overflow-hidden"
+        className="relative w-full aspect-[400/260] min-h-[230px] rounded-[11px] border border-[var(--border-subtle)] bg-[var(--bg-page)] overflow-hidden"
       >
-        <BrandPattern tone={theme === 'night' ? 'dark' : 'light'} opacity={0.045} />
-
         {/* Soft central ambient vignette */}
         <div
           aria-hidden="true"
@@ -502,8 +499,8 @@ export function SignalAlignmentModel() {
           style={{
             backgroundImage:
               theme === 'night'
-                ? 'radial-gradient(ellipse 68% 64% at 50% 50%, rgba(179,79,255,0.12), rgba(226,51,137,0.06) 46%, transparent 76%)'
-                : 'radial-gradient(ellipse 68% 64% at 50% 50%, rgba(179,79,255,0.08), rgba(0,87,255,0.04) 48%, transparent 78%)',
+                ? 'radial-gradient(ellipse 68% 64% at 50% 50%, rgba(185,190,197,0.10), rgba(125,132,143,0.04) 46%, transparent 76%)'
+                : 'radial-gradient(ellipse 68% 64% at 50% 50%, rgba(8,9,11,0.05), rgba(8,9,11,0.02) 48%, transparent 78%)',
           }}
         />
 
@@ -515,8 +512,8 @@ export function SignalAlignmentModel() {
         >
           <defs>
             <linearGradient id={arcGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#B34FFF" />
-              <stop offset="100%" stopColor="#E23389" />
+              <stop offset="0%" stopColor={theme === 'night' ? '#7D848F' : '#454A54'} />
+              <stop offset="100%" stopColor={theme === 'night' ? '#F2F2F0' : '#08090B'} />
             </linearGradient>
           </defs>
 
@@ -560,8 +557,8 @@ export function SignalAlignmentModel() {
                   pulseDotRefs.current[index] = el;
                 }}
                 r="2.6"
-                fill="#F4F1EA"
-                stroke="#E23389"
+                fill={theme === 'night' ? '#F2F2F0' : '#08090B'}
+                stroke={theme === 'night' ? '#B9BEC5' : '#454A54'}
                 strokeWidth="1.1"
                 style={{ opacity: 0 }}
               />
@@ -616,17 +613,17 @@ export function SignalAlignmentModel() {
                 style={{
                   left: `${(initPt.x / VIEW_W) * 100}%`,
                   top: `${((initPt.y + 18) / VIEW_H) * 100}%`,
-                  transform: 'translate(-50%, 0) skewX(var(--slant))',
+                  transform: 'translate(-50%, 0)',
                   backgroundColor:
-                    theme === 'night' ? 'rgba(9, 7, 15, 0.88)' : palette.chipBg,
+                    theme === 'night' ? 'rgba(8, 9, 11, 0.90)' : palette.chipBg,
                   borderColor: palette.chipBorder,
                   color: palette.chipText,
                   transition:
                     'color 260ms ease, border-color 260ms ease, background-color 260ms ease, opacity 150ms ease',
                 }}
-                className="absolute whitespace-nowrap border px-2 py-0.5 text-xs font-semibold leading-tight"
+                className="absolute whitespace-nowrap rounded-[6px] border px-2 py-0.5 text-xs font-semibold leading-tight"
               >
-                <span className="df-unslant inline-block">{node.label}</span>
+                <span className="inline-block">{node.label}</span>
               </div>
             );
           })}
@@ -636,14 +633,14 @@ export function SignalAlignmentModel() {
             style={{
               left: '50%',
               top: `${((CORE_Y + 22) / VIEW_H) * 100}%`,
-              transform: 'translate(-50%, 0) skewX(var(--slant))',
+              transform: 'translate(-50%, 0)',
               ...coreChipStyles,
               transition:
                 'color 260ms ease, border-color 260ms ease, background-color 260ms ease',
             }}
-            className="absolute whitespace-nowrap border px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-[0.06em]"
+            className="absolute whitespace-nowrap rounded-[6px] border px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-[0.06em]"
           >
-            <span className="df-unslant inline-block">Business Objective</span>
+            <span className="inline-block">Business Objective</span>
           </div>
         </div>
       </div>

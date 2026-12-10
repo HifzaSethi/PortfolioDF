@@ -1,11 +1,10 @@
 import { DashboardContext } from '../components/diagrams/DashboardContext';
 import { IntelligenceFramework } from '../components/diagrams/IntelligenceFramework';
 import { Container } from '../components/layout/Container';
-import { Section } from '../components/layout/Section';
+import { Section, TextReveal } from '../components/layout/Section';
 import { CtaBand } from '../components/sections/CtaBand';
 import { PracticeHero } from '../components/sections/PracticeHero';
 import { ReportingVsIntelligence } from '../components/sections/ReportingVsIntelligence';
-import { Eyebrow } from '../components/ui/Eyebrow';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import {
   DATA_SOURCES_SINGLE_TRUTH,
@@ -20,16 +19,15 @@ export default function IntelligencePage() {
     <>
       <PracticeHero
         routePath="/services/intelligence"
-        number="01"
-        eyebrow="Practice 01 · The Core"
         surface="dark-mesh"
+        imageKey="intelligence-wave-sphere"
         title="Intelligence."
         lead="The core of everything DF. does. Performance Marketing, Search Intelligence, Growth Marketing, and Digital Transformation each produce activity and data. Intelligence is what turns that activity into one connected decision-making system."
         principle="It is the DF. Intelligence Framework™ applied as an ongoing service, not just a concept."
       />
 
       {/* Interactive 4-Stage Framework */}
-      <Section surface="dark-mesh" withPattern>
+      <Section surface="dark-mesh">
         <Container className="space-y-12">
           <IntelligenceFramework />
           <DashboardContext tone="dark" />
@@ -37,31 +35,30 @@ export default function IntelligencePage() {
       </Section>
 
       {/* Reporting vs Intelligence */}
-      <Section surface="off-white" reveal>
+      <Section surface="off-white">
         <Container>
           <ReportingVsIntelligence />
         </Container>
       </Section>
 
       {/* Nine Intelligence Services */}
-      <Section surface="tint" reveal>
+      <Section surface="tint">
         <Container className="space-y-10">
-          <div className="max-w-3xl space-y-3">
-            <Eyebrow number="02">Nine Intelligence Capabilities</Eyebrow>
+          <TextReveal className="max-w-3xl space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+              Nine Intelligence Capabilities
+            </p>
             <SectionHeading as="h2" size="h1">
               From disconnected data to commercial clarity.
             </SectionHeading>
-          </div>
+          </TextReveal>
 
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {INTELLIGENCE_SERVICES.map((service, idx) => (
+            {INTELLIGENCE_SERVICES.map((service) => (
               <article
                 key={service.id}
-                className="df-card-surface df-ambient df-frame-t p-4 sm:p-6 space-y-3"
+                className="df-card-surface df-ambient p-4 sm:p-6 space-y-3"
               >
-                <p className="df-ambient-eyebrow text-xs font-bold tabular-nums text-[var(--eyebrow-blue)]">
-                  0{idx + 1}
-                </p>
                 <h3 className="text-lg font-extrabold text-[var(--text-primary)]">
                   {service.title}
                 </h3>
@@ -75,13 +72,13 @@ export default function IntelligencePage() {
       </Section>
 
       {/* Single Source of Truth + Closing Line */}
-      <Section surface="off-white" reveal>
+      <Section surface="off-white">
         <Container className="space-y-10">
-          <div className="df-card-surface df-ambient df-panel-hairline df-frame-l grid gap-8 lg:grid-cols-12 lg:items-center p-4 sm:p-8">
+          <div className="df-card-surface df-ambient df-panel-hairline border-l-2 border-l-[var(--border-strong)] grid gap-8 lg:grid-cols-12 lg:items-center p-4 sm:p-8">
             <div className="lg:col-span-5 space-y-3">
-              <Eyebrow number="03" accent="blue">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
                 Data &amp; Analytics Goal
-              </Eyebrow>
+              </p>
               <h2 className="text-2xl font-extrabold text-[var(--text-primary)]">
                 A single source of truth for decision-making.
               </h2>

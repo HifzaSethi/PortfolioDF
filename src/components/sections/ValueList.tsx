@@ -6,30 +6,25 @@ interface ValueListProps {
 
 export function ValueList({ title = 'The DF. Value' }: ValueListProps) {
   return (
-    <div className="df-frame-t pt-10">
+    <div className="border-t border-[var(--border-subtle)] pt-10">
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--eyebrow-magenta)]">
-            Commercial Outcomes
-          </p>
-          <h3 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+          <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
             {title}
           </h3>
         </div>
 
-        <ol className="lg:col-span-8 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-          {DF_VALUE_LIST.map((item, idx) => (
+        <ul className="lg:col-span-8 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+          {DF_VALUE_LIST.map((item) => (
             <li
               key={item}
               className="border-b border-[var(--border-subtle)] pb-3 flex items-baseline gap-3"
             >
-              <span className="text-xs font-bold tabular-nums text-[var(--link-accent)]">
-                0{idx + 1}
-              </span>
+              <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-[var(--text-primary)] translate-y-[-2px]" />
               <span className="text-sm font-semibold text-[var(--text-primary)]">{item}</span>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     </div>
   );

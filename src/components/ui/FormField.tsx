@@ -28,7 +28,7 @@ export function FormField({
         >
           {label}
           {required && (
-            <span className="ml-1 text-[var(--eyebrow-magenta)]" aria-hidden="true">
+            <span className="ml-1 text-[var(--status-error)]" aria-hidden="true">
               *
             </span>
           )}
@@ -49,7 +49,7 @@ export function FormField({
         <p
           id={`${id}-error`}
           role="alert"
-          className="text-xs font-semibold text-[var(--eyebrow-magenta)]"
+          className="text-xs font-semibold text-[var(--status-error)]"
         >
           {error}
         </p>

@@ -251,7 +251,7 @@ export function IntroGate() {
       return;
     }
 
-    // UI lockup gently descends & fades over 0..500ms while curtains begin parting
+    // UI lockup gently descends & fades over 0..320ms while curtains begin parting
     if (uiStackRef.current) {
       animControlsRef.current.push(
         animate(
@@ -260,7 +260,7 @@ export function IntroGate() {
             opacity: [1, 0],
             transform: ['translateY(0px)', 'translateY(10px)'],
           },
-          { duration: 0.48, ease: [0.16, 1, 0.3, 1] }
+          { duration: 0.32, ease: [0.16, 1, 0.3, 1] }
         )
       );
     }
@@ -270,15 +270,14 @@ export function IntroGate() {
       if (!cancelledRef.current) {
         setContentRevealAllowed(true);
       }
-    }, 500);
+    }, 280);
 
-    // Dispose Intro WebGL right at ~600ms so the curtain sweep stays 100% stutter-free
-    // HeroEcosystemCanvas will mount cleanly inside finalizeDone() once curtains finish parting
+    // Dispose Intro WebGL right at ~400ms so the curtain sweep stays stutter-free
     scheduleTimer(() => {
       if (!cancelledRef.current) {
         setSceneUnmounted(true);
       }
-    }, 600);
+    }, 400);
   }, [
     clearScheduled,
     finalizeDone,
@@ -418,12 +417,12 @@ export function IntroGate() {
             {/* Bottom brand lockup & entry actions */}
             <div
               ref={uiStackRef}
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center px-6 pb-[clamp(1rem,4.5dvh,3.5rem)] text-center"
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center px-6 pb-[max(clamp(1rem,4.5dvh,3.5rem),env(safe-area-inset-bottom))] text-center"
             >
               <p
                 ref={hintRef}
                 aria-hidden="true"
-                className={`mb-3 sm:mb-4 [@media(max-height:460px)]:mb-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-[var(--on-dark-subtle)] transition-opacity duration-500 ${
+                className={`mb-3 sm:mb-4 [@media(max-height:460px)]:mb-2 text-[12px] font-semibold uppercase tracking-[0.22em] text-[var(--on-dark-subtle)] transition-opacity duration-[var(--dur-slow)] ease-[var(--ease-out)] ${
                   hasInteracted || phase === 'opening' ? '!opacity-0' : ''
                 }`}
               >
@@ -440,7 +439,7 @@ export function IntroGate() {
 
               <p
                 ref={taglineRef}
-                className="mt-2 sm:mt-3 [@media(max-height:460px)]:mt-1.5 text-[11px] sm:text-sm font-semibold uppercase tracking-[0.22em] text-[var(--on-dark-muted)]"
+                className="mt-2 sm:mt-3 [@media(max-height:460px)]:mt-1.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[var(--on-dark-muted)]"
               >
                 PERFORMANCE IN CONTEXT.
               </p>
@@ -454,24 +453,21 @@ export function IntroGate() {
                   type="button"
                   disabled={phase === 'opening'}
                   onClick={handleExplore}
-                  className="relative overflow-hidden inline-flex min-h-[48px] items-center justify-center gap-2.5 px-7 py-3 text-sm font-bold uppercase tracking-[0.08em] text-[var(--near-black)] df-gradient-accent df-slant-block df-interactive focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] disabled:cursor-default"
+                  className="group/explore relative overflow-hidden inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-[11px] px-7 py-3 text-sm font-bold uppercase tracking-[0.08em] text-[var(--deep-black)] border border-[rgba(242,242,240,0.42)] df-gradient-accent df-interactive focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] disabled:cursor-default"
                 >
-                  {!reducedMotion && (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent df-explore-sweep"
-                    />
-                  )}
-                  <span className="df-unslant relative z-10 inline-flex items-center gap-2">
+                  <span className="relative z-10 inline-flex items-center gap-2">
                     <span>Explore</span>
-                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="h-4 w-4 transition-transform duration-[var(--dur-hover-in)] ease-[var(--ease-out)] group-hover/explore:translate-x-1"
+                    />
                   </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleSkip}
-                  className="inline-flex min-h-[48px] items-center justify-center px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-[var(--off-white)] border border-[var(--border-dark-strong)] bg-black/25 backdrop-blur-sm hover:border-[var(--off-white)] df-interactive focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)]"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-[11px] px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-[var(--soft-white)] border border-[var(--border-dark-strong)] bg-black/30 backdrop-blur-sm hover:border-[var(--soft-white)] df-interactive focus-visible:outline-2 focus-visible:outline-[var(--focus-color)]"
                 >
                   Skip Intro
                 </button>

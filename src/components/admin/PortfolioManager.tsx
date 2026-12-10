@@ -44,10 +44,10 @@ interface PortfolioFormState {
 }
 
 const INPUT_CLASS =
-  'w-full min-h-[44px] border border-[var(--border-strong)] bg-[var(--input-bg)] px-3.5 py-2.5 text-sm text-[var(--input-text)] placeholder:text-[var(--text-subtle)] df-input-focus focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] focus-visible:outline-offset-2';
+  'w-full min-h-[44px] border border-[var(--border-strong)] bg-[var(--input-bg)] px-3.5 py-2.5 text-sm text-[var(--input-text)] placeholder:text-[var(--text-subtle)] df-input-focus focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2';
 
 const ACTION_BTN_CLASS =
-  'inline-flex min-h-[40px] min-w-[40px] items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
+  'inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
 
 function formatTimestamp(iso: string): string {
   if (!iso) return 'Not saved';
@@ -333,7 +333,7 @@ export function PortfolioManager({
 
   return (
     <div className="space-y-6">
-      <div className="df-card-surface df-frame-l p-4 sm:p-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div className="df-card-surface p-4 sm:p-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-1.5">
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
             Selected Work (Portfolio)
@@ -379,7 +379,7 @@ export function PortfolioManager({
             <button
               type="button"
               onClick={cancelEdit}
-              className="min-h-[40px] px-3 text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="min-h-[44px] px-3 text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               Cancel
             </button>
@@ -388,7 +388,7 @@ export function PortfolioManager({
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label htmlFor="pf-title" className="block text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-primary)]">
-                Title <span className="text-[var(--eyebrow-magenta)]">*</span>
+                Title <span className="text-[var(--status-error)]">*</span>
               </label>
               <input
                 id="pf-title"
@@ -402,7 +402,7 @@ export function PortfolioManager({
                 className={INPUT_CLASS}
               />
               {formErrors.title && (
-                <p role="alert" className="text-xs font-semibold text-[var(--magenta)]">
+                <p role="alert" className="text-xs font-semibold text-[var(--status-error)]">
                   {formErrors.title}
                 </p>
               )}
@@ -427,7 +427,7 @@ export function PortfolioManager({
 
             <div className="space-y-1.5">
               <label htmlFor="pf-discipline" className="block text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-primary)]">
-                Discipline <span className="text-[var(--eyebrow-magenta)]">*</span>
+                Discipline <span className="text-[var(--status-error)]">*</span>
               </label>
               <select
                 id="pf-discipline"
@@ -462,7 +462,7 @@ export function PortfolioManager({
                 className={INPUT_CLASS}
               />
               {formErrors.externalUrl && (
-                <p role="alert" className="text-xs font-semibold text-[var(--magenta)]">
+                <p role="alert" className="text-xs font-semibold text-[var(--status-error)]">
                   {formErrors.externalUrl}
                 </p>
               )}
@@ -482,7 +482,7 @@ export function PortfolioManager({
                 setEditing({ ...editing, description: e.target.value });
                 onDirtyChange(true);
               }}
-              className="w-full border border-[var(--border-strong)] bg-[var(--input-bg)] px-3.5 py-2.5 text-sm text-[var(--input-text)] placeholder:text-[var(--text-subtle)] df-input-focus focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] focus-visible:outline-offset-2"
+              className="w-full border border-[var(--border-strong)] bg-[var(--input-bg)] px-3.5 py-2.5 text-sm text-[var(--input-text)] placeholder:text-[var(--text-subtle)] df-input-focus focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2"
             />
           </div>
 
@@ -537,7 +537,7 @@ export function PortfolioManager({
               )}
 
               {formErrors.image && (
-                <p role="alert" className="text-xs font-semibold text-[var(--magenta)]">
+                <p role="alert" className="text-xs font-semibold text-[var(--status-error)]">
                   {formErrors.image}
                 </p>
               )}
@@ -553,7 +553,7 @@ export function PortfolioManager({
                   setEditing({ ...editing, published: e.target.checked });
                   onDirtyChange(true);
                 }}
-                className="h-4 w-4 accent-[var(--electric-blue)]"
+                className="h-4 w-4 accent-[var(--text-primary)]"
               />
               <span>Published on live DF. Studio page</span>
             </label>
@@ -605,7 +605,7 @@ export function PortfolioManager({
                     <p className="text-xs font-semibold text-[var(--text-muted)] tabular-nums">
                       <span>{String(idx + 1).padStart(2, '0')}</span>
                       <span aria-hidden="true"> · </span>
-                      <span className="uppercase tracking-[0.12em] text-[var(--eyebrow-magenta)]">
+                      <span className="uppercase tracking-[0.12em] text-[var(--text-primary)]">
                         {discLabel}
                       </span>
                       {item.client && (
@@ -705,14 +705,14 @@ export function PortfolioManager({
                           type="button"
                           disabled={busy}
                           onClick={() => void handleDelete(item)}
-                          className="min-h-[40px] border border-[var(--magenta)] bg-[var(--magenta)] px-3 text-xs font-bold text-[var(--near-black)] cursor-pointer"
+                          className="min-h-[44px] border border-[var(--status-error)] bg-[var(--status-error)] px-3 text-xs font-bold text-white cursor-pointer"
                         >
                           Confirm Delete
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="min-h-[40px] border border-[var(--border-strong)] px-3 text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
+                          className="min-h-[44px] border border-[var(--border-strong)] px-3 text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
                         >
                           Cancel
                         </button>

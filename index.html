@@ -1,22 +1,23 @@
 <!doctype html>
-<html lang="en" data-theme="night">
+<html lang="en" data-theme="day">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#010102" />
+    <meta name="theme-color" content="#F2F2F0" />
     <script>
       (function () {
-        var nextTheme = 'night';
+        var DEFAULT_THEME = 'day';
+        var nextTheme = DEFAULT_THEME;
         try {
           var saved = localStorage.getItem('df-theme');
-          if (saved === 'day') nextTheme = 'day';
+          if (saved === 'day' || saved === 'night') nextTheme = saved;
         } catch (e) {
-          nextTheme = 'night';
+          nextTheme = DEFAULT_THEME;
         }
         document.documentElement.setAttribute('data-theme', nextTheme);
         var themeMeta = document.querySelector('meta[name="theme-color"]');
         if (themeMeta) {
-          themeMeta.setAttribute('content', nextTheme === 'day' ? '#F4F1EA' : '#010102');
+          themeMeta.setAttribute('content', nextTheme === 'day' ? '#F2F2F0' : '#08090B');
         }
         try {
           var h = window.location.hash;
@@ -53,21 +54,33 @@
       property="og:description"
       content="Nothing performs in isolation. DF. connects the signals others report separately into one commercial intelligence system."
     />
-    <meta property="og:image" content="/og-placeholder.svg" />
+    <meta property="og:image" content="/images/og-image-1200x630.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Digital Field. — Performance in Context" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Digital Field. (DF.) — Performance in Context" />
     <meta
       name="twitter:description"
       content="Nothing performs in isolation. DF. connects the signals others report separately into one commercial intelligence system."
     />
-    <meta name="twitter:image" content="/og-placeholder.svg" />
+    <meta name="twitter:image" content="/images/og-image-1200x630.jpg" />
+    <meta name="twitter:image:alt" content="Digital Field. — Performance in Context" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

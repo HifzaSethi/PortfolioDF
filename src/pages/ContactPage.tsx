@@ -10,6 +10,7 @@ import { InlineStatus } from '../components/ui/InlineStatus';
 import { SITE_CONFIG } from '../config/site';
 import { useContent } from '../context/ContentContext';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useTheme } from '../hooks/useTheme';
 import {
   MESSAGE_MAX_LENGTH,
   MESSAGE_MIN_LENGTH,
@@ -31,10 +32,11 @@ const SERVICE_OPTIONS = [
 ];
 
 const FIELD_INPUT_CLASSES =
-  'w-full min-h-[44px] border border-[var(--border-strong)] bg-[var(--input-bg)] px-3.5 py-2.5 text-sm text-[var(--input-text)] placeholder:text-[var(--text-subtle)] df-input-focus focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] focus-visible:outline-offset-2';
+  'w-full min-h-[44px] rounded-[10px] border border-[var(--border-strong)] bg-[var(--input-bg)] px-3.5 py-2.5 text-sm text-[var(--input-text)] placeholder:text-[var(--text-subtle)] df-input-focus focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2';
 
 export default function ContactPage() {
   usePageMeta('/contact');
+  const { theme } = useTheme();
   const [searchParams] = useSearchParams();
   const { content } = useContent();
   const { email: effectiveEmail, phone: effectivePhone, socialLinks } = content.siteSettings.contact;
@@ -194,21 +196,21 @@ export default function ContactPage() {
                 </p>
                 <ol className="space-y-3 border-t border-[var(--border-subtle)] pt-4 text-sm text-[var(--text-primary)]">
                   <li className="flex gap-3">
-                    <span className="font-bold tabular-nums text-[var(--eyebrow-magenta)]">01</span>
+                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 bg-[var(--text-primary)] shrink-0" />
                     <span>Share your business goal, sector context, and current challenges.</span>
                   </li>
                   <li className="flex gap-3">
-                    <span className="font-bold tabular-nums text-[var(--eyebrow-magenta)]">02</span>
+                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 bg-[var(--text-primary)] shrink-0" />
                     <span>We examine how search, media, content, technology, and data interact.</span>
                   </li>
                   <li className="flex gap-3">
-                    <span className="font-bold tabular-nums text-[var(--eyebrow-magenta)]">03</span>
+                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 bg-[var(--text-primary)] shrink-0" />
                     <span>We define the ecosystem priorities tied directly to commercial growth.</span>
                   </li>
                 </ol>
               </div>
 
-              <div className="df-card-surface df-ambient df-frame-l p-4 sm:p-6 space-y-4">
+              <div className="df-card-surface df-ambient border-l-2 border-l-[var(--border-strong)] p-4 sm:p-6 space-y-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
                   Studio Location &amp; Inquiries
                 </p>
@@ -225,7 +227,7 @@ export default function ContactPage() {
                       <dd className="text-[var(--text-muted)]">
                         <a
                           href={`mailto:${effectiveEmail}`}
-                          className="df-link-sweep text-[var(--link-accent)] break-all"
+                          className="df-link-sweep inline-flex min-h-[44px] items-center text-[var(--link-accent)] break-all"
                         >
                           {effectiveEmail}
                         </a>
@@ -238,7 +240,7 @@ export default function ContactPage() {
                       <dd className="text-[var(--text-muted)]">
                         <a
                           href={`tel:${effectivePhone.replace(/\s+/g, '')}`}
-                          className="df-link-sweep text-[var(--link-accent)]"
+                          className="df-link-sweep inline-flex min-h-[44px] items-center text-[var(--link-accent)]"
                         >
                           {effectivePhone}
                         </a>
@@ -255,7 +257,7 @@ export default function ContactPage() {
                             href={social.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="df-link-sweep text-[var(--link-accent)]"
+                            className="df-link-sweep inline-flex min-h-[44px] items-center text-[var(--link-accent)]"
                           >
                             {social.label}
                           </a>
@@ -270,7 +272,7 @@ export default function ContactPage() {
                         <button
                           type="button"
                           onClick={() => document.getElementById('contact-name')?.focus()}
-                          className="df-link-sweep text-left font-semibold text-[var(--link-accent)] cursor-pointer"
+                          className="df-link-sweep inline-flex min-h-[44px] items-center text-left font-semibold text-[var(--link-accent)] cursor-pointer"
                         >
                           Use the inquiry form to start a conversation
                         </button>
@@ -405,19 +407,19 @@ export default function ContactPage() {
                     aria-describedby={
                       errors.message ? 'contact-message-error' : 'contact-message-hint'
                     }
-                    className="w-full border border-[var(--border-strong)] bg-[var(--input-bg)] px-3.5 py-3 text-sm text-[var(--input-text)] placeholder:text-[var(--text-subtle)] df-input-focus focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] focus-visible:outline-offset-2"
+                    className="w-full rounded-[10px] border border-[var(--border-strong)] bg-[var(--input-bg)] px-3.5 py-3 text-sm text-[var(--input-text)] placeholder:text-[var(--text-subtle)] df-input-focus focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2"
                   />
                 </FormField>
 
                 {SITE_CONFIG.contact.requirePrivacyConsent && (
                   <FormField id="contact-consent" label="Privacy consent" required error={errors.consent}>
-                    <label className="flex items-start gap-3 text-sm text-[var(--text-primary)] cursor-pointer">
+                    <label className="flex min-h-[44px] items-center gap-3 py-1 text-sm text-[var(--text-primary)] cursor-pointer">
                       <input
                         id="contact-consent"
                         type="checkbox"
                         checked={values.consent}
                         onChange={(e) => handleFieldChange('consent', e.target.checked)}
-                        className="mt-1 h-4 w-4 accent-[var(--electric-blue)]"
+                        className="h-5 w-5 shrink-0 accent-[var(--text-primary)]"
                       />
                       <span>{SITE_CONFIG.contact.privacyWordingPlaceholder}</span>
                     </label>
@@ -427,7 +429,7 @@ export default function ContactPage() {
                 <div className="pt-2">
                   <Button
                     type="submit"
-                    variant="gradient"
+                    variant={theme === 'night' ? 'gradient' : 'primary'}
                     disabled={status === 'submitting'}
                     className="w-full sm:w-auto"
                   >
@@ -459,7 +461,7 @@ export default function ContactPage() {
                     aria-label="Composed inquiry message"
                     rows={8}
                     value={composedText}
-                    className="w-full border border-[var(--border-strong)] bg-[var(--input-bg)] p-3 font-mono text-xs text-[var(--input-text)]"
+                    className="w-full rounded-[10px] border border-[var(--border-strong)] bg-[var(--input-bg)] p-3 font-mono text-xs text-[var(--input-text)]"
                   />
                   <div className="mt-3 flex flex-wrap gap-3">
                     <Button type="button" variant="primary" onClick={handleCopy}>

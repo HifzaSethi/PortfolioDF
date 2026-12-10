@@ -14,15 +14,15 @@ interface HeroEcosystemCanvasProps {
 }
 
 const NODE_GROUP_COLORS_NIGHT = [
-  0xb34fff, 0xb34fff, 0xb34fff, // 01-03 Objectives, Brand, Content -> Violet
-  0x0057ff, 0x0057ff, 0x0057ff, 0x0057ff, // 04-07 Search, Media, Web, CX -> Electric Blue
-  0xe23389, 0xe23389, 0xe23389, // 08-10 Data, Intelligence, Commercial -> Magenta
+  0x7d848f, 0x7d848f, 0x7d848f, // Objectives, Brand, Content -> Brushed Graphite Silver
+  0xb9bec5, 0xb9bec5, 0xb9bec5, 0xb9bec5, // Search, Media, Web, CX -> Metallic Silver
+  0xf2f2f0, 0xf2f2f0, 0xf2f2f0, // Data, Intelligence, Commercial -> Platinum Soft White
 ];
 
 const NODE_GROUP_COLORS_DAY = [
-  0x8422d6, 0x8422d6, 0x8422d6,
-  0x0046cf, 0x0046cf, 0x0046cf, 0x0046cf,
-  0xc01d6e, 0xc01d6e, 0xc01d6e,
+  0x2e3239, 0x2e3239, 0x2e3239,
+  0x17191d, 0x17191d, 0x17191d, 0x17191d,
+  0x08090b, 0x08090b, 0x08090b,
 ];
 
 function createHaloTexture(colorHex: string, softAlpha: number): THREE.CanvasTexture {
@@ -167,8 +167,8 @@ export default function HeroEcosystemCanvas({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const fogNight = new THREE.FogExp2(0x010102, 0.042);
-    const fogDay = new THREE.FogExp2(0xf4f1ea, 0.028);
+    const fogNight = new THREE.FogExp2(0x08090b, 0.042);
+    const fogDay = new THREE.FogExp2(0xf2f2f0, 0.028);
     scene.fog = themeRef.current === 'night' ? fogNight : fogDay;
 
     const width = Math.max(container.clientWidth, 280);
@@ -196,30 +196,30 @@ export default function HeroEcosystemCanvas({
       pmrem.dispose();
       disposables.push(envTarget);
     } else {
-      const hemi = new THREE.HemisphereLight(0xf4f1ea, 0x261038, 1.3);
+      const hemi = new THREE.HemisphereLight(0xf2f2f0, 0x17191d, 1.3);
       scene.add(hemi);
     }
 
-    // Approved palette lighting rig
+    // Monochrome metallic lighting rig
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.42);
     scene.add(ambientLight);
-    const keyLight = new THREE.DirectionalLight(0xf4f1ea, 1.8);
+    const keyLight = new THREE.DirectionalLight(0xf2f2f0, 1.85);
     keyLight.position.set(4.5, 5.2, 6);
     scene.add(keyLight);
-    const violetRim = new THREE.PointLight(0xb34fff, 30, 18, 1.5);
+    const violetRim = new THREE.PointLight(0xb9bec5, 28, 18, 1.5);
     violetRim.position.set(-4.5, -2.5, 2.5);
     scene.add(violetRim);
-    const magentaRim = new THREE.PointLight(0xe23389, 34, 18, 1.5);
+    const magentaRim = new THREE.PointLight(0xf2f2f0, 26, 18, 1.5);
     magentaRim.position.set(4.2, -1.8, 2.8);
     scene.add(magentaRim);
-    const blueKicker = new THREE.DirectionalLight(0x0057ff, 1.6);
+    const blueKicker = new THREE.DirectionalLight(0xb9bec5, 1.5);
     blueKicker.position.set(-3.2, 4.2, -2.5);
     scene.add(blueKicker);
 
     const constellation = new THREE.Group();
     scene.add(constellation);
 
-    // Central glossy magenta DF dot centerpiece
+    // Central DF dot centerpiece
     const { dotMaterial } = createDfMaterials(themeRef.current, isSoftwareGl);
     disposables.push(dotMaterial);
     const { dotGroup, geometries: dotGeoms } = buildDfDotMesh(dotMaterial);
@@ -227,11 +227,11 @@ export default function HeroEcosystemCanvas({
     dotGroup.scale.setScalar(1.58);
     constellation.add(dotGroup);
 
-    const coreHaloTex = createHaloTexture('rgba(226, 51, 137, 1)', 0.48);
+    const coreHaloTex = createHaloTexture('rgba(185, 190, 197, 1)', 0.42);
     const coreHaloMat = new THREE.SpriteMaterial({
       map: coreHaloTex,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.56,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
@@ -244,9 +244,9 @@ export default function HeroEcosystemCanvas({
     const shardGeom = createSlantedShardGeometry();
     disposables.push(shardGeom);
 
-    const haloVioletTex = createHaloTexture('rgba(179, 79, 255, 1)', 0.44);
-    const haloBlueTex = createHaloTexture('rgba(0, 87, 255, 1)', 0.44);
-    const haloMagentaTex = createHaloTexture('rgba(226, 51, 137, 1)', 0.44);
+    const haloVioletTex = createHaloTexture('rgba(125, 132, 143, 1)', 0.36);
+    const haloBlueTex = createHaloTexture('rgba(185, 190, 197, 1)', 0.38);
+    const haloMagentaTex = createHaloTexture('rgba(242, 242, 240, 1)', 0.4);
     disposables.push(haloVioletTex, haloBlueTex, haloMagentaTex);
 
     interface NodeSceneItem {
@@ -354,7 +354,7 @@ export default function HeroEcosystemCanvas({
       const pts = curve.getPoints(28);
       const geom = new THREE.BufferGeometry().setFromPoints(pts);
       const mat = new THREE.LineBasicMaterial({
-        color: isFeedback ? 0xe23389 : 0xb34fff,
+        color: isFeedback ? 0xf2f2f0 : 0xb9bec5,
         transparent: true,
         opacity: isFeedback ? 0.36 : 0.28,
       });
@@ -380,7 +380,7 @@ export default function HeroEcosystemCanvas({
       const curve = new THREE.QuadraticBezierCurve3(a, mid, worldCenter);
       const geom = new THREE.BufferGeometry().setFromPoints(curve.getPoints(16));
       const mat = new THREE.LineBasicMaterial({
-        color: 0xf4f1ea,
+        color: 0xf2f2f0,
         transparent: true,
         opacity: 0.12,
       });
@@ -424,9 +424,9 @@ export default function HeroEcosystemCanvas({
     }
 
     const pulseInstanced = new THREE.InstancedMesh(pulseGeom, pulseMat, pulseAgents.length);
-    const cViolet = new THREE.Color(0xb34fff);
-    const cBlue = new THREE.Color(0x0057ff);
-    const cMagenta = new THREE.Color(0xe23389);
+    const cViolet = new THREE.Color(0x7d848f);
+    const cBlue = new THREE.Color(0xb9bec5);
+    const cMagenta = new THREE.Color(0xf2f2f0);
     for (let i = 0; i < pulseAgents.length; i++) {
       const col = i < 3 ? cViolet : i < 7 ? cBlue : cMagenta;
       pulseInstanced.setColorAt(i, col);
@@ -443,7 +443,7 @@ export default function HeroEcosystemCanvas({
       dustPositions[i * 3] = (((i * 73) % 100) / 100 - 0.5) * 7.8;
       dustPositions[i * 3 + 1] = (((i * 41) % 100) / 100 - 0.5) * 6.4;
       dustPositions[i * 3 + 2] = -0.8 - ((i * 29) % 100) / 32;
-      const c = i % 3 === 0 ? cViolet : i % 3 === 1 ? cMagenta : new THREE.Color(0xf4f1ea);
+      const c = i % 3 === 0 ? cViolet : i % 3 === 1 ? cMagenta : new THREE.Color(0xf2f2f0);
       dustColors[i * 3] = c.r;
       dustColors[i * 3 + 1] = c.g;
       dustColors[i * 3 + 2] = c.b;
@@ -516,10 +516,10 @@ export default function HeroEcosystemCanvas({
       }
 
       for (const cl of chainLinks) {
-        cl.mat.color.setHex(isNight ? (cl.toIdx === -1 ? 0xe23389 : 0xb34fff) : 0x010102);
+        cl.mat.color.setHex(isNight ? (cl.toIdx === -1 ? 0xf2f2f0 : 0xb9bec5) : 0x08090b);
       }
       for (const cl of coreLinks) {
-        cl.mat.color.setHex(isNight ? 0xf4f1ea : 0x010102);
+        cl.mat.color.setHex(isNight ? 0xf2f2f0 : 0x08090b);
       }
     };
 
@@ -885,19 +885,19 @@ export default function HeroEcosystemCanvas({
         setHoveredOrFocused(null);
       }}
       onKeyDown={handleKeyDown}
-      className="relative h-full w-full min-h-[300px] touch-pan-y cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] focus-visible:outline-offset-2"
+      className="relative h-full w-full min-h-[300px] touch-pan-y cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2"
     >
       {/* Projected HTML Tooltip */}
       <div
         ref={tooltipRef}
         aria-live="polite"
-        className="pointer-events-none absolute left-0 top-0 z-20 px-3 py-1.5 df-slant-block border border-[var(--border-strong)] bg-[var(--bg-page)]/92 text-[var(--text-primary)] shadow-lg backdrop-blur-md transition-opacity duration-150"
+        className="pointer-events-none absolute left-0 top-0 z-20 px-3 py-1.5 border border-[var(--border-strong)] bg-[var(--bg-page)]/95 text-[var(--text-primary)] shadow-lg backdrop-blur-md transition-opacity duration-[var(--dur-fast)] ease-[var(--ease-out)]"
         style={{ opacity: 0 }}
       >
         {activeNode && (
-          <div className="df-unslant whitespace-nowrap">
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--eyebrow-magenta)]">
-              {String(activeNode.order).padStart(2, '0')} · {activeNode.shortTitle}
+          <div className="whitespace-nowrap">
+            <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              {activeNode.shortTitle}
             </p>
             <p className="text-xs font-extrabold">{activeNode.title}</p>
           </div>

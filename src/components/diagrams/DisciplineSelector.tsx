@@ -76,9 +76,9 @@ export function DisciplineSelector({
               tabIndex={isFocusable ? 0 : -1}
               onClick={() => onSelect(discipline.id)}
               onKeyDown={(e) => handleKeyDown(e, index)}
-              className={`p-4 text-left border min-h-[82px] flex flex-col justify-between df-interactive df-tab-hover ${
+              className={`p-4 text-left border rounded-[11px] min-h-[82px] flex flex-col justify-between df-interactive df-tab-hover ${
                 selected
-                  ? 'bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] border-[var(--magenta)]'
+                  ? 'bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] border-[var(--text-primary)]'
                   : 'df-card-surface text-[var(--text-primary)]'
               }`}
             >
@@ -86,7 +86,7 @@ export function DisciplineSelector({
                 {discipline.acronym}
               </span>
               <span
-                className={`mt-1 block text-[11px] font-medium leading-tight ${
+                className={`mt-1 block text-[12px] font-medium leading-tight ${
                   selected ? 'text-[var(--on-dark-muted)]' : 'text-[var(--text-muted)]'
                 }`}
               >
@@ -102,17 +102,17 @@ export function DisciplineSelector({
         id="discipline-selector-panel"
         role="tabpanel"
         aria-live="polite"
-        className="df-card-surface df-ambient df-panel-hairline df-frame-l p-4 sm:p-8 lg:min-h-[340px] grid gap-6 lg:grid-cols-12 items-start"
+        className="df-card-surface df-ambient df-panel-hairline p-4 sm:p-8 lg:min-h-[340px] grid gap-6 lg:grid-cols-12 items-start"
       >
         {active ? (
           <>
             <div className="lg:col-span-5 space-y-3">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--eyebrow-magenta)]">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
                 {active.acronym} · {active.fullName}
               </p>
-              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
                 {active.tagline}
-              </h3>
+              </h2>
               <p className="text-base leading-relaxed text-[var(--text-muted)]">
                 {active.explanation}
               </p>
@@ -124,7 +124,7 @@ export function DisciplineSelector({
                 <button
                   type="button"
                   onClick={() => scrollToSection(`discipline-${active.id}`)}
-                  className="inline-flex min-h-[40px] items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--link-accent)] df-link-sweep cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--link-accent)] df-link-sweep cursor-pointer"
                 >
                   <span>Jump to full {active.acronym} section</span>
                   <ArrowDown aria-hidden="true" className="h-3.5 w-3.5" />
@@ -139,7 +139,7 @@ export function DisciplineSelector({
               <ul className="grid gap-2 sm:grid-cols-2">
                 {active.deliverables.map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-sm text-[var(--text-primary)]">
-                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 bg-[var(--electric-blue)] shrink-0" />
+                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 bg-[var(--text-primary)] shrink-0" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -149,12 +149,12 @@ export function DisciplineSelector({
         ) : (
           <>
             <div className="lg:col-span-5 space-y-3">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--eyebrow-magenta)]">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
                 Search Surface Explorer
               </p>
-              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
                 Choose a discipline above.
-              </h3>
+              </h2>
               <p className="text-base leading-relaxed text-[var(--text-muted)]">
                 Select {disciplines.map((d) => d.acronym).join(', ')} to preview where each discipline appears across search and AI surfaces and inspect its deliverables.
               </p>
@@ -163,7 +163,7 @@ export function DisciplineSelector({
                   <button
                     type="button"
                     onClick={() => scrollToSection(`discipline-${disciplines[0].id}`)}
-                    className="inline-flex min-h-[40px] items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--link-accent)] df-link-sweep cursor-pointer"
+                    className="inline-flex min-h-[44px] items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--link-accent)] df-link-sweep cursor-pointer"
                   >
                     <span>Jump to full disciplines below</span>
                     <ArrowDown aria-hidden="true" className="h-3.5 w-3.5" />
@@ -179,7 +179,7 @@ export function DisciplineSelector({
               <ul className="grid gap-2.5 sm:grid-cols-2">
                 {disciplines.map((discipline) => (
                   <li key={discipline.id} className="flex items-start gap-2.5 text-sm text-[var(--text-primary)]">
-                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 bg-[var(--electric-blue)] shrink-0" />
+                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 bg-[var(--text-primary)] shrink-0" />
                     <span>
                       <span className="font-bold">{discipline.acronym}</span>
                       {' · '}

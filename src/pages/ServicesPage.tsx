@@ -1,26 +1,28 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Container } from '../components/layout/Container';
 import { Section } from '../components/layout/Section';
 import { CtaBand } from '../components/sections/CtaBand';
 import { PracticeHero } from '../components/sections/PracticeHero';
-import { Eyebrow } from '../components/ui/Eyebrow';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { TiltFrame } from '../components/ui/TiltFrame';
 import { PRACTICES, STUDIO_PRACTICE_SUMMARY } from '../data/practices';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageChoreography } from '../lib/motion';
 import { buildPracticesItemListJsonLd } from '../lib/seo';
 
 export default function ServicesPage() {
   const extraJsonLd = useMemo(() => buildPracticesItemListJsonLd(), []);
   usePageMeta('/services', extraJsonLd);
+  const pageRef = useRef<HTMLDivElement | null>(null);
+  usePageChoreography(pageRef);
 
   const core = PRACTICES.find((p) => p.isCore);
   const actionPractices = PRACTICES.filter((p) => !p.isCore);
 
   return (
-    <>
+    <div ref={pageRef}>
       <PracticeHero
         routePath="/services"
         number="01"
@@ -31,24 +33,18 @@ export default function ServicesPage() {
       />
 
       {/* Architecture Overview — Unified sibling cards with subtle 3D tilt depth */}
-      <Section surface="tint" compact reveal>
+      <Section surface="tint" compact>
         <Container>
           <div className="grid gap-4 md:grid-cols-3">
             <TiltFrame
               withSheen
               sceneClassName="h-full"
-              className="df-card-surface df-ambient df-panel-hairline df-accent-top-rim h-full p-4 sm:p-6"
+              className="df-card-surface df-ambient df-panel-hairline h-full p-4 sm:p-6"
             >
               <div className="relative z-10 space-y-2">
-                <div className="flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="h-2.5 w-2.5 bg-[var(--violet)] df-slant-block shrink-0"
-                  />
-                  <p className="df-ambient-eyebrow text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-magenta)]">
-                    The Core
-                  </p>
-                </div>
+                <p className="df-ambient-eyebrow text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                  The Core
+                </p>
                 <h2 className="df-tilt-z-lg text-2xl font-extrabold text-[var(--text-primary)]">
                   Intelligence
                 </h2>
@@ -61,18 +57,12 @@ export default function ServicesPage() {
             <TiltFrame
               withSheen
               sceneClassName="h-full"
-              className="df-card-surface df-ambient df-frame-t h-full p-4 sm:p-6"
+              className="df-card-surface df-ambient df-panel-hairline h-full p-4 sm:p-6"
             >
               <div className="relative z-10 space-y-2">
-                <div className="flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="h-2.5 w-2.5 bg-[var(--electric-blue)] df-slant-block shrink-0"
-                  />
-                  <p className="df-ambient-eyebrow text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-blue)]">
-                    How DF. Acts
-                  </p>
-                </div>
+                <p className="df-ambient-eyebrow text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                  How DF. Acts
+                </p>
                 <h2 className="df-tilt-z-lg text-2xl font-extrabold text-[var(--text-primary)]">
                   Four Practices
                 </h2>
@@ -86,18 +76,12 @@ export default function ServicesPage() {
             <TiltFrame
               withSheen
               sceneClassName="h-full"
-              className="df-card-surface df-ambient df-frame-t h-full p-4 sm:p-6"
+              className="df-card-surface df-ambient df-panel-hairline h-full p-4 sm:p-6"
             >
               <div className="relative z-10 space-y-2">
-                <div className="flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="h-2.5 w-2.5 bg-[var(--magenta)] df-slant-block shrink-0"
-                  />
-                  <p className="df-ambient-eyebrow text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-magenta)]">
-                    How DF. Shows Up
-                  </p>
-                </div>
+                <p className="df-ambient-eyebrow text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                  How DF. Shows Up
+                </p>
                 <h2 className="df-tilt-z-lg text-2xl font-extrabold text-[var(--text-primary)]">
                   DF. Studio
                 </h2>
@@ -112,30 +96,36 @@ export default function ServicesPage() {
       </Section>
 
       {/* Editorial Rows for Each Practice + Studio (single stretched link per row) */}
-      <Section surface="off-white" reveal>
+      <Section surface="off-white">
         <Container className="space-y-8">
-          <div className="space-y-2">
-            <Eyebrow number="02">Practice Directory</Eyebrow>
+          <div data-gsap="headline" className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+              Practice Directory
+            </p>
             <SectionHeading as="h2" size="h2">
               Explore each practice in detail.
             </SectionHeading>
           </div>
 
-          <div className="divide-y divide-[var(--border-strong)] border-y border-[var(--border-strong)]">
+          <div
+            data-gsap="stagger"
+            className="divide-y divide-[var(--border-strong)] border-y border-[var(--border-strong)]"
+          >
             {[...(core ? [core] : []), ...actionPractices, STUDIO_PRACTICE_SUMMARY].map(
-              (practice, idx) => (
+              (practice) => (
                 <article
                   key={practice.id}
+                  data-gsap-item=""
                   className="df-row group/row py-8 sm:py-10 px-3 sm:px-4 -mx-3 sm:-mx-4 grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-start"
                 >
                   <div className="relative z-10 lg:col-span-5 space-y-2">
-                    <p className="df-row-num text-xs font-bold uppercase tracking-[0.16em] text-[var(--eyebrow-magenta)]">
-                      0{idx + 1} · {practice.roleLabel}
+                    <p className="df-row-num text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-subtle)]">
+                      {practice.roleLabel}
                     </p>
                     <h3 className="df-row-title text-3xl font-extrabold tracking-tight text-[var(--text-primary)] group-hover/row:text-[var(--link-accent)]">
                       {practice.name}
                     </h3>
-                    <p className="text-sm font-semibold text-[var(--eyebrow-blue)]">
+                    <p className="text-sm font-semibold text-[var(--text-muted)]">
                       {practice.tagline}
                     </p>
                   </div>
@@ -150,7 +140,7 @@ export default function ServicesPage() {
                           key={item}
                           className="flex items-center gap-2 text-sm font-medium text-[var(--text-primary)]"
                         >
-                          <span aria-hidden="true" className="h-1.5 w-1.5 bg-[var(--eyebrow-blue)]" />
+                          <span aria-hidden="true" className="h-1.5 w-1.5 bg-[var(--text-muted)]" />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -160,10 +150,10 @@ export default function ServicesPage() {
                   <div className="lg:col-span-3 lg:flex lg:justify-end">
                     <Link
                       to={practice.path}
-                      className="df-stretched-link flex sm:inline-flex w-full sm:w-auto items-center focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] focus-visible:outline-offset-3"
+                      className="df-stretched-link flex sm:inline-flex w-full sm:w-auto items-center focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-3"
                     >
-                      <span className="relative z-10 df-interactive df-btn-secondary df-slant-block inline-flex w-full sm:w-auto items-center justify-center min-h-[44px] px-5 sm:px-6 py-2.5 text-sm font-bold tracking-tight whitespace-normal sm:whitespace-nowrap text-center bg-transparent text-[var(--text-primary)] border border-[var(--border-strong)] group-hover/row:border-[var(--link-accent)] group-hover/row:text-[var(--link-accent)]">
-                        <span className="relative z-10 df-unslant inline-flex items-center justify-center gap-2.5">
+                      <span className="relative z-10 df-interactive inline-flex w-full sm:w-auto items-center justify-center min-h-[44px] rounded-[11px] px-5 sm:px-6 py-2.5 text-sm font-bold tracking-tight whitespace-normal sm:whitespace-nowrap text-center bg-transparent text-[var(--text-primary)] border border-[var(--border-strong)] group-hover/row:border-[var(--link-accent)] group-hover/row:text-[var(--link-accent)]">
+                        <span className="inline-flex items-center justify-center gap-2.5">
                           <span>Explore {practice.name}</span>
                           <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 df-btn-arrow df-row-arrow" />
                         </span>
@@ -178,6 +168,6 @@ export default function ServicesPage() {
       </Section>
 
       <CtaBand />
-    </>
+    </div>
   );
 }

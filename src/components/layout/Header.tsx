@@ -30,6 +30,19 @@ export function Header() {
   }, [location.pathname]);
 
   useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof document === 'undefined') return;
+    const updateHeight = () => {
+      document.documentElement.style.setProperty('--header-height', `${el.offsetHeight}px`);
+    };
+    updateHeight();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(updateHeight);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
     const handleDocClick = (e: MouseEvent) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
         setMegaOpen(false);
@@ -72,7 +85,7 @@ export function Header() {
             main.scrollIntoView({ behavior: 'auto', block: 'start' });
           }
         }}
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--z-skip)] focus:bg-[var(--electric-blue)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--off-white)]"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--z-skip)] focus:bg-[var(--text-primary)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--bg-page)]"
       >
         Skip to main content
       </a>
@@ -80,16 +93,16 @@ export function Header() {
       <header
         ref={headerRef}
         onMouseLeave={scheduleCloseMega}
-        className={`sticky top-0 z-[var(--z-header)] border-b border-[var(--border-subtle)] bg-[var(--header-bg)] backdrop-blur-md py-2.5 transition-[box-shadow,background-color,border-color] duration-300 ${
+        className={`sticky top-0 z-[var(--z-header)] border-b border-[var(--border-subtle)] bg-[var(--header-bg)] backdrop-blur-md py-2.5 transition-[box-shadow,background-color,border-color] duration-[var(--dur-base)] ease-[var(--ease-out)] ${
           condensed ? 'shadow-[var(--shadow-subtle)]' : ''
         }`}
       >
-        <div className="mx-auto flex max-w-[var(--container-max)] items-center justify-between gap-2 sm:gap-5 px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto flex max-w-[var(--container-max)] items-center justify-between gap-1.5 sm:gap-5 px-4 sm:px-8 lg:px-10">
           {/* Zone 1: Primary Lockup on Desktop (1X clear space), Compact DF Mark on Mobile */}
           <Link
             to="/"
             aria-label="Digital Field. Home"
-            className="df-header-logo-link shrink-0 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)]"
+            className="df-header-logo-link inline-flex min-h-[44px] items-center shrink-0 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--focus-color)]"
           >
             <span className="hidden sm:inline-flex">
               <Logo variant="lockup-standard" theme="auto" size="md" interactive />
@@ -132,11 +145,11 @@ export function Header() {
                       aria-controls="services-megamenu"
                       aria-label="Toggle Services menu"
                       onClick={() => setMegaOpen((v) => !v)}
-                      className="ml-0.5 inline-flex h-8 w-6 items-center justify-center text-current hover:text-[var(--link-accent)] cursor-pointer"
+                      className="ml-0.5 inline-flex h-11 w-9 items-center justify-center text-current hover:text-[var(--link-accent)] cursor-pointer"
                     >
                       <ChevronDown
                         aria-hidden="true"
-                        className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                        className={`h-3.5 w-3.5 transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] ${
                           megaOpen ? 'rotate-180' : ''
                         }`}
                       />
@@ -161,20 +174,20 @@ export function Header() {
           </nav>
 
           {/* Zone 3: Day / Night Segmented Toggle + Primary Skewed CTA + Mobile Drawer Trigger */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <div
               role="group"
               aria-label="Theme mode"
-              className="inline-flex items-center border border-[var(--border-strong)] bg-[var(--bg-tint)] p-0.5 shrink-0"
+              className="inline-flex items-center rounded-[11px] border border-[var(--border-strong)] bg-[var(--bg-tint)] p-0.5 shrink-0"
             >
               <button
                 type="button"
                 aria-pressed={theme === 'day'}
                 title="Switch to Day theme"
                 onClick={() => setTheme('day')}
-                className={`inline-flex items-center gap-1 sm:gap-1.5 min-h-[36px] px-2 sm:px-2.5 py-1 text-xs font-bold tracking-tight whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] focus-visible:outline-offset-2 ${
+                className={`inline-flex items-center gap-1 sm:gap-1.5 min-h-[44px] rounded-[9px] px-2 sm:px-3 py-1 text-xs font-bold tracking-tight whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2 ${
                   theme === 'day'
-                    ? 'df-gradient-accent text-[var(--near-black)]'
+                    ? 'bg-[var(--deep-black)] text-[var(--soft-white)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -187,9 +200,9 @@ export function Header() {
                 aria-pressed={theme === 'night'}
                 title="Switch to Night theme"
                 onClick={() => setTheme('night')}
-                className={`inline-flex items-center gap-1 sm:gap-1.5 min-h-[36px] px-2 sm:px-2.5 py-1 text-xs font-bold tracking-tight whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] focus-visible:outline-offset-2 ${
+                className={`inline-flex items-center gap-1 sm:gap-1.5 min-h-[44px] rounded-[9px] px-2 sm:px-3 py-1 text-xs font-bold tracking-tight whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2 ${
                   theme === 'night'
-                    ? 'df-gradient-accent text-[var(--near-black)]'
+                    ? 'df-gradient-accent text-[var(--deep-black)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -211,7 +224,7 @@ export function Header() {
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={mobileOpen}
-              className="inline-flex lg:hidden h-11 w-11 items-center justify-center border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer shrink-0"
+              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-[11px] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer shrink-0"
             >
               <Menu aria-hidden="true" className="h-5 w-5" />
             </button>

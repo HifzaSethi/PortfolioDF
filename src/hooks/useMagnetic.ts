@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useReducedMotion } from './useReducedMotion';
 
-const MAGNETIC_RADIUS = 80;
-const MAGNETIC_MAX_OFFSET = 6;
+const MAGNETIC_RADIUS = 54;
+const MAGNETIC_MAX_OFFSET = 3.5;
 
 export function useMagnetic<T extends HTMLElement>(enabled: boolean) {
   const ref = useRef<T | null>(null);

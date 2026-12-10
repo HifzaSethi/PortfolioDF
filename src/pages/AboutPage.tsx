@@ -1,23 +1,25 @@
-import { ImageSlot } from '../components/brand/ImageSlot';
+import { useRef } from 'react';
 import { EcosystemDiagram } from '../components/diagrams/EcosystemDiagram';
 import { IntelligenceFramework } from '../components/diagrams/IntelligenceFramework';
 import { Container } from '../components/layout/Container';
-import { Section } from '../components/layout/Section';
+import { Section, TextReveal } from '../components/layout/Section';
 import { CtaBand } from '../components/sections/CtaBand';
 import { ModelComparison } from '../components/sections/ModelComparison';
 import { PracticeHero } from '../components/sections/PracticeHero';
 import { ReportingVsIntelligence } from '../components/sections/ReportingVsIntelligence';
 import { ValueList } from '../components/sections/ValueList';
-import { Eyebrow } from '../components/ui/Eyebrow';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { CORE_VALUES, FIELD_MEANINGS, THE_DOT_COPY } from '../data/values';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageChoreography } from '../lib/motion';
 
 export default function AboutPage() {
   usePageMeta('/about');
+  const pageRef = useRef<HTMLDivElement | null>(null);
+  usePageChoreography(pageRef);
 
   return (
-    <>
+    <div ref={pageRef}>
       <PracticeHero
         routePath="/about"
         number="01"
@@ -27,12 +29,14 @@ export default function AboutPage() {
         principle="What is the business trying to achieve?"
       />
 
-      {/* 01 & 02. Why We Exist & Positioning */}
-      <Section surface="tint" reveal>
+      {/* Why We Exist & Positioning */}
+      <Section surface="tint">
         <Container>
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6 space-y-4">
-              <Eyebrow number="01">Why We Exist</Eyebrow>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                Why We Exist
+              </p>
               <SectionHeading as="h2" size="h2">
                 Digital performance is never just paid advertising.
               </SectionHeading>
@@ -43,10 +47,10 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="lg:col-span-6 space-y-4 df-frame-l pl-4 sm:pl-6 pt-4 lg:pt-0 lg:pl-10">
-              <Eyebrow number="02" accent="blue">
+            <div className="lg:col-span-6 space-y-4 border-l-2 border-[var(--border-strong)] pl-5 sm:pl-6 pt-4 lg:pt-0 lg:pl-10">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
                 Our Positioning
-              </Eyebrow>
+              </p>
               <p className="text-xl font-bold text-[var(--text-primary)]">
                 Digital marketing is our expertise. The entire digital field is our perspective.
               </p>
@@ -59,12 +63,14 @@ export default function AboutPage() {
         </Container>
       </Section>
 
-      {/* 03. Founder and Company Facts */}
-      <Section surface="off-white" reveal>
+      {/* Origin Facts */}
+      <Section surface="off-white">
         <Container>
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <Eyebrow number="03">Origin</Eyebrow>
+            <TextReveal className="lg:col-span-7 space-y-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                Origin
+              </p>
               <SectionHeading as="h2" size="h2">
                 Founded in 2021 by Islam Helal in Dubai, United Arab Emirates.
               </SectionHeading>
@@ -72,39 +78,60 @@ export default function AboutPage() {
                 Established to replace fragmented channel execution with intelligence-led digital
                 performance anchored to commercial objectives.
               </p>
-            </div>
+            </TextReveal>
             <div className="lg:col-span-5">
-              <ImageSlot
-                aspectRatio="3/4"
-                badgeLabel="FOUNDER · DUBAI"
-                shotDescription="Islam Helal, Founder — Digital Field., Dubai (Founded 2021)"
-                alt="Islam Helal, Founder of Digital Field."
-                className="max-w-[260px] sm:max-w-sm mx-auto"
-              />
+              <dl className="df-card-surface df-ambient p-6 sm:p-8 space-y-5 border border-[var(--border-strong)]">
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
+                    Founder
+                  </dt>
+                  <dd className="mt-1 text-xl font-extrabold text-[var(--text-primary)]">
+                    Islam Helal
+                  </dd>
+                </div>
+                <div className="border-t border-[var(--border-subtle)] pt-4 grid grid-cols-2 gap-4">
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
+                      Established
+                    </dt>
+                    <dd className="mt-1 text-base font-bold text-[var(--text-primary)] tabular-nums">
+                      2021
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
+                      Location
+                    </dt>
+                    <dd className="mt-1 text-base font-bold text-[var(--text-primary)]">
+                      Dubai, UAE
+                    </dd>
+                  </div>
+                </div>
+              </dl>
             </div>
           </div>
         </Container>
       </Section>
 
-      {/* 04. The Name & The Dot */}
-      <Section surface="dark-mesh" withPattern reveal>
+      {/* The Name & The Dot */}
+      <Section surface="dark-mesh">
         <Container className="space-y-12">
-          <div className="max-w-3xl space-y-4">
-            <Eyebrow number="04" tone="dark">
+          <div data-gsap="headline" className="max-w-3xl space-y-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--metallic-silver)]">
               The Name &ldquo;Digital Field.&rdquo;
-            </Eyebrow>
+            </p>
             <SectionHeading as="h2" size="h1" tone="dark">
               {THE_DOT_COPY.closingLine}
             </SectionHeading>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
+          <div data-gsap="stagger" className="grid gap-6 md:grid-cols-3">
             {FIELD_MEANINGS.map((meaning) => (
-              <div key={meaning.aspect} className="df-glass-dark p-4 sm:p-6 space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--magenta)]">
+              <div key={meaning.aspect} data-gsap-item="" className="df-glass-dark p-4 sm:p-6 space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--metallic-silver)]">
                   {meaning.aspect}
                 </p>
-                <h3 className="text-xl font-bold text-[var(--off-white)]">{meaning.title}</h3>
+                <h3 className="text-xl font-bold text-[var(--soft-white)]">{meaning.title}</h3>
                 <p className="text-sm leading-relaxed text-[var(--on-dark-muted)]">
                   {meaning.description}
                 </p>
@@ -116,14 +143,14 @@ export default function AboutPage() {
             <div className="lg:col-span-2 flex items-center gap-3">
               <span
                 aria-hidden="true"
-                className="inline-block h-10 w-10 bg-[var(--magenta)] df-slant-block"
+                className="inline-block h-3.5 w-3.5 bg-[var(--soft-white)]"
               />
-              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--off-white)]">
+              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--soft-white)]">
                 {THE_DOT_COPY.eyebrow}
               </span>
             </div>
             <div className="lg:col-span-10 space-y-2">
-              <h3 className="text-2xl font-extrabold text-[var(--off-white)]">
+              <h3 className="text-2xl font-extrabold text-[var(--soft-white)]">
                 {THE_DOT_COPY.headline}
               </h3>
               <p className="text-base leading-relaxed text-[var(--on-dark-muted)]">
@@ -134,23 +161,22 @@ export default function AboutPage() {
         </Container>
       </Section>
 
-      {/* 05. Five Core Values */}
-      <Section surface="off-white" reveal>
+      {/* Five Core Values */}
+      <Section surface="off-white">
         <Container className="space-y-10">
-          <div className="max-w-3xl space-y-3">
-            <Eyebrow number="05">Five Core Values</Eyebrow>
+          <TextReveal className="max-w-3xl space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+              Five Core Values
+            </p>
             <SectionHeading as="h2" size="h1">
               How DF. thinks and operates.
             </SectionHeading>
-          </div>
+          </TextReveal>
 
           <ol className="divide-y divide-[var(--border-strong)] border-y border-[var(--border-strong)]">
             {CORE_VALUES.map((val) => (
               <li key={val.id} className="py-8 grid gap-6 lg:grid-cols-12 lg:items-start">
-                <div className="lg:col-span-4 flex items-baseline gap-4">
-                  <span className="text-2xl font-extrabold tabular-nums text-[var(--eyebrow-magenta)]">
-                    {val.number}
-                  </span>
+                <div className="lg:col-span-4">
                   <h3 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)]">
                     {val.title}
                   </h3>
@@ -166,7 +192,7 @@ export default function AboutPage() {
                           key={item.stage}
                           className="df-card-surface df-ambient p-3.5"
                         >
-                          <p className="df-ambient-eyebrow text-xs font-extrabold tracking-[0.14em] text-[var(--eyebrow-blue)]">
+                          <p className="df-ambient-eyebrow text-xs font-extrabold tracking-[0.14em] text-[var(--text-muted)]">
                             {item.stage}
                           </p>
                           <p className="mt-1 text-xs font-semibold text-[var(--text-primary)]">
@@ -183,11 +209,13 @@ export default function AboutPage() {
         </Container>
       </Section>
 
-      {/* 06. Digital Ecosystem Framework (Compact) */}
-      <Section surface="tint" reveal>
+      {/* Digital Ecosystem Framework (Compact) */}
+      <Section surface="tint">
         <Container className="space-y-8">
           <div className="space-y-2">
-            <Eyebrow number="06">Digital Ecosystem Framework</Eyebrow>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+              Digital Ecosystem Framework
+            </p>
             <SectionHeading as="h2" size="h2">
               Ten connected nodes from Business Objectives to Commercial Performance.
             </SectionHeading>
@@ -196,22 +224,22 @@ export default function AboutPage() {
         </Container>
       </Section>
 
-      {/* 07. DF. Intelligence Framework™ */}
-      <Section surface="dark-mesh" withPattern reveal>
+      {/* DF. Intelligence Framework™ */}
+      <Section surface="dark-mesh">
         <Container>
           <IntelligenceFramework />
         </Container>
       </Section>
 
-      {/* 08. Reporting vs Intelligence + Model Comparison + Commercial Philosophy + Value List */}
-      <Section surface="off-white" reveal>
+      {/* Reporting vs Intelligence + Model Comparison + Commercial Philosophy + Value List */}
+      <Section surface="off-white">
         <Container className="space-y-16">
           <ReportingVsIntelligence />
 
           <ModelComparison />
 
-          <div className="df-card-surface df-ambient df-panel-hairline df-frame-l p-5 sm:p-8 text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-magenta)]">
+          <div className="df-card-surface df-ambient df-panel-hairline border-l-2 border-l-[var(--border-strong)] p-5 sm:p-8 text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
               Commercial Philosophy
             </p>
             <p className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
@@ -224,6 +252,6 @@ export default function AboutPage() {
       </Section>
 
       <CtaBand />
-    </>
+    </div>
   );
 }

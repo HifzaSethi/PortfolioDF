@@ -40,10 +40,10 @@ const FALLBACK_COORDS = ECOSYSTEM_NODES.map((node, i) => {
   const cy = 240 + Math.sin(angle) * radius * 0.88;
   const color =
     i < 3
-      ? 'var(--violet)'
+      ? '#7D848F'
       : i < 7
-        ? 'var(--electric-blue)'
-        : 'var(--magenta)';
+        ? '#B9BEC5'
+        : '#F2F2F0';
   return { node, cx, cy, color };
 });
 
@@ -67,9 +67,9 @@ function EcosystemFallbackSvg({
         aria-hidden="true"
         className="pointer-events-none absolute inset-6 rounded-full blur-3xl"
         style={{
-          opacity: isNight ? 0.32 : 0.16,
+          opacity: isNight ? 0.24 : 0.14,
           background:
-            'radial-gradient(circle at 32% 68%, var(--violet), transparent 62%), radial-gradient(circle at 74% 38%, var(--magenta), transparent 60%)',
+            'radial-gradient(circle at 32% 68%, rgba(185, 190, 197, 0.35), transparent 62%), radial-gradient(circle at 74% 38%, rgba(242, 242, 240, 0.28), transparent 60%)',
         }}
       />
 
@@ -81,9 +81,9 @@ function EcosystemFallbackSvg({
       >
         <defs>
           <radialGradient id={gradId} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="var(--magenta)" stopOpacity="0.95" />
-            <stop offset="65%" stopColor="var(--magenta)" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="var(--magenta)" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--metallic-silver)" stopOpacity="0.65" />
+            <stop offset="65%" stopColor="var(--metallic-silver)" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="var(--metallic-silver)" stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -101,7 +101,7 @@ function EcosystemFallbackSvg({
               y1={pt.cy}
               x2="240"
               y2="240"
-              stroke={isNight ? 'var(--off-white)' : 'var(--near-black)'}
+              stroke={isNight ? 'var(--soft-white)' : 'var(--deep-black)'}
               strokeOpacity={isLit ? 0.6 : isDimmed ? 0.08 : isNight ? 0.16 : 0.18}
               strokeWidth={isLit ? 1.6 : 1}
             />
@@ -125,16 +125,16 @@ function EcosystemFallbackSvg({
                 fill="none"
                 stroke={
                   idx === FALLBACK_COORDS.length - 1
-                    ? 'var(--magenta)'
+                    ? 'var(--soft-white)'
                     : isNight
-                      ? 'var(--violet)'
-                      : 'var(--near-black)'
+                      ? 'var(--metallic-silver)'
+                      : 'var(--deep-black)'
                 }
                 strokeOpacity={isConnected ? 0.85 : isDimmed ? 0.14 : isNight ? 0.34 : 0.32}
                 strokeWidth={isConnected ? 2 : 1.25}
               />
               {!reducedMotion && (
-                <circle r="3" fill={pt.color} opacity={isDimmed ? 0.25 : 0.92}>
+                <circle r="3" fill={isNight ? pt.color : '#08090B'} opacity={isDimmed ? 0.25 : 0.92}>
                   <animateMotion
                     dur={`${3.8 + (idx % 4) * 0.6}s`}
                     begin={`${idx * 0.35}s`}
@@ -147,7 +147,7 @@ function EcosystemFallbackSvg({
           );
         })}
 
-        {/* Central glossy magenta DF. slanted dot */}
+        {/* Central DF. dot */}
         <g transform="translate(240 240) skewX(-12)">
           <rect
             x="-13"
@@ -155,9 +155,9 @@ function EcosystemFallbackSvg({
             width="26"
             height="26"
             rx="3"
-            fill="var(--magenta)"
-            stroke="var(--off-white)"
-            strokeOpacity="0.45"
+            fill={isNight ? 'var(--soft-white)' : 'var(--deep-black)'}
+            stroke={isNight ? 'var(--metallic-silver)' : 'var(--charcoal)'}
+            strokeOpacity="0.65"
             strokeWidth="1.5"
           />
         </g>
@@ -196,16 +196,16 @@ function EcosystemFallbackSvg({
                   y="-14"
                   width="22"
                   height="28"
-                  fill={pt.color}
-                  fillOpacity={isTarget ? 1 : 0.88}
-                  stroke={isTarget ? 'var(--off-white)' : pt.color}
-                  strokeWidth={isTarget ? 2 : 1}
+                  fill={isNight ? '#17191D' : '#FFFFFF'}
+                  fillOpacity={isTarget ? 1 : 0.94}
+                  stroke={isTarget ? (isNight ? '#F2F2F0' : '#08090B') : pt.color}
+                  strokeWidth={isTarget ? 2 : 1.25}
                 />
               </g>
               <text
                 y="4"
                 textAnchor="middle"
-                fill="var(--off-white)"
+                fill={isNight ? '#F2F2F0' : '#08090B'}
                 fontSize="9"
                 fontWeight="800"
                 className="pointer-events-none tabular-nums"
@@ -221,11 +221,11 @@ function EcosystemFallbackSvg({
       {activeNode && (
         <div
           aria-live="polite"
-          className="pointer-events-none absolute bottom-3 left-1/2 z-20 -translate-x-1/2 px-3 py-1.5 df-slant-block border border-[var(--border-strong)] bg-[var(--bg-page)]/92 text-[var(--text-primary)] shadow-lg backdrop-blur-md"
+          className="pointer-events-none absolute bottom-3 left-1/2 z-20 -translate-x-1/2 px-3 py-1.5 border border-[var(--border-strong)] bg-[var(--bg-page)]/95 text-[var(--text-primary)] shadow-lg backdrop-blur-md"
         >
-          <div className="df-unslant whitespace-nowrap text-center">
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--eyebrow-magenta)]">
-              {String(activeNode.order).padStart(2, '0')} · {activeNode.shortTitle}
+          <div className="whitespace-nowrap text-center">
+            <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              {activeNode.shortTitle}
             </p>
             <p className="text-xs font-extrabold">{activeNode.title}</p>
           </div>
@@ -295,7 +295,7 @@ export function Hero3DSlot() {
       {canMountWebGL && (
         <Suspense fallback={<Hero3DBrandLoader />}>
           <div
-            className={`h-full w-full transition-opacity duration-300 ${
+            className={`h-full w-full transition-opacity duration-[var(--dur-base)] ease-[var(--ease-out)] ${
               canvasReady ? 'opacity-100' : 'opacity-0'
             }`}
           >

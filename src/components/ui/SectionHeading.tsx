@@ -26,9 +26,9 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   const colorClass =
     tone === 'dark'
-      ? 'text-[var(--off-white)]'
+      ? 'text-[var(--soft-white)]'
       : tone === 'light'
-        ? 'text-[var(--near-black)]'
+        ? 'text-[var(--deep-black)]'
         : 'text-[var(--text-primary)]';
 
   return (

@@ -66,12 +66,17 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
       aria-label="Mobile navigation menu"
       className={`fixed inset-0 z-[var(--z-drawer)] flex flex-col overflow-y-auto ${
         theme === 'night'
-          ? 'df-mesh-dark text-[var(--off-white)]'
+          ? 'df-mesh-dark text-[var(--soft-white)]'
           : 'bg-[var(--bg-page)] text-[var(--text-primary)]'
       }`}
     >
-      <div className="relative z-10 flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3.5">
-        <Link to="/" onClick={onClose} aria-label="Digital Field. Home">
+      <div className="relative z-10 flex items-center justify-between border-b border-[var(--border-subtle)] px-5 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5">
+        <Link
+          to="/"
+          onClick={onClose}
+          aria-label="Digital Field. Home"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center"
+        >
           <Logo variant="icon" theme="auto" size="md" />
         </Link>
         <button
@@ -79,7 +84,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
           type="button"
           onClick={onClose}
           aria-label="Close navigation menu"
-          className="inline-flex h-11 w-11 items-center justify-center border border-[var(--border-strong)] text-current hover:border-[var(--link-accent)] cursor-pointer"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-[11px] border border-[var(--border-strong)] text-current hover:border-[var(--link-accent)] cursor-pointer"
         >
           <X aria-hidden="true" className="h-5 w-5" />
         </button>
@@ -101,13 +106,13 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
                     <span>{item.label}</span>
                     <ChevronDown
                       aria-hidden="true"
-                      className={`h-5 w-5 transition-transform duration-200 ${
+                      className={`h-5 w-5 transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] ${
                         servicesExpanded ? 'rotate-180' : ''
                       }`}
                     />
                   </button>
                   {servicesExpanded && (
-                    <ul className="mt-2 mb-3 space-y-1 border-l-2 border-[var(--magenta)] pl-4">
+                    <ul className="mt-2 mb-3 space-y-1 border-l-2 border-[var(--border-strong)] pl-4">
                       {item.children.map((child) => (
                         <li key={child.path}>
                           <Link
@@ -115,7 +120,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
                             onClick={onClose}
                             className={`flex min-h-[44px] items-center text-sm font-semibold ${
                               location.pathname === child.path
-                                ? 'text-[var(--eyebrow-magenta)]'
+                                ? 'text-[var(--text-primary)] underline underline-offset-4'
                                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                             }`}
                           >
@@ -135,7 +140,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
                   to={item.path}
                   onClick={onClose}
                   className={`flex min-h-[48px] items-center text-xl font-bold ${
-                    isActive ? 'text-[var(--eyebrow-magenta)]' : 'text-current'
+                    isActive ? 'text-[var(--text-primary)] underline underline-offset-4' : 'text-current'
                   }`}
                 >
                   {item.label}
@@ -146,7 +151,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
         </ul>
       </nav>
 
-      <div className="relative z-10 border-t border-[var(--border-subtle)] px-5 py-6 space-y-4">
+      <div className="relative z-10 border-t border-[var(--border-subtle)] px-5 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4">
         <LinkButton
           to={HEADER_CTA.path}
           variant={theme === 'night' ? 'gradient' : 'primary'}

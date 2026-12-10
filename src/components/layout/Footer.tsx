@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { FOOTER_COMPANY_LINKS, FOOTER_PRACTICE_LINKS } from '../../config/nav';
 import { SITE_CONFIG } from '../../config/site';
 import { useContent } from '../../context/ContentContext';
-import { BrandPattern } from '../brand/BrandPattern';
 import { Logo } from '../brand/Logo';
 import { TridiMark } from '../brand/TridiMark';
 import { Container } from './Container';
@@ -14,15 +13,13 @@ export function Footer() {
   const hasDirectContact = Boolean(email || phone || socialLinks.length > 0);
 
   return (
-    <footer className="relative overflow-hidden df-mesh-dark df-mesh-animate border-t border-[var(--border-dark)] text-[var(--off-white)] py-16 sm:py-20">
-      <BrandPattern tone="dark" opacity={0.075} />
-
-      <Container className="relative z-10">
+    <footer className="relative z-20 overflow-hidden df-mesh-dark df-mesh-animate border-t border-[var(--border-dark)] text-[var(--soft-white)] py-16 sm:py-20">
+      <Container className="relative z-20">
         <div className="grid gap-12 lg:grid-cols-12">
           {/* Brand Lockup, Positioning & Tridi Decorative Emblem */}
           <div className="lg:col-span-4 space-y-6">
             <div className="flex items-center justify-between gap-4">
-              <Link to="/" aria-label="Digital Field. Home" className="inline-block">
+              <Link to="/" aria-label="Digital Field. Home" className="inline-flex min-h-[44px] items-center">
                 <Logo variant="lockup-standard" theme="dark" size="lg" />
               </Link>
               <TridiMark size={44} tone="dark" className="opacity-85 shrink-0" />
@@ -34,10 +31,10 @@ export function Footer() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-block px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] bg-[var(--magenta)] text-[var(--near-black)] df-slant-block">
-                <span className="df-unslant block">See the Whole Field</span>
+              <span className="inline-block rounded-[10px] border border-[var(--border-dark-strong)] bg-[var(--charcoal)] px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[var(--soft-white)]">
+                See the Whole Field
               </span>
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--off-white)]/80">
+              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--soft-white)]/80">
                 Performance in Context.
               </span>
             </div>
@@ -46,14 +43,14 @@ export function Footer() {
           {/* Sitemap Links */}
           <div className="sm:col-span-6 lg:col-span-2 space-y-4">
             <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--on-dark-subtle)]">
-              01 Navigation
+              Navigation
             </h2>
             <ul className="space-y-1 text-sm">
               {FOOTER_COMPANY_LINKS.map((item) => (
                 <li key={item.path} className="df-row">
                   <Link
                     to={item.path}
-                    className="relative z-10 flex items-center justify-between py-1.5 px-2 text-[var(--off-white)]/85 hover:text-[var(--off-white)]"
+                    className="relative z-10 flex min-h-[44px] items-center justify-between py-2 px-2 text-[var(--soft-white)]/85 hover:text-[var(--soft-white)]"
                   >
                     <span className="df-row-title">{item.label}</span>
                   </Link>
@@ -65,14 +62,14 @@ export function Footer() {
           {/* Practices Links */}
           <div className="sm:col-span-6 lg:col-span-3 space-y-4">
             <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--on-dark-subtle)]">
-              02 Consultancy Practices
+              Consultancy Practices
             </h2>
             <ul className="space-y-1 text-sm">
               {FOOTER_PRACTICE_LINKS.map((item) => (
                 <li key={item.path} className="df-row">
                   <Link
                     to={item.path}
-                    className="relative z-10 flex items-center justify-between py-1.5 px-2 text-[var(--off-white)]/85 hover:text-[var(--off-white)]"
+                    className="relative z-10 flex min-h-[44px] items-center justify-between py-2 px-2 text-[var(--soft-white)]/85 hover:text-[var(--soft-white)]"
                   >
                     <span className="df-row-title">{item.label}</span>
                   </Link>
@@ -84,7 +81,7 @@ export function Footer() {
           {/* Contact Block */}
           <div className="lg:col-span-3 space-y-4">
             <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--on-dark-subtle)]">
-              03 Contact
+              Contact
             </h2>
             <dl className="space-y-2.5 text-xs leading-relaxed text-[var(--on-dark-muted)]">
               <div>
@@ -99,7 +96,7 @@ export function Footer() {
                   <dd>
                     <a
                       href={`mailto:${email}`}
-                      className="df-link-sweep text-[var(--off-white)]/90 hover:text-[var(--off-white)] break-all"
+                      className="df-link-sweep inline-flex min-h-[44px] items-center text-[var(--off-white)]/90 hover:text-[var(--off-white)] break-all"
                     >
                       {email}
                     </a>
@@ -112,7 +109,7 @@ export function Footer() {
                   <dd>
                     <a
                       href={`tel:${phone.replace(/\s+/g, '')}`}
-                      className="df-link-sweep text-[var(--off-white)]/90 hover:text-[var(--off-white)]"
+                      className="df-link-sweep inline-flex min-h-[44px] items-center text-[var(--off-white)]/90 hover:text-[var(--off-white)]"
                     >
                       {phone}
                     </a>
@@ -129,7 +126,7 @@ export function Footer() {
                         href={social.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="df-link-sweep text-[var(--off-white)]/90 hover:text-[var(--off-white)]"
+                        className="df-link-sweep inline-flex min-h-[44px] items-center text-[var(--off-white)]/90 hover:text-[var(--off-white)]"
                       >
                         {social.label}
                       </a>
@@ -139,11 +136,11 @@ export function Footer() {
               )}
               {!hasDirectContact && (
                 <div>
-                  <dt className="font-semibold text-[var(--off-white)]">Inquiries</dt>
+                  <dt className="font-semibold text-[var(--soft-white)]">Inquiries</dt>
                   <dd className="mt-1">
                     <Link
                       to="/contact"
-                      className="df-link-sweep inline-block font-semibold text-[var(--off-white)] hover:text-[var(--violet)]"
+                      className="df-link-sweep inline-flex min-h-[44px] items-center font-semibold text-[var(--soft-white)] hover:text-[var(--metallic-silver)]"
                     >
                       Start a conversation
                     </Link>
@@ -159,7 +156,7 @@ export function Footer() {
             &copy; {year} {SITE_CONFIG.brandName} Founded {SITE_CONFIG.foundingYear} in Dubai,
             United Arab Emirates.
           </p>
-          <p className="text-xs font-bold tracking-[0.22em] text-[var(--off-white)]">
+          <p className="text-xs font-bold tracking-[0.22em] text-[var(--soft-white)]">
             {SITE_CONFIG.domainDisplay}
           </p>
         </div>

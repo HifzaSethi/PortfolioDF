@@ -1,11 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MessageSquare } from 'lucide-react';
+import { MessageSquare, X } from 'lucide-react';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useTheme } from '../../hooks/useTheme';
 import { getSupabaseClient } from '../../lib/supabase';
 import { ChatPanel } from './ChatPanel';
-import { fetchPublicChatConfig, type PublicChatConfig } from './chatApi';
+import {
+  DEFAULT_MAX_HISTORY_MESSAGES,
+  DEFAULT_MAX_INPUT_CHARS,
+  fetchPublicChatConfig,
+  type PublicChatConfig,
+} from './chatApi';
 import { useChat } from './useChat';
 
 const SEEN_STORAGE_KEY = 'df-chat-launcher-seen';
+const PANEL_TRANSITION_MS = 520;
+const REDUCED_TRANSITION_MS = 120;
+
+const UNAVAILABLE_DISPLAY_CONFIG: PublicChatConfig = {
+  visible: false,
+  mode: 'off',
+  assistantName: 'Digital Field. Assistant',
+  welcomeMessage:
+    "Ask about Digital Field.'s Intelligence Framework, five practices, DF. Studio, or hospitality capabilities.",
+  suggestedQuestions: [],
+  disclaimer:
+    "AI assistant. Answers are based on Digital Field.'s published information. For proposals and pricing, contact the team.",
+  handoffPath: '/contact',
+  maxInputChars: DEFAULT_MAX_INPUT_CHARS,
+  maxHistoryMessages: DEFAULT_MAX_HISTORY_MESSAGES,
+};
 
 function readSeenFlag(): boolean {
   if (typeof window === 'undefined') return false;
@@ -18,16 +41,23 @@ function readSeenFlag(): boolean {
 
 export function ChatWidget() {
   const [config, setConfig] = useState<PublicChatConfig | null>(null);
-  const [isOpen, setIsOpen] = useState(false);
+  const [configStatus, setConfigStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading');
+  const [panelState, setPanelState] = useState<'closed' | 'open' | 'closing'>('closed');
   const [hasSeen, setHasSeen] = useState(readSeenFlag);
+  const [originPx, setOriginPx] = useState<{ x: string; y: string }>({ x: '90%', y: '94%' });
+
   const launcherRef = useRef<HTMLButtonElement | null>(null);
-  const wasOpenRef = useRef(false);
+  const closeTimerRef = useRef<number | null>(null);
+  const prevStateRef = useRef(panelState);
+
+  const { theme } = useTheme();
+  const reducedMotion = useReducedMotion();
 
   const loadConfig = useCallback(async (signal?: AbortSignal) => {
     const nextConfig = await fetchPublicChatConfig(signal);
-    if (!signal?.aborted) {
-      setConfig(nextConfig);
-    }
+    if (signal?.aborted) return;
+    setConfig(nextConfig);
+    setConfigStatus(nextConfig && nextConfig.visible ? 'ready' : 'unavailable');
   }, []);
 
   useEffect(() => {
@@ -45,6 +75,16 @@ export function ChatWidget() {
     };
   }, [loadConfig]);
 
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const effectiveConfig = config ?? UNAVAILABLE_DISPLAY_CONFIG;
+
   const {
     messages,
     isStreaming,
@@ -55,44 +95,72 @@ export function ChatWidget() {
     stopStreaming,
     retryLast,
     resetChat,
-  } = useChat(config);
+  } = useChat(configStatus === 'ready' ? config : null);
+
+  const computeLauncherOrigin = useCallback(() => {
+    if (typeof window === 'undefined') {
+      return { x: '90%', y: '94%' };
+    }
+    return window.innerWidth >= 640 ? { x: '90%', y: '95%' } : { x: '88%', y: '94%' };
+  }, []);
 
   const openPanel = useCallback(() => {
-    setIsOpen(true);
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setOriginPx(computeLauncherOrigin());
+    setPanelState('open');
     setHasSeen(true);
     try {
       window.sessionStorage.setItem(SEEN_STORAGE_KEY, '1');
     } catch {
       // Ignore storage access errors
     }
-  }, []);
+  }, [computeLauncherOrigin]);
 
   const closePanel = useCallback(() => {
-    setIsOpen(false);
-  }, []);
+    if (panelState === 'closed' || panelState === 'closing') return;
+    setOriginPx(computeLauncherOrigin());
+    setPanelState('closing');
+
+    const delay = reducedMotion ? REDUCED_TRANSITION_MS : PANEL_TRANSITION_MS;
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+    }
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      setPanelState('closed');
+    }, delay);
+  }, [computeLauncherOrigin, panelState, reducedMotion]);
 
   useEffect(() => {
-    if (wasOpenRef.current && !isOpen) {
+    if (prevStateRef.current !== 'closed' && panelState === 'closed') {
       launcherRef.current?.focus();
     }
-    wasOpenRef.current = isOpen;
-  }, [isOpen]);
+    prevStateRef.current = panelState;
+  }, [panelState]);
 
-  if (!config || !config.visible) {
-    return null;
-  }
+  const isExpanded = panelState === 'open';
+  const showPanel = panelState !== 'closed';
+  const isNight = theme === 'night';
 
   return (
     <>
-      {isOpen && (
+      {showPanel && (
         <ChatPanel
-          config={config}
+          config={effectiveConfig}
+          isLoadingConfig={configStatus === 'loading'}
+          isUnavailable={configStatus === 'unavailable'}
           messages={messages}
           isStreaming={isStreaming}
           error={error}
           statusAnnouncement={statusAnnouncement}
           canRetry={canRetry}
+          isClosing={panelState === 'closing'}
+          origin={originPx}
           onClose={closePanel}
+          onMinimize={closePanel}
           onSend={(text) => void sendMessage(text)}
           onStop={stopStreaming}
           onRetry={() => void retryLast()}
@@ -100,20 +168,45 @@ export function ChatWidget() {
         />
       )}
 
-      <button
-        ref={launcherRef}
-        type="button"
-        onClick={() => (isOpen ? closePanel() : openPanel())}
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        aria-label={isOpen ? `Close ${config.assistantName}` : `Open ${config.assistantName}`}
-        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:right-[max(1.25rem,env(safe-area-inset-right))] z-[60] inline-flex min-h-[44px] min-w-[44px] items-center gap-2 border border-[var(--border-strong)] df-gradient-accent px-3.5 py-2 text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--near-black)] df-slant-block df-interactive shadow-[var(--shadow-subtle)] cursor-pointer"
-      >
-        <span className="df-unslant flex items-center gap-2">
-          <MessageSquare aria-hidden="true" className="h-4 w-4 text-[var(--near-black)]" />
-          {!hasSeen && !isOpen && <span>Ask DF.</span>}
-        </span>
-      </button>
+      <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:right-[max(1.25rem,env(safe-area-inset-right))] z-[60] flex items-center gap-2.5 pointer-events-none">
+        {!hasSeen && panelState === 'closed' && (
+          <span
+            aria-hidden="true"
+            className={`relative z-10 pointer-events-none hidden sm:inline-flex items-center rounded-[10px] border px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] backdrop-blur-md transition-opacity duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+              isNight
+                ? 'border-[#B9BEC5]/35 bg-[#17191D]/92 text-[#F2F2F0] shadow-[0_8px_24px_rgba(0,0,0,0.45)]'
+                : 'border-[#08090B]/25 bg-[#17191D]/92 text-[#F2F2F0] shadow-[0_8px_20px_rgba(8,9,11,0.16)]'
+            }`}
+          >
+            Ask DF.
+          </span>
+        )}
+
+        <button
+          ref={launcherRef}
+          type="button"
+          data-testid="df-chat-launcher"
+          onClick={() => (isExpanded ? closePanel() : openPanel())}
+          aria-haspopup="dialog"
+          aria-expanded={isExpanded}
+          aria-label={
+            isExpanded
+              ? `Close ${effectiveConfig.assistantName}`
+              : `Open ${effectiveConfig.assistantName}`
+          }
+          className={`pointer-events-auto relative z-10 inline-flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-[12px] border backdrop-blur-md cursor-pointer transition-[background-color,border-color,box-shadow,translate,opacity] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-4 ${
+            isNight
+              ? 'border-[#B9BEC5]/45 bg-[#17191D]/94 text-[#F2F2F0] shadow-[inset_0_1px_0_rgba(242,242,240,0.18),0_12px_32px_rgba(8,9,11,0.68)] hover:border-[#F2F2F0]/80 hover:bg-[#17191D]'
+              : 'border-[#B9BEC5]/65 bg-[#17191D]/96 text-[#F2F2F0] shadow-[inset_0_1px_0_rgba(242,242,240,0.2),0_10px_28px_rgba(8,9,11,0.22)] hover:border-[#08090B] hover:bg-[#08090B]'
+          }`}
+        >
+          {isExpanded ? (
+            <X aria-hidden="true" className="h-5 w-5 shrink-0" />
+          ) : (
+            <MessageSquare aria-hidden="true" className="h-5 w-5 shrink-0" />
+          )}
+        </button>
+      </div>
     </>
   );
 }

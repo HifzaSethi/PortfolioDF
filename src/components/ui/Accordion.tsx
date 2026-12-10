@@ -58,7 +58,7 @@ export function Accordion({
               onClick={() => toggle(item.id)}
               className={`flex w-full min-h-[52px] items-center justify-between gap-4 py-4 px-2 text-left df-interactive ${
                 isDark
-                  ? 'text-[var(--off-white)] hover:text-[var(--violet)]'
+                  ? 'text-[var(--soft-white)] hover:text-[var(--metallic-silver)]'
                   : 'text-[var(--text-primary)] hover:text-[var(--link-accent)]'
               }`}
             >
@@ -76,7 +76,7 @@ export function Accordion({
               </div>
               <ChevronDown
                 aria-hidden="true"
-                className={`h-5 w-5 shrink-0 transition-transform duration-200 ${
+                className={`h-5 w-5 shrink-0 transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] ${
                   isOpen ? 'rotate-180' : ''
                 }`}
               />
@@ -87,7 +87,7 @@ export function Accordion({
               aria-labelledby={buttonId}
               aria-hidden={!isOpen}
               inert={!isOpen ? true : undefined}
-              className={`grid transition-[grid-template-rows,opacity] duration-[280ms] ease-[var(--ease-out)] ${
+              className={`grid transition-[grid-template-rows,opacity] duration-[var(--dur-base)] ease-[var(--ease-out)] ${
                 isOpen
                   ? 'grid-rows-[1fr] opacity-100 visible'
                   : 'grid-rows-[0fr] opacity-0 invisible'

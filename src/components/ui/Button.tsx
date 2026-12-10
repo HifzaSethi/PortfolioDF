@@ -6,19 +6,19 @@ export type ButtonVariant = 'primary' | 'gradient' | 'secondary' | 'ghost' | 'on
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'df-btn-primary bg-[var(--btn-primary-bg,var(--near-black))] text-[var(--btn-primary-text,var(--off-white))] border border-[var(--btn-primary-bg,var(--near-black))] hover:bg-[var(--electric-blue)] hover:border-[var(--electric-blue)] hover:text-[var(--off-white)]',
+    'df-btn-primary bg-[var(--btn-primary-bg,var(--text-primary))] text-[var(--btn-primary-text,var(--bg-page))] border border-[var(--btn-primary-bg,var(--text-primary))] hover:bg-[var(--metallic-silver)] hover:border-[var(--metallic-silver)] hover:text-[var(--deep-black)]',
   gradient:
-    'df-btn-primary df-gradient-accent text-[var(--near-black)] border border-transparent hover:brightness-105',
+    'df-btn-primary df-gradient-accent text-[var(--deep-black)] border border-[rgba(242,242,240,0.42)] hover:brightness-105',
   secondary:
-    'df-btn-secondary bg-transparent text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-[var(--link-accent)] hover:text-[var(--link-accent)]',
+    'df-btn-secondary bg-transparent text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-[var(--text-primary)]',
   ghost:
     'bg-transparent text-current border border-transparent hover:text-[var(--link-accent)]',
   'on-dark':
-    'df-btn-primary bg-[var(--off-white)] text-[var(--near-black)] border border-[var(--off-white)] hover:bg-[var(--electric-blue)] hover:border-[var(--electric-blue)] hover:text-[var(--off-white)]',
+    'df-btn-primary bg-[var(--soft-white)] text-[var(--deep-black)] border border-[var(--soft-white)] hover:bg-[var(--metallic-silver)] hover:border-[var(--metallic-silver)] hover:text-[var(--deep-black)]',
 };
 
 const BASE_CLASSES =
-  'group/btn df-interactive items-center justify-center min-h-[44px] px-6 py-2.5 text-sm font-bold tracking-tight whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] focus-visible:outline-offset-3 disabled:opacity-50 disabled:cursor-not-allowed';
+  'group/btn df-interactive items-center justify-center min-h-[44px] rounded-[11px] px-6 py-2.5 text-sm font-bold tracking-tight whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-3 disabled:opacity-50 disabled:cursor-not-allowed';
 
 const DISPLAY_OVERRIDE_RE = /(?:^|\s)(?:[a-z]+:)*(hidden|flex|inline-flex|block|inline-block|grid|inline-grid)(?=\s|$)/;
 
@@ -35,7 +35,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export function Button({
   variant = 'primary',
-  skewed = true,
+  skewed = false,
   magnetic = false,
   className = '',
   type = 'button',
@@ -44,15 +44,17 @@ export function Button({
 }: ButtonProps) {
   const magneticRef = useMagnetic<HTMLSpanElement>(magnetic);
   const displayClass = resolveDisplayClass(className);
+  const isSlanted =
+    skewed && (variant === 'primary' || variant === 'gradient' || variant === 'on-dark');
 
   const buttonEl = (
     <button
       type={type}
-      className={`${BASE_CLASSES} ${displayClass} ${VARIANT_CLASSES[variant]} ${skewed ? 'df-slant-block' : ''} ${className}`}
+      className={`${BASE_CLASSES} ${displayClass} ${VARIANT_CLASSES[variant]} ${isSlanted ? 'df-slant-block' : ''} ${className}`}
       {...props}
     >
       <span
-        className={`relative z-10 inline-flex items-center justify-center gap-2.5 ${skewed ? 'df-unslant' : ''}`}
+        className={`relative z-10 inline-flex items-center justify-center gap-2.5 ${isSlanted ? 'df-unslant' : ''}`}
       >
         {children}
       </span>
@@ -64,7 +66,7 @@ export function Button({
   return (
     <span
       ref={magneticRef}
-      className="inline-flex transition-[translate] duration-[220ms] ease-[var(--ease-out)]"
+      className="inline-flex transition-[translate] duration-[var(--dur-fast)] ease-[var(--ease-out)]"
     >
       {buttonEl}
     </span>
@@ -81,7 +83,7 @@ interface LinkButtonProps extends LinkProps {
 
 export function LinkButton({
   variant = 'primary',
-  skewed = true,
+  skewed = false,
   magnetic = false,
   className = '',
   children,
@@ -89,14 +91,16 @@ export function LinkButton({
 }: LinkButtonProps) {
   const magneticRef = useMagnetic<HTMLSpanElement>(magnetic);
   const displayClass = resolveDisplayClass(className);
+  const isSlanted =
+    skewed && (variant === 'primary' || variant === 'gradient' || variant === 'on-dark');
 
   const linkEl = (
     <Link
-      className={`${BASE_CLASSES} ${displayClass} ${VARIANT_CLASSES[variant]} ${skewed ? 'df-slant-block' : ''} ${className}`}
+      className={`${BASE_CLASSES} ${displayClass} ${VARIANT_CLASSES[variant]} ${isSlanted ? 'df-slant-block' : ''} ${className}`}
       {...props}
     >
       <span
-        className={`relative z-10 inline-flex items-center justify-center gap-2.5 ${skewed ? 'df-unslant' : ''}`}
+        className={`relative z-10 inline-flex items-center justify-center gap-2.5 ${isSlanted ? 'df-unslant' : ''}`}
       >
         {children}
       </span>
@@ -108,7 +112,7 @@ export function LinkButton({
   return (
     <span
       ref={magneticRef}
-      className="inline-flex transition-[translate] duration-[220ms] ease-[var(--ease-out)]"
+      className="inline-flex transition-[translate] duration-[var(--dur-fast)] ease-[var(--ease-out)]"
     >
       {linkEl}
     </span>

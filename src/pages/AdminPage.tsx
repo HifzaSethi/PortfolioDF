@@ -10,14 +10,12 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { AiAssistantManager } from '../components/admin/AiAssistantManager';
+import { AiAssistantManager, type AiSectionView, type AiWorkspaceSummary } from '../components/admin/AiAssistantManager';
 import { PortfolioManager } from '../components/admin/PortfolioManager';
 import { TypedModuleEditor } from '../components/admin/TypedModuleEditor';
-import { TridiMark } from '../components/brand/TridiMark';
 import { Container } from '../components/layout/Container';
 import { Section } from '../components/layout/Section';
 import { Button, LinkButton } from '../components/ui/Button';
-import { Eyebrow } from '../components/ui/Eyebrow';
 import { InlineStatus } from '../components/ui/InlineStatus';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { useContent } from '../context/ContentContext';
@@ -44,24 +42,47 @@ import type {
   StudioContent,
 } from '../types/cms';
 
-type AdminTab = ContentKey | 'portfolio' | 'ai_assistant';
+type AdminArea =
+  | 'overview'
+  | 'cms'
+  | 'ai_providers'
+  | 'ai_knowledge'
+  | 'ai_preview'
+  | 'ai_usage_settings';
 
-const ADMIN_TABS: Array<{ id: AdminTab; label: string }> = [
+type CmsSubTab = ContentKey | 'portfolio';
+
+const ADMIN_AREAS: Array<{ id: AdminArea; label: string; subtitle: string }> = [
+  { id: 'overview', label: 'Overview', subtitle: 'Workspace status & shortcuts' },
+  { id: 'cms', label: 'Content / CMS', subtitle: 'Pages, contact & portfolio' },
+  { id: 'ai_providers', label: 'AI Providers', subtitle: 'Models, keys & failover' },
+  { id: 'ai_knowledge', label: 'Knowledge Base', subtitle: 'Approved assistant grounding' },
+  { id: 'ai_preview', label: 'Chat Preview', subtitle: 'Admin-only test chat' },
+  { id: 'ai_usage_settings', label: 'Usage & Settings', subtitle: 'Mode, copy, limits & metrics' },
+];
+
+const CMS_MODULES: Array<{ id: CmsSubTab; label: string }> = [
   { id: 'site_settings', label: 'Site Settings & Contact' },
   { id: 'portfolio', label: 'Selected Work (Portfolio)' },
   { id: 'performance_marketing', label: 'Performance Marketing' },
   { id: 'search_intelligence', label: 'Search Intelligence' },
   { id: 'studio', label: 'DF. Studio' },
   { id: 'industries', label: 'Industries' },
-  { id: 'ai_assistant', label: 'AI Assistant' },
 ];
+
+const AREA_TO_AI_SECTION: Partial<Record<AdminArea, AiSectionView>> = {
+  ai_providers: 'providers',
+  ai_knowledge: 'knowledge',
+  ai_preview: 'preview',
+  ai_usage_settings: 'usage_settings',
+};
 
 const SESSION_IDLE_TIMEOUT_MS = 60 * 60 * 1000; // 60 minutes
 const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000; // 8 hours
 const LOGIN_TS_STORAGE_KEY = 'df-admin-login-at';
 
 const INPUT_CLASS =
-  'w-full min-h-[44px] border border-[var(--border-strong)] bg-[var(--input-bg)] px-3.5 py-2.5 text-sm text-[var(--input-text)] placeholder:text-[var(--text-subtle)] df-input-focus focus-visible:outline-2 focus-visible:outline-[var(--electric-blue)] focus-visible:outline-offset-2';
+  'w-full min-h-[44px] border border-[var(--border-strong)] bg-[var(--input-bg)] px-3.5 py-2.5 text-sm text-[var(--input-text)] placeholder:text-[var(--text-subtle)] df-input-focus focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2';
 
 interface AdminContentMap {
   site_settings: {
@@ -112,8 +133,14 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<AdminTab>('site_settings');
-  const [pendingTab, setPendingTab] = useState<AdminTab | 'logout' | null>(null);
+  const [activeArea, setActiveArea] = useState<AdminArea>('overview');
+  const [cmsSubTab, setCmsSubTab] = useState<CmsSubTab>('site_settings');
+  const [pendingNav, setPendingNav] = useState<
+    | { kind: 'area'; area: AdminArea; cmsTab?: CmsSubTab }
+    | { kind: 'cms'; cmsTab: CmsSubTab }
+    | { kind: 'logout' }
+    | null
+  >(null);
   const [isDirty, setIsDirty] = useState(false);
   const [loadingRecords, setLoadingRecords] = useState(false);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
@@ -122,6 +149,7 @@ export default function AdminPage() {
 
   const [records, setRecords] = useState<AdminContentMap>(() => makeEmptyRecordMap());
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
+  const [aiSummary, setAiSummary] = useState<AiWorkspaceSummary>({ status: 'loading' });
 
   const handleSignOut = useCallback(async (notice?: string) => {
     const supabase = getSupabaseClient();
@@ -138,10 +166,11 @@ export default function AdminPage() {
     setSession(null);
     setIsAdmin(null);
     setIsDirty(false);
-    setPendingTab(null);
+    setPendingNav(null);
     setHasLoadedOnce(false);
     setRecords(makeEmptyRecordMap());
     setPortfolioItems([]);
+    setAiSummary({ status: 'loading' });
     if (notice) setSessionNotice(notice);
   }, []);
 
@@ -424,32 +453,50 @@ export default function AdminPage() {
     }
   };
 
-  const requestTabChange = (nextTab: AdminTab) => {
-    if (nextTab === activeTab) return;
-    if (isDirty) {
-      setPendingTab(nextTab);
+  const isAiArea = Boolean(AREA_TO_AI_SECTION[activeArea]);
+
+  const requestAreaChange = (nextArea: AdminArea, nextCmsTab?: CmsSubTab) => {
+    const targetCms = nextCmsTab ?? cmsSubTab;
+    if (nextArea === activeArea && (!nextCmsTab || nextCmsTab === cmsSubTab)) return;
+    // Allow seamless switching among the kept-alive AI tabs without discarding drafts unless moving out of AI
+    const targetIsAi = Boolean(AREA_TO_AI_SECTION[nextArea]);
+    if (isDirty && !(isAiArea && targetIsAi)) {
+      setPendingNav({ kind: 'area', area: nextArea, cmsTab: nextCmsTab });
       return;
     }
-    setActiveTab(nextTab);
+    setActiveArea(nextArea);
+    if (nextCmsTab) setCmsSubTab(targetCms);
+  };
+
+  const requestCmsTabChange = (nextCmsTab: CmsSubTab) => {
+    if (nextCmsTab === cmsSubTab) return;
+    if (isDirty) {
+      setPendingNav({ kind: 'cms', cmsTab: nextCmsTab });
+      return;
+    }
+    setCmsSubTab(nextCmsTab);
   };
 
   const requestLogout = () => {
     if (isDirty) {
-      setPendingTab('logout');
+      setPendingNav({ kind: 'logout' });
       return;
     }
     void handleSignOut();
   };
 
   const confirmPendingNavigation = () => {
-    if (!pendingTab) return;
-    const target = pendingTab;
-    setPendingTab(null);
+    if (!pendingNav) return;
+    const target = pendingNav;
+    setPendingNav(null);
     setIsDirty(false);
-    if (target === 'logout') {
+    if (target.kind === 'logout') {
       void handleSignOut();
-    } else {
-      setActiveTab(target);
+    } else if (target.kind === 'area') {
+      setActiveArea(target.area);
+      if (target.cmsTab) setCmsSubTab(target.cmsTab);
+    } else if (target.kind === 'cms') {
+      setCmsSubTab(target.cmsTab);
     }
   };
 
@@ -460,13 +507,9 @@ export default function AdminPage() {
   // STATE 1: Setup Needed (missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY)
   if (!configured) {
     return (
-      <Section surface="hero-adaptive" withPattern className="py-12 sm:py-20">
+      <Section surface="hero-adaptive" className="py-12 sm:py-20">
         <Container className="max-w-3xl space-y-8">
           <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <TridiMark size={26} tone="auto" />
-              <Eyebrow number="01">Content Admin · Setup Needed</Eyebrow>
-            </div>
             <SectionHeading as="h1" size="h1" slanted>
               Connect Supabase to enable content editing.
             </SectionHeading>
@@ -477,34 +520,24 @@ export default function AdminPage() {
             </p>
           </div>
 
-          <div className="df-card-surface df-ambient df-frame-l p-5 sm:p-8 space-y-5">
+          <div className="df-card-surface p-5 sm:p-8 space-y-5">
             <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
               Owner Setup Checklist
             </h2>
-            <ol className="space-y-3 text-sm text-[var(--text-muted)]">
-              <li className="flex gap-3">
-                <span className="font-bold tabular-nums text-[var(--eyebrow-magenta)]">01</span>
-                <span>Create a Supabase project and run the SQL in <code>supabase/schema.sql</code>.</span>
+            <ol className="space-y-3 text-sm text-[var(--text-muted)] list-decimal pl-5">
+              <li>
+                Create a Supabase project and run the SQL in <code>supabase/schema.sql</code>.
               </li>
-              <li className="flex gap-3">
-                <span className="font-bold tabular-nums text-[var(--eyebrow-magenta)]">02</span>
-                <span>
-                  Create your admin account in Supabase Authentication (Users) and add its user ID
-                  to <code>public.admins</code>.
-                </span>
+              <li>
+                Create your admin account in Supabase Authentication (Users) and add its user ID
+                to <code>public.admins</code>.
               </li>
-              <li className="flex gap-3">
-                <span className="font-bold tabular-nums text-[var(--eyebrow-magenta)]">03</span>
-                <span>
-                  Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> in your
-                  hosting environment and add your site URL to Supabase Redirect URLs.
-                </span>
+              <li>
+                Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> in your
+                hosting environment and add your site URL to Supabase Redirect URLs.
               </li>
-              <li className="flex gap-3">
-                <span className="font-bold tabular-nums text-[var(--eyebrow-magenta)]">04</span>
-                <span>
-                  Full plain-language walkthrough is documented in <code>docs/ADMIN_SETUP.md</code>.
-                </span>
+              <li>
+                Full plain-language walkthrough is documented in <code>docs/ADMIN_SETUP.md</code>.
               </li>
             </ol>
 
@@ -536,13 +569,9 @@ export default function AdminPage() {
   // STATE 2: Login Screen (no public sign-up)
   if (!session) {
     return (
-      <Section surface="hero-adaptive" withPattern className="py-12 sm:py-20">
+      <Section surface="hero-adaptive" className="py-12 sm:py-20">
         <Container className="max-w-md space-y-6">
           <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <TridiMark size={24} tone="auto" />
-              <Eyebrow number="01">Private Access</Eyebrow>
-            </div>
             <SectionHeading as="h1" size="h1">
               DF. Content Admin
             </SectionHeading>
@@ -566,7 +595,7 @@ export default function AdminPage() {
           <form
             onSubmit={handleLoginSubmit}
             noValidate
-            className="df-card-surface df-ambient df-frame-l p-5 sm:p-7 space-y-5"
+            className="df-card-surface p-5 sm:p-7 space-y-5"
           >
             <div className="space-y-1.5">
               <label
@@ -607,7 +636,7 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-1 inline-flex h-10 w-10 items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                  className="absolute right-0.5 inline-flex h-11 w-11 items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                 >
                   {showPassword ? (
                     <EyeOff aria-hidden="true" className="h-4 w-4" />
@@ -661,8 +690,8 @@ export default function AdminPage() {
     return (
       <Section surface="off-white" className="py-12 sm:py-20">
         <Container className="max-w-xl space-y-6">
-          <div className="df-card-surface df-frame-l p-5 sm:p-8 space-y-4">
-            <div className="flex items-center gap-3 text-[var(--eyebrow-magenta)]">
+          <div className="df-card-surface p-5 sm:p-8 space-y-4">
+            <div className="flex items-center gap-3 text-[var(--status-error)]">
               <ShieldAlert aria-hidden="true" className="h-6 w-6 shrink-0" />
               <p className="text-xs font-bold uppercase tracking-[0.16em]">Access Restricted</p>
             </div>
@@ -691,15 +720,17 @@ export default function AdminPage() {
   }
 
   // STATE 4: Authorized Admin Dashboard
+  const activeAiSection = AREA_TO_AI_SECTION[activeArea] ?? 'providers';
+  const publishedPortfolioCount = portfolioItems.filter((item) => item.published).length;
+
   return (
     <Section surface="off-white" className="py-8 sm:py-12">
       <Container className="space-y-6">
         {/* Top Bar */}
         <div className="df-card-surface p-4 sm:p-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1 min-w-0">
-            <Eyebrow number="DF.">Content Admin</Eyebrow>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
-              Manage Published Site Content
+              Digital Field. Admin Console
             </h1>
             <p className="text-xs text-[var(--text-muted)] break-all">
               Signed in as <strong className="text-[var(--text-primary)]">{session.user.email}</strong>
@@ -723,36 +754,28 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* Scope & Guidance */}
-        <div className="df-card-surface bg-[var(--bg-tint)] px-4 py-3 text-xs leading-relaxed text-[var(--text-muted)]">
-          <strong className="text-[var(--text-primary)]">Editor Scope:</strong> Update contact
-          settings, Selected Work portfolio items, and text/lists for Performance Marketing, Search
-          Intelligence, DF. Studio, and Industries. New page layouts, new interactive features, and
-          code editing remain outside the scope of this panel.
-        </div>
-
         {/* Unsaved Changes Prompt */}
         {isDirty && (
           <InlineStatus variant="info" title="Unsaved changes">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <span>
-                {pendingTab
+                {pendingNav
                   ? 'You have unsaved edits in the current section. Discard them and continue?'
-                  : 'You have unsaved edits in this section. Save Draft or Publish Live before leaving.'}
+                  : 'You have unsaved edits in this workspace. Save or publish before leaving.'}
               </span>
-              {pendingTab && (
+              {pendingNav && (
                 <div className="flex flex-wrap gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={confirmPendingNavigation}
-                    className="min-h-[40px] border border-[var(--magenta)] bg-[var(--magenta)] px-3 text-xs font-bold text-[var(--near-black)] cursor-pointer"
+                    className="min-h-[44px] border border-[var(--status-error)] bg-[var(--status-error)] px-3.5 text-xs font-bold text-white cursor-pointer"
                   >
                     Discard &amp; Continue
                   </button>
                   <button
                     type="button"
-                    onClick={() => setPendingTab(null)}
-                    className="min-h-[40px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
+                    onClick={() => setPendingNav(null)}
+                    className="min-h-[44px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
                   >
                     Keep Editing
                   </button>
@@ -768,112 +791,305 @@ export default function AdminPage() {
           </InlineStatus>
         )}
 
-        {/* Responsive Navigation + Active Workspace */}
+        {/* Responsive Top-Level Sidebar Navigation + Active Workspace */}
         <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
           <nav
-            aria-label="Content modules"
+            aria-label="Admin workspace areas"
             className="lg:col-span-3 lg:sticky lg:top-24 df-card-surface p-2 sm:p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5"
           >
-            {ADMIN_TABS.map((tab) => {
-              const active = activeTab === tab.id;
+            {ADMIN_AREAS.map((area) => {
+              const active = activeArea === area.id;
               return (
                 <button
-                  key={tab.id}
+                  key={area.id}
                   type="button"
-                  onClick={() => requestTabChange(tab.id)}
+                  onClick={() => requestAreaChange(area.id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`min-h-[44px] w-full px-3.5 py-2.5 text-left text-xs font-bold tracking-[0.04em] border cursor-pointer transition-colors ${
+                  className={`min-h-[44px] w-full px-3.5 py-2.5 text-left border cursor-pointer transition-colors ${
                     active
-                      ? 'bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] border-[var(--magenta)]'
+                      ? 'bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] border-[var(--text-primary)]'
                       : 'bg-transparent text-[var(--text-primary)] border-transparent hover:border-[var(--border-strong)]'
                   }`}
                 >
-                  {tab.label}
+                  <span className="block text-xs font-extrabold tracking-[0.04em]">
+                    {area.label}
+                  </span>
+                  <span
+                    className={`block text-xs ${
+                      active ? 'opacity-80' : 'text-[var(--text-muted)]'
+                    }`}
+                  >
+                    {area.subtitle}
+                  </span>
                 </button>
               );
             })}
           </nav>
 
-          <div className="lg:col-span-9 min-w-0">
-            {!hasLoadedOnce && loadingRecords ? (
-              <div className="df-card-surface p-8 text-center text-sm text-[var(--text-muted)]">
-                Loading saved content...
+          <div className="lg:col-span-9 min-w-0 space-y-6">
+            {activeArea === 'overview' && (
+              <div className="space-y-6">
+                {/* Quick AI Assistant Health Card */}
+                <section className="df-card-surface p-5 sm:p-6 space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                        AI Assistant Overview
+                      </p>
+                      <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
+                        {aiSummary.status === 'loading'
+                          ? 'Checking AI Assistant status...'
+                          : aiSummary.status === 'setup_needed'
+                            ? 'Edge Function setup required'
+                            : `Mode: ${
+                                aiSummary.mode === 'public'
+                                  ? 'Public'
+                                  : aiSummary.mode === 'admin_preview'
+                                    ? 'Admin Preview'
+                                    : 'Off'
+                              }`}
+                      </h2>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => requestAreaChange('ai_providers')}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer"
+                      >
+                        <span>AI Providers</span>
+                        <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => requestAreaChange('ai_knowledge')}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 df-gradient-accent px-4 text-xs font-bold text-[var(--deep-black)] cursor-pointer"
+                      >
+                        <span>Knowledge Base</span>
+                        <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {aiSummary.status === 'ready' ? (
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                      <div className="border border-[var(--border-subtle)] bg-[var(--bg-tint)] p-3.5">
+                        <p className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                          Active Route
+                        </p>
+                        <p className="mt-1 text-sm font-extrabold text-[var(--text-primary)] truncate">
+                          {aiSummary.activeProviderLabel}
+                        </p>
+                        {aiSummary.activeModel && (
+                          <p className="text-xs font-mono text-[var(--text-muted)] truncate">
+                            {aiSummary.activeModel}
+                          </p>
+                        )}
+                      </div>
+                      <div className="border border-[var(--border-subtle)] bg-[var(--bg-tint)] p-3.5">
+                        <p className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                          Configured Keys
+                        </p>
+                        <p className="mt-1 text-2xl font-extrabold tabular-nums text-[var(--text-primary)]">
+                          {aiSummary.configuredCount ?? 0}
+                        </p>
+                      </div>
+                      <div className="border border-[var(--border-subtle)] bg-[var(--bg-tint)] p-3.5">
+                        <p className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                          Knowledge Status
+                        </p>
+                        <p className="mt-1 text-sm font-extrabold text-[var(--text-primary)]">
+                          {aiSummary.knowledgeStatus === 'draft_ahead'
+                            ? 'Draft ahead'
+                            : aiSummary.knowledgeStatus === 'published'
+                              ? 'Published'
+                              : 'Default Seed'}
+                        </p>
+                      </div>
+                      <div className="border border-[var(--border-subtle)] bg-[var(--bg-tint)] p-3.5">
+                        <p className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                          30d Requests
+                        </p>
+                        <p className="mt-1 text-2xl font-extrabold tabular-nums text-[var(--text-primary)]">
+                          {(aiSummary.requests30d ?? 0).toLocaleString()}
+                        </p>
+                      </div>
+                    </div>
+                  ) : aiSummary.status === 'setup_needed' ? (
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {aiSummary.error || 'Open AI Providers for setup instructions.'}
+                    </p>
+                  ) : null}
+                </section>
+
+                {/* Content & Portfolio Status Matrix */}
+                <section className="df-card-surface p-5 sm:p-6 space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                        Site Content &amp; Portfolio Modules
+                      </p>
+                      <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
+                        Editable Public Modules
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => requestAreaChange('cms')}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer"
+                    >
+                      <span>Open Content / CMS</span>
+                      <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {CMS_MODULES.map((mod) => {
+                      const statusText =
+                        mod.id === 'portfolio'
+                          ? `${publishedPortfolioCount} published · ${portfolioItems.length} total`
+                          : records[mod.id].draft
+                            ? 'Draft ahead of live'
+                            : records[mod.id].published
+                              ? 'Published live'
+                              : 'Using built-in defaults';
+
+                      return (
+                        <button
+                          key={mod.id}
+                          type="button"
+                          onClick={() => requestAreaChange('cms', mod.id)}
+                          className="min-h-[44px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-4 text-left hover:border-[var(--link-accent)] cursor-pointer transition-colors space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-extrabold text-[var(--text-primary)]">
+                              {mod.label}
+                            </span>
+                            <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                          </div>
+                          <p className="text-xs text-[var(--text-muted)]">{statusText}</p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
               </div>
-            ) : activeTab === 'portfolio' ? (
-              <PortfolioManager
-                items={portfolioItems}
-                disciplines={
-                  records.studio.published?.value.disciplines ?? defaults.studio.disciplines
-                }
-                onRefresh={handleRefreshPortfolio}
-                onDirtyChange={setIsDirty}
-              />
-            ) : activeTab === 'site_settings' ? (
-              <TypedModuleEditor
-                key="site_settings"
-                schema={MODULE_SCHEMAS.site_settings}
-                defaultValue={defaults.siteSettings}
-                publishedRecord={records.site_settings.published}
-                draftRecord={records.site_settings.draft}
-                saving={savingModule}
-                onSaveDraft={(val) => handleSaveModule('site_settings', 'draft', val)}
-                onPublish={(val) => handleSaveModule('site_settings', 'published', val)}
-                onDirtyChange={setIsDirty}
-              />
-            ) : activeTab === 'performance_marketing' ? (
-              <TypedModuleEditor
-                key="performance_marketing"
-                schema={MODULE_SCHEMAS.performance_marketing}
-                defaultValue={defaults.performanceMarketing}
-                publishedRecord={records.performance_marketing.published}
-                draftRecord={records.performance_marketing.draft}
-                saving={savingModule}
-                onSaveDraft={(val) => handleSaveModule('performance_marketing', 'draft', val)}
-                onPublish={(val) => handleSaveModule('performance_marketing', 'published', val)}
-                onDirtyChange={setIsDirty}
-              />
-            ) : activeTab === 'search_intelligence' ? (
-              <TypedModuleEditor
-                key="search_intelligence"
-                schema={MODULE_SCHEMAS.search_intelligence}
-                defaultValue={defaults.searchIntelligence}
-                publishedRecord={records.search_intelligence.published}
-                draftRecord={records.search_intelligence.draft}
-                saving={savingModule}
-                onSaveDraft={(val) => handleSaveModule('search_intelligence', 'draft', val)}
-                onPublish={(val) => handleSaveModule('search_intelligence', 'published', val)}
-                onDirtyChange={setIsDirty}
-              />
-            ) : activeTab === 'studio' ? (
-              <TypedModuleEditor
-                key="studio"
-                schema={MODULE_SCHEMAS.studio}
-                defaultValue={defaults.studio}
-                publishedRecord={records.studio.published}
-                draftRecord={records.studio.draft}
-                saving={savingModule}
-                onSaveDraft={(val) => handleSaveModule('studio', 'draft', val)}
-                onPublish={(val) => handleSaveModule('studio', 'published', val)}
-                onDirtyChange={setIsDirty}
-              />
-            ) : activeTab === 'ai_assistant' ? (
+            )}
+
+            {activeArea === 'cms' && (
+              <div className="space-y-6">
+                <div className="df-card-surface p-3 sm:p-4 space-y-2.5">
+                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                    Select Content Module
+                  </p>
+                  <div className="flex flex-wrap gap-2" role="tablist" aria-label="Content modules">
+                    {CMS_MODULES.map((mod) => {
+                      const active = cmsSubTab === mod.id;
+                      return (
+                        <button
+                          key={mod.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => requestCmsTabChange(mod.id)}
+                          className={`min-h-[44px] border px-3.5 py-2 text-xs font-bold cursor-pointer transition-colors ${
+                            active
+                              ? 'bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] border-[var(--text-primary)]'
+                              : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-strong)] hover:border-[var(--link-accent)]'
+                          }`}
+                        >
+                          {mod.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {!hasLoadedOnce && loadingRecords ? (
+                  <div className="df-card-surface p-8 text-center text-sm text-[var(--text-muted)]">
+                    Loading saved content...
+                  </div>
+                ) : cmsSubTab === 'portfolio' ? (
+                  <PortfolioManager
+                    items={portfolioItems}
+                    disciplines={
+                      records.studio.published?.value.disciplines ?? defaults.studio.disciplines
+                    }
+                    onRefresh={handleRefreshPortfolio}
+                    onDirtyChange={setIsDirty}
+                  />
+                ) : cmsSubTab === 'site_settings' ? (
+                  <TypedModuleEditor
+                    key="site_settings"
+                    schema={MODULE_SCHEMAS.site_settings}
+                    defaultValue={defaults.siteSettings}
+                    publishedRecord={records.site_settings.published}
+                    draftRecord={records.site_settings.draft}
+                    saving={savingModule}
+                    onSaveDraft={(val) => handleSaveModule('site_settings', 'draft', val)}
+                    onPublish={(val) => handleSaveModule('site_settings', 'published', val)}
+                    onDirtyChange={setIsDirty}
+                  />
+                ) : cmsSubTab === 'performance_marketing' ? (
+                  <TypedModuleEditor
+                    key="performance_marketing"
+                    schema={MODULE_SCHEMAS.performance_marketing}
+                    defaultValue={defaults.performanceMarketing}
+                    publishedRecord={records.performance_marketing.published}
+                    draftRecord={records.performance_marketing.draft}
+                    saving={savingModule}
+                    onSaveDraft={(val) => handleSaveModule('performance_marketing', 'draft', val)}
+                    onPublish={(val) => handleSaveModule('performance_marketing', 'published', val)}
+                    onDirtyChange={setIsDirty}
+                  />
+                ) : cmsSubTab === 'search_intelligence' ? (
+                  <TypedModuleEditor
+                    key="search_intelligence"
+                    schema={MODULE_SCHEMAS.search_intelligence}
+                    defaultValue={defaults.searchIntelligence}
+                    publishedRecord={records.search_intelligence.published}
+                    draftRecord={records.search_intelligence.draft}
+                    saving={savingModule}
+                    onSaveDraft={(val) => handleSaveModule('search_intelligence', 'draft', val)}
+                    onPublish={(val) => handleSaveModule('search_intelligence', 'published', val)}
+                    onDirtyChange={setIsDirty}
+                  />
+                ) : cmsSubTab === 'studio' ? (
+                  <TypedModuleEditor
+                    key="studio"
+                    schema={MODULE_SCHEMAS.studio}
+                    defaultValue={defaults.studio}
+                    publishedRecord={records.studio.published}
+                    draftRecord={records.studio.draft}
+                    saving={savingModule}
+                    onSaveDraft={(val) => handleSaveModule('studio', 'draft', val)}
+                    onPublish={(val) => handleSaveModule('studio', 'published', val)}
+                    onDirtyChange={setIsDirty}
+                  />
+                ) : (
+                  <TypedModuleEditor
+                    key="industries"
+                    schema={MODULE_SCHEMAS.industries}
+                    defaultValue={defaults.industries}
+                    publishedRecord={records.industries.published}
+                    draftRecord={records.industries.draft}
+                    saving={savingModule}
+                    onSaveDraft={(val) => handleSaveModule('industries', 'draft', val)}
+                    onPublish={(val) => handleSaveModule('industries', 'published', val)}
+                    onDirtyChange={setIsDirty}
+                  />
+                )}
+              </div>
+            )}
+
+            {/* Keep AiAssistantManager mounted while authenticated so live Overview summary & drafts stay fast and preserved */}
+            <div className={isAiArea ? 'block' : 'hidden'}>
               <AiAssistantManager
                 accessToken={session.access_token}
+                activeSection={activeAiSection}
                 onDirtyChange={setIsDirty}
+                onSummaryChange={setAiSummary}
               />
-            ) : (
-              <TypedModuleEditor
-                key="industries"
-                schema={MODULE_SCHEMAS.industries}
-                defaultValue={defaults.industries}
-                publishedRecord={records.industries.published}
-                draftRecord={records.industries.draft}
-                saving={savingModule}
-                onSaveDraft={(val) => handleSaveModule('industries', 'draft', val)}
-                onPublish={(val) => handleSaveModule('industries', 'published', val)}
-                onDirtyChange={setIsDirty}
-              />
-            )}
+            </div>
           </div>
         </div>
       </Container>

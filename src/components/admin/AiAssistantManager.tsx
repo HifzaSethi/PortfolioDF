@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 import {
   AlertTriangle,
-  CheckCircle2,
   Lock,
   Plus,
   RefreshCw,
@@ -9,12 +8,11 @@ import {
   ShieldAlert,
   Sliders,
   Trash2,
-  Zap,
 } from 'lucide-react';
 import { InlineStatus } from '../ui/InlineStatus';
 import { AdminPreviewChat } from './ai-assistant/AdminPreviewChat';
 import { KnowledgeEditorSection } from './ai-assistant/KnowledgeEditorSection';
-import { ProviderCard } from './ai-assistant/ProviderCard';
+import { ProviderWorkspace } from './ai-assistant/ProviderWorkspace';
 import { UsageSection } from './ai-assistant/UsageSection';
 import {
   ADMIN_INPUT_CLASS,
@@ -25,13 +23,28 @@ import {
   type AvailabilityMode,
   type ChatSettingsDto,
   type LoggingMode,
-  type ProviderModelOption,
   type ProviderTestResultDto,
 } from './ai-assistant/types';
 
+export type AiSectionView = 'providers' | 'knowledge' | 'preview' | 'usage_settings';
+
+export interface AiWorkspaceSummary {
+  status: 'loading' | 'setup_needed' | 'ready';
+  mode?: AvailabilityMode;
+  activeProviderLabel?: string;
+  activeModel?: string;
+  configuredCount?: number;
+  attentionCount?: number;
+  knowledgeStatus?: 'draft_ahead' | 'published' | 'default';
+  requests30d?: number;
+  error?: string | null;
+}
+
 interface AiAssistantManagerProps {
   accessToken: string;
+  activeSection?: AiSectionView;
   onDirtyChange?: (dirty: boolean) => void;
+  onSummaryChange?: (summary: AiWorkspaceSummary) => void;
 }
 
 const MODE_DESCRIPTIONS: Record<AvailabilityMode, { label: string; detail: string }> = {
@@ -49,7 +62,12 @@ const MODE_DESCRIPTIONS: Record<AvailabilityMode, { label: string; detail: strin
   },
 };
 
-export function AiAssistantManager({ accessToken, onDirtyChange }: AiAssistantManagerProps) {
+export function AiAssistantManager({
+  accessToken,
+  activeSection = 'providers',
+  onDirtyChange,
+  onSummaryChange,
+}: AiAssistantManagerProps) {
   const uid = useId();
   const [loading, setLoading] = useState(true);
   const [setupError, setSetupError] = useState<string | null>(null);
@@ -76,6 +94,38 @@ export function AiAssistantManager({ accessToken, onDirtyChange }: AiAssistantMa
   useEffect(() => {
     onDirtyChange?.(settingsDirty || knowledgeDirty);
   }, [settingsDirty, knowledgeDirty, onDirtyChange]);
+
+  useEffect(() => {
+    if (!onSummaryChange) return;
+    if (loading) {
+      onSummaryChange({ status: 'loading' });
+      return;
+    }
+    if (setupError || !config) {
+      onSummaryChange({ status: 'setup_needed', error: setupError });
+      return;
+    }
+    const activeProv = config.providers.find(
+      (p) => p.providerId === config.settings.active_provider
+    );
+    const knowledgeStatus = config.knowledge.draft
+      ? 'draft_ahead'
+      : config.knowledge.published
+        ? 'published'
+        : 'default';
+    onSummaryChange({
+      status: 'ready',
+      mode: config.settings.mode,
+      activeProviderLabel: activeProv
+        ? activeProv.customLabel || activeProv.label
+        : 'None selected',
+      activeModel: config.settings.active_model || activeProv?.model || '',
+      configuredCount: config.providers.filter((p) => p.hasKey).length,
+      attentionCount: config.providers.filter((p) => p.status === 'needs_attention').length,
+      knowledgeStatus,
+      requests30d: config.usageSummary.reduce((sum, r) => sum + r.requests, 0),
+    });
+  }, [loading, setupError, config, onSummaryChange]);
 
   const applyConfigResponse = useCallback(
     (data: AdminChatConfigResponse, resetDrafts = true) => {
@@ -245,9 +295,9 @@ export function AiAssistantManager({ accessToken, onDirtyChange }: AiAssistantMa
   const handleListModels = async (
     providerId: string,
     opts?: { baseUrl?: string }
-  ): Promise<{ models: ProviderModelOption[]; savedModelInList: boolean }> => {
+  ) => {
     const res = await callChatAdmin<{
-      models: ProviderModelOption[];
+      models: Array<{ id: string; displayName: string }>;
       savedModelInList: boolean;
     }>(accessToken, {
       action: 'list_models',
@@ -363,9 +413,9 @@ export function AiAssistantManager({ accessToken, onDirtyChange }: AiAssistantMa
 
   if (setupError || !config || !draftSettings) {
     return (
-      <div className="df-card-surface df-frame-l p-5 sm:p-8 space-y-5">
+      <div className="df-card-surface p-5 sm:p-8 space-y-5">
         <div className="flex items-start gap-3">
-          <ShieldAlert aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-[var(--eyebrow-magenta)]" />
+          <ShieldAlert aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-[var(--status-error)]" />
           <div className="space-y-1.5">
             <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
               AI Assistant Edge Functions Need Setup
@@ -410,15 +460,9 @@ export function AiAssistantManager({ accessToken, onDirtyChange }: AiAssistantMa
     );
   }
 
-  const testedReadyProviders = config.providers.filter(
-    (p) => p.hasKey && p.enabled && p.lastTestOk === true
-  );
   const attentionProviders = config.providers.filter((p) => p.status === 'needs_attention');
   const activeProviderObj = config.providers.find(
     (p) => p.providerId === draftSettings.active_provider
-  );
-  const fallbackProviderObj = config.providers.find(
-    (p) => p.providerId === draftSettings.fallback_provider
   );
 
   return (
@@ -432,9 +476,9 @@ export function AiAssistantManager({ accessToken, onDirtyChange }: AiAssistantMa
       {attentionProviders.length > 0 && (
         <div
           role="alert"
-          className="border border-[var(--magenta)] bg-[var(--magenta-soft)] p-4 text-xs text-[var(--text-primary)] space-y-1.5"
+          className="border border-[var(--status-error)] bg-[var(--bg-tint)] p-4 text-xs text-[var(--text-primary)] space-y-1.5"
         >
-          <div className="flex items-center gap-2 font-extrabold uppercase tracking-[0.08em] text-[var(--eyebrow-magenta)]">
+          <div className="flex items-center gap-2 font-extrabold uppercase tracking-[0.08em] text-[var(--status-error)]">
             <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0" />
             <span>Provider Circuit Breaker Alert</span>
           </div>
@@ -445,285 +489,161 @@ export function AiAssistantManager({ accessToken, onDirtyChange }: AiAssistantMa
         </div>
       )}
 
-      {/* 1. STATUS AND MODE */}
-      <section className="df-card-surface df-frame-l p-5 sm:p-6 space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1">
-            <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-              1. Status &amp; Availability Mode
-            </h2>
-            <p className="text-xs text-[var(--text-muted)]">
-              Active:{' '}
-              <strong className="text-[var(--text-primary)]">
-                {activeProviderObj
-                  ? `${activeProviderObj.customLabel || activeProviderObj.label} (${draftSettings.active_model || activeProviderObj.model || 'no model'})`
-                  : 'None selected'}
-              </strong>
-              {activeProviderObj?.lastTestAt && (
-                <>
-                  {' '}
-                  · Last test:{' '}
-                  {activeProviderObj.lastTestOk ? 'OK' : 'Failed'} (
-                  {new Date(activeProviderObj.lastTestAt).toLocaleString()})
-                </>
-              )}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => void handleSaveSettings(false)}
-            disabled={savingSettings}
-            className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-4 text-xs font-bold uppercase tracking-[0.08em] text-[var(--near-black)] cursor-pointer disabled:opacity-50"
-          >
-            <Save aria-hidden="true" className="h-4 w-4" />
-            <span>{savingSettings ? 'Saving...' : 'Save Settings'}</span>
-          </button>
-        </div>
+      {activeSection === 'providers' && (
+        <ProviderWorkspace
+          providers={config.providers}
+          draftSettings={draftSettings}
+          savingSettings={savingSettings}
+          onSelectActiveProvider={(nextPid, matchedModel) => {
+            setDraftSettings((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    active_provider: nextPid,
+                    active_model: matchedModel,
+                  }
+                : prev
+            );
+            setSettingsDirty(true);
+          }}
+          onChangeActiveModel={(model) => updateSetting('active_model', model)}
+          onSelectFallbackProvider={(nextPid, matchedModel) => {
+            setDraftSettings((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    fallback_provider: nextPid,
+                    fallback_model: matchedModel,
+                  }
+                : prev
+            );
+            setSettingsDirty(true);
+          }}
+          onChangeFallbackModel={(model) => updateSetting('fallback_model', model)}
+          onSaveAndTestActive={() => handleSaveSettings(true)}
+          onSaveKey={handleSaveKey}
+          onDeleteKey={handleDeleteKey}
+          onSaveProvider={handleSaveProvider}
+          onTestConnection={handleTestConnection}
+          onListModels={handleListModels}
+        />
+      )}
 
-        <fieldset className="space-y-2">
-          <legend className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]">
-            Who can see and use the chatbot
-          </legend>
-          <div className="grid gap-3 md:grid-cols-3">
-            {(['off', 'admin_preview', 'public'] as AvailabilityMode[]).map((modeKey) => {
-              const info = MODE_DESCRIPTIONS[modeKey];
-              const selected = draftSettings.mode === modeKey;
-              return (
-                <button
-                  key={modeKey}
-                  type="button"
-                  onClick={() => handleModeSelect(modeKey)}
-                  aria-pressed={selected}
-                  className={`min-h-[44px] border p-3.5 text-left transition-colors cursor-pointer ${
-                    selected
-                      ? 'border-[var(--electric-blue)] bg-[var(--bg-card-active)] text-[var(--text-on-card-active)]'
-                      : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--link-accent)]'
-                  }`}
-                >
-                  <p className="text-xs font-extrabold uppercase tracking-[0.1em]">{info.label}</p>
-                  <p
-                    className={`mt-1 text-xs leading-snug ${
-                      selected ? 'opacity-90' : 'text-[var(--text-muted)]'
-                    }`}
-                  >
-                    {info.detail}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-
-        {pendingPublicConfirm && (
-          <div
-            role="status"
-            className="border border-[var(--magenta)] bg-[var(--magenta-soft)] p-4 space-y-3 text-xs"
-          >
-            <p className="font-bold text-[var(--text-primary)]">
-              Confirm switching to Public mode? All website visitors will see the chatbot launcher and consume API quota on your active provider key.
-            </p>
-            <div className="flex flex-wrap gap-2">
+      {activeSection === 'usage_settings' && (
+        <>
+          {/* STATUS AND AVAILABILITY MODE */}
+          <section className="df-card-surface p-5 sm:p-6 space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-1">
+                <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
+                  Availability Mode &amp; Routing Status
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Active:{' '}
+                  <strong className="text-[var(--text-primary)]">
+                    {activeProviderObj
+                      ? `${activeProviderObj.customLabel || activeProviderObj.label} (${draftSettings.active_model || activeProviderObj.model || 'no model'})`
+                      : 'None selected'}
+                  </strong>
+                  {activeProviderObj?.lastTestAt && (
+                    <>
+                      {' '}
+                      · Last test:{' '}
+                      {activeProviderObj.lastTestOk ? 'OK' : 'Failed'} (
+                      {new Date(activeProviderObj.lastTestAt).toLocaleString()})
+                    </>
+                  )}
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={() => {
-                  updateSetting('mode', 'public');
-                  setPendingPublicConfirm(false);
-                }}
-                className="min-h-[40px] border border-[var(--magenta)] bg-[var(--magenta)] px-4 text-xs font-bold text-[var(--near-black)] cursor-pointer"
+                onClick={() => void handleSaveSettings(false)}
+                disabled={savingSettings}
+                className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-4 text-xs font-bold uppercase tracking-[0.08em] text-[var(--deep-black)] cursor-pointer disabled:opacity-50"
               >
-                Confirm Public Mode (remember to click Save Settings)
-              </button>
-              <button
-                type="button"
-                onClick={() => setPendingPublicConfirm(false)}
-                className="min-h-[40px] border border-[var(--border-strong)] bg-[var(--bg-page)] px-4 text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
-              >
-                Cancel
+                <Save aria-hidden="true" className="h-4 w-4" />
+                <span>{savingSettings ? 'Saving...' : 'Save Settings'}</span>
               </button>
             </div>
-          </div>
-        )}
-      </section>
 
-      {/* 2. PROVIDERS */}
-      <section className="space-y-4">
-        <div className="space-y-1">
-          <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-            2. AI Providers &amp; Encrypted Keys
-          </h2>
-          <p className="text-xs text-[var(--text-muted)]">
-            All providers stay ready below as cards. API keys are encrypted server-side with AES-256-GCM and never returned to the browser.
-          </p>
-        </div>
+            <fieldset className="space-y-2">
+              <legend className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]">
+                Who can see and use the chatbot
+              </legend>
+              <div className="grid gap-3 md:grid-cols-3">
+                {(['off', 'admin_preview', 'public'] as AvailabilityMode[]).map((modeKey) => {
+                  const info = MODE_DESCRIPTIONS[modeKey];
+                  const selected = draftSettings.mode === modeKey;
+                  return (
+                    <button
+                      key={modeKey}
+                      type="button"
+                      onClick={() => handleModeSelect(modeKey)}
+                      aria-pressed={selected}
+                      className={`min-h-[44px] border p-3.5 text-left transition-colors cursor-pointer ${
+                        selected
+                          ? 'border-[var(--text-primary)] bg-[var(--bg-card-active)] text-[var(--text-on-card-active)]'
+                          : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--link-accent)]'
+                      }`}
+                    >
+                      <p className="text-xs font-extrabold uppercase tracking-[0.1em]">{info.label}</p>
+                      <p
+                        className={`mt-1 text-xs leading-snug ${
+                          selected ? 'opacity-90' : 'text-[var(--text-muted)]'
+                        }`}
+                      >
+                        {info.detail}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
 
-        <div className="grid gap-4 lg:grid-cols-2">
-          {config.providers.map((provider) => (
-            <ProviderCard
-              key={provider.providerId}
-              provider={provider}
-              isActive={draftSettings.active_provider === provider.providerId}
-              isFallback={draftSettings.fallback_provider === provider.providerId}
-              onSaveKey={handleSaveKey}
-              onDeleteKey={handleDeleteKey}
-              onSaveProvider={handleSaveProvider}
-              onTestConnection={handleTestConnection}
-              onListModels={handleListModels}
-            />
-          ))}
-        </div>
-      </section>
+            {pendingPublicConfirm && (
+              <div
+                role="status"
+                className="border border-[var(--border-strong)] bg-[var(--bg-tint)] p-4 space-y-3 text-xs"
+              >
+                <p className="font-bold text-[var(--text-primary)]">
+                  Confirm switching to Public mode? All website visitors will see the chatbot launcher and consume API quota on your active provider key.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updateSetting('mode', 'public');
+                      setPendingPublicConfirm(false);
+                    }}
+                    className="min-h-[44px] border border-[var(--text-primary)] bg-[var(--text-primary)] px-4 text-xs font-bold text-[var(--bg-page)] cursor-pointer"
+                  >
+                    Confirm Public Mode (remember to click Save Settings)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPendingPublicConfirm(false)}
+                    className="min-h-[44px] border border-[var(--border-strong)] bg-[var(--bg-page)] px-4 text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
 
-      {/* 3. ACTIVE MODEL AND FALLBACK */}
-      <section className="df-card-surface p-5 sm:p-6 space-y-5">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 aria-hidden="true" className="h-4 w-4 text-[var(--eyebrow-blue)]" />
-            <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-              3. Active Model &amp; Fallback Routing
-            </h2>
-          </div>
-          <p className="text-xs text-[var(--text-muted)]">
-            Only enabled providers with a passing &ldquo;Test Connection&rdquo; appear below. If the primary fails (rate limit, timeout, quota, 5xx), requests fail over transparently to the fallback provider.
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <label
-              htmlFor={`${uid}-active-prov`}
-              className="block text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]"
-            >
-              Active Provider
-            </label>
-            <select
-              id={`${uid}-active-prov`}
-              value={draftSettings.active_provider}
-              onChange={(e) => {
-                const nextPid = e.target.value;
-                const matched = testedReadyProviders.find((p) => p.providerId === nextPid);
-                setDraftSettings((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        active_provider: nextPid,
-                        active_model: matched?.model ?? '',
-                      }
-                    : prev
-                );
-                setSettingsDirty(true);
-              }}
-              className={ADMIN_INPUT_CLASS}
-            >
-              <option value="">None selected</option>
-              {testedReadyProviders.map((p) => (
-                <option key={p.providerId} value={p.providerId}>
-                  {p.customLabel || p.label} ({p.model || 'no model saved'})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label
-              htmlFor={`${uid}-active-model`}
-              className="block text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]"
-            >
-              Active Model ID
-            </label>
-            <input
-              id={`${uid}-active-model`}
-              type="text"
-              maxLength={140}
-              value={draftSettings.active_model}
-              onChange={(e) => updateSetting('active_model', e.target.value)}
-              placeholder={activeProviderObj?.model || 'Exact model ID from provider'}
-              className={`${ADMIN_INPUT_CLASS} font-mono`}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label
-              htmlFor={`${uid}-fb-prov`}
-              className="block text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]"
-            >
-              Optional Fallback Provider
-            </label>
-            <select
-              id={`${uid}-fb-prov`}
-              value={draftSettings.fallback_provider ?? ''}
-              onChange={(e) => {
-                const nextPid = e.target.value || null;
-                const matched = testedReadyProviders.find((p) => p.providerId === nextPid);
-                setDraftSettings((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        fallback_provider: nextPid,
-                        fallback_model: matched?.model ?? null,
-                      }
-                    : prev
-                );
-                setSettingsDirty(true);
-              }}
-              className={ADMIN_INPUT_CLASS}
-            >
-              <option value="">No fallback</option>
-              {testedReadyProviders
-                .filter((p) => p.providerId !== draftSettings.active_provider)
-                .map((p) => (
-                  <option key={p.providerId} value={p.providerId}>
-                    {p.customLabel || p.label} ({p.model || 'no model saved'})
-                  </option>
-                ))}
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label
-              htmlFor={`${uid}-fb-model`}
-              className="block text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]"
-            >
-              Fallback Model ID
-            </label>
-            <input
-              id={`${uid}-fb-model`}
-              type="text"
-              maxLength={140}
-              disabled={!draftSettings.fallback_provider}
-              value={draftSettings.fallback_model ?? ''}
-              onChange={(e) => updateSetting('fallback_model', e.target.value || null)}
-              placeholder={fallbackProviderObj?.model || 'Fallback model ID'}
-              className={`${ADMIN_INPUT_CLASS} font-mono disabled:opacity-45`}
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => void handleSaveSettings(true)}
-            disabled={savingSettings || !draftSettings.active_provider}
-            className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--near-black)] cursor-pointer disabled:opacity-40"
-          >
-            <Zap aria-hidden="true" className="h-4 w-4" />
-            <span>{savingSettings ? 'Testing & Saving...' : 'Save and Test Active'}</span>
-          </button>
-        </div>
-      </section>
-
-      {/* 4. BEHAVIOR AND TEXTS */}
-      <section className="df-card-surface p-5 sm:p-6 space-y-5">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Sliders aria-hidden="true" className="h-4 w-4 text-[var(--eyebrow-magenta)]" />
-            <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-              4. Behavior &amp; Visitor Copy
-            </h2>
-          </div>
-          <p className="text-xs text-[var(--text-muted)]">
-            Customize widget copy, suggested questions, tone notes, and generation parameters. Core safety guardrails remain fixed in server code.
-          </p>
-        </div>
+          {/* BEHAVIOR AND TEXTS */}
+          <section className="df-card-surface p-5 sm:p-6 space-y-5">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Sliders aria-hidden="true" className="h-4 w-4 text-[var(--text-primary)]" />
+                <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
+                  Behavior &amp; Visitor Copy
+                </h2>
+              </div>
+              <p className="text-xs text-[var(--text-muted)]">
+                Customize widget copy, suggested questions, tone notes, and generation parameters. Core safety guardrails remain fixed in server code.
+              </p>
+            </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
@@ -806,7 +726,7 @@ export function AiAssistantManager({ accessToken, onDirtyChange }: AiAssistantMa
               >
                 Optional Tone Notes (max 500 chars)
               </label>
-              <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
+              <span className="text-xs tabular-nums text-[var(--text-muted)]">
                 {draftSettings.tone_notes.length}/500
               </span>
             </div>
@@ -836,7 +756,7 @@ export function AiAssistantManager({ accessToken, onDirtyChange }: AiAssistantMa
                       '',
                     ])
                   }
-                  className="inline-flex min-h-[36px] items-center gap-1 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center gap-1 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer"
                 >
                   <Plus aria-hidden="true" className="h-3.5 w-3.5" />
                   <span>Add question</span>
@@ -870,7 +790,7 @@ export function AiAssistantManager({ accessToken, onDirtyChange }: AiAssistantMa
                         draftSettings.suggested_questions.filter((_, i) => i !== idx)
                       )
                     }
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[var(--border-strong)] text-[var(--eyebrow-magenta)] hover:border-[var(--magenta)] cursor-pointer"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[var(--border-strong)] text-[var(--text-muted)] hover:border-[var(--status-error)] hover:text-[var(--status-error)] cursor-pointer"
                   >
                     <Trash2 aria-hidden="true" className="h-4 w-4" />
                   </button>
@@ -958,10 +878,10 @@ export function AiAssistantManager({ accessToken, onDirtyChange }: AiAssistantMa
         {/* Read-only Core Safety Rules */}
         <div className="border border-[var(--border-strong)] bg-[var(--bg-tint)] p-4 space-y-2">
           <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.08em] text-[var(--text-primary)]">
-            <Lock aria-hidden="true" className="h-3.5 w-3.5 text-[var(--eyebrow-blue)]" />
+            <Lock aria-hidden="true" className="h-3.5 w-3.5 text-[var(--text-muted)]" />
             <span>Core Safety Rules (Fixed in Server Code · Read-Only)</span>
           </div>
-          <pre className="whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-[var(--text-muted)]">
+          <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-[var(--text-muted)]">
             {config.coreSafetyRules}
           </pre>
         </div>
@@ -971,7 +891,7 @@ export function AiAssistantManager({ accessToken, onDirtyChange }: AiAssistantMa
             type="button"
             onClick={() => void handleSaveSettings(false)}
             disabled={savingSettings}
-            className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--near-black)] cursor-pointer disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--deep-black)] cursor-pointer disabled:opacity-50"
           >
             <Save aria-hidden="true" className="h-4 w-4" />
             <span>{savingSettings ? 'Saving...' : 'Save Behavior & Texts'}</span>
@@ -979,30 +899,11 @@ export function AiAssistantManager({ accessToken, onDirtyChange }: AiAssistantMa
         </div>
       </section>
 
-      {/* 5. KNOWLEDGE EDITOR */}
-      <KnowledgeEditorSection
-        bundle={config.knowledge}
-        title={knowledgeTitle}
-        content={knowledgeContent}
-        busy={savingKnowledge}
-        onChangeTitle={(val) => {
-          setKnowledgeTitle(val);
-          setKnowledgeDirty(true);
-        }}
-        onChangeContent={(val) => {
-          setKnowledgeContent(val);
-          setKnowledgeDirty(true);
-        }}
-        onSaveDraft={handleSaveKnowledgeDraft}
-        onPublish={handlePublishKnowledge}
-        onRestoreDefault={handleRestoreDefaultKnowledge}
-      />
-
-      {/* 6. LIMITS & LOGGING */}
+      {/* LIMITS & LOGGING */}
       <section className="df-card-surface p-5 sm:p-6 space-y-5">
         <div className="space-y-1">
           <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-            6. Rate Limits, Quotas &amp; Privacy Logging
+            Rate Limits, Quotas &amp; Privacy Logging
           </h2>
           <p className="text-xs text-[var(--text-muted)]">
             Protect API spend with per-visitor and global daily ceilings. Visitor IPs are only ever hashed with SHA-256 and salt.
@@ -1116,7 +1017,7 @@ export function AiAssistantManager({ accessToken, onDirtyChange }: AiAssistantMa
             type="button"
             onClick={() => void handleSaveSettings(false)}
             disabled={savingSettings}
-            className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--near-black)] cursor-pointer disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center gap-2 df-gradient-accent px-5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--deep-black)] cursor-pointer disabled:opacity-50"
           >
             <Save aria-hidden="true" className="h-4 w-4" />
             <span>{savingSettings ? 'Saving...' : 'Save Limits & Logging'}</span>
@@ -1124,20 +1025,43 @@ export function AiAssistantManager({ accessToken, onDirtyChange }: AiAssistantMa
         </div>
       </section>
 
-      {/* 7. USAGE */}
+      {/* USAGE */}
       <UsageSection
         rows={config.usageSummary}
         providers={config.providers}
         busy={refreshingUsage}
         onRefresh={handleRefreshUsage}
       />
+        </>
+      )}
 
-      {/* 8. TRY IT */}
-      <AdminPreviewChat
-        accessToken={accessToken}
-        settings={config.settings}
-        providers={config.providers}
-      />
+      {activeSection === 'knowledge' && (
+        <KnowledgeEditorSection
+          bundle={config.knowledge}
+          title={knowledgeTitle}
+          content={knowledgeContent}
+          busy={savingKnowledge}
+          onChangeTitle={(val) => {
+            setKnowledgeTitle(val);
+            setKnowledgeDirty(true);
+          }}
+          onChangeContent={(val) => {
+            setKnowledgeContent(val);
+            setKnowledgeDirty(true);
+          }}
+          onSaveDraft={handleSaveKnowledgeDraft}
+          onPublish={handlePublishKnowledge}
+          onRestoreDefault={handleRestoreDefaultKnowledge}
+        />
+      )}
+
+      {activeSection === 'preview' && (
+        <AdminPreviewChat
+          accessToken={accessToken}
+          settings={config.settings}
+          providers={config.providers}
+        />
+      )}
     </div>
   );
 }

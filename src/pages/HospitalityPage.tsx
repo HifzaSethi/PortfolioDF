@@ -1,13 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowRight, Plus, Equal } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { ImageSlot } from '../components/brand/ImageSlot';
 import { HospitalityEcosystem } from '../components/diagrams/HospitalityEcosystem';
 import { Container } from '../components/layout/Container';
 import { Section } from '../components/layout/Section';
 import { CtaBand } from '../components/sections/CtaBand';
 import { PracticeHero } from '../components/sections/PracticeHero';
-import { Eyebrow } from '../components/ui/Eyebrow';
+import { ResponsiveImage } from '../components/ui/ResponsiveImage';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import {
   HOSPITALITY_COPY,
@@ -15,34 +14,36 @@ import {
   HOSPITALITY_OUTCOMES,
 } from '../data/hospitality';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageChoreography } from '../lib/motion';
 
 export default function HospitalityPage() {
   usePageMeta('/hospitality');
   const [activeDimensionId, setActiveDimensionId] = useState(HOSPITALITY_DIMENSIONS[0].id);
+  const pageRef = useRef<HTMLDivElement | null>(null);
+  usePageChoreography(pageRef);
 
   const activeDim =
     HOSPITALITY_DIMENSIONS.find((d) => d.id === activeDimensionId) ?? HOSPITALITY_DIMENSIONS[0];
 
   return (
-    <>
+    <div ref={pageRef}>
       {/* Hospitality Hero — Distinct Deeper Gradient Treatment */}
       <PracticeHero
         routePath="/hospitality"
-        number="01"
-        eyebrow="Core Sector Expertise · Hospitality"
         surface="hospitality-mesh"
+        imageKey="hospitality-tower-pool"
         title={HOSPITALITY_COPY.tagline}
         lead={HOSPITALITY_COPY.lead}
         principle={`Serving: ${HOSPITALITY_COPY.whoWeServe.join(' · ')}`}
       />
 
-      {/* 01. Interactive 14-Touchpoint Hospitality Ecosystem */}
-      <Section surface="hospitality-mesh" withPattern>
+      {/* Interactive 14-Touchpoint Hospitality Ecosystem */}
+      <Section surface="hospitality-mesh">
         <Container className="space-y-8">
           <div className="max-w-3xl space-y-3">
-            <Eyebrow number="01" tone="dark">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--metallic-silver)]">
               The Hospitality Ecosystem (14 Touchpoints)
-            </Eyebrow>
+            </p>
             <SectionHeading as="h2" size="h2" tone="dark">
               {HOSPITALITY_COPY.ecosystemMessage}
             </SectionHeading>
@@ -51,11 +52,13 @@ export default function HospitalityPage() {
         </Container>
       </Section>
 
-      {/* 02. Four Interactive Hospitality Dimensions */}
-      <Section surface="off-white" reveal>
+      {/* Four Interactive Hospitality Dimensions */}
+      <Section surface="off-white">
         <Container className="space-y-10">
-          <div className="max-w-3xl space-y-3">
-            <Eyebrow number="02">Hospitality Performance in Context</Eyebrow>
+          <div data-gsap="headline" className="max-w-3xl space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+              Hospitality Performance in Context
+            </p>
             <SectionHeading as="h2" size="h1">
               {HOSPITALITY_COPY.dimensionsCaption}
             </SectionHeading>
@@ -76,7 +79,7 @@ export default function HospitalityPage() {
                   aria-selected={selected}
                   data-spotlight=""
                   onClick={() => setActiveDimensionId(dim.id)}
-                  className={`p-4 sm:p-5 text-left border min-h-[76px] df-interactive ${
+                  className={`rounded-[11px] p-4 sm:p-5 text-left border min-h-[76px] df-interactive cursor-pointer ${
                     selected
                       ? 'bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] border-[var(--link-accent)]'
                       : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-strong)] hover:border-[var(--link-accent)]'
@@ -93,10 +96,10 @@ export default function HospitalityPage() {
           <div
             role="tabpanel"
             aria-live="polite"
-            className="df-card-surface df-ambient df-panel-hairline df-frame-l p-4 sm:p-8 grid gap-6 lg:grid-cols-12 lg:items-center"
+            className="df-card-surface df-ambient df-panel-hairline border-l-2 border-l-[var(--border-strong)] p-4 sm:p-8 grid gap-6 lg:grid-cols-12 lg:items-center"
           >
             <div className="lg:col-span-5 space-y-2">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--eyebrow-magenta)]">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
                 {activeDim.title}
               </p>
               <p className="text-xl font-bold text-[var(--text-primary)]">{activeDim.summary}</p>
@@ -115,34 +118,34 @@ export default function HospitalityPage() {
         </Container>
       </Section>
 
-      {/* 03. Why Hospitality Brands Choose DF. — Commercial Equation */}
-      <Section surface="tint" reveal>
+      {/* Why Hospitality Brands Choose DF. — Commercial Equation */}
+      <Section surface="tint">
         <Container className="space-y-10">
-          <div className="max-w-3xl space-y-3">
-            <Eyebrow number="03" accent="blue">
+          <div data-gsap="headline" className="max-w-3xl space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
               Why Hospitality Brands Choose DF.
-            </Eyebrow>
+            </p>
             <SectionHeading as="h2" size="h2">
               {HOSPITALITY_COPY.whyChooseLead}
             </SectionHeading>
           </div>
 
-          <div className="df-card-surface df-ambient df-panel-hairline df-frame-t df-accent-top-rim p-4 sm:p-10 space-y-6">
+          <div className="df-card-surface df-ambient df-panel-hairline p-4 sm:p-10 space-y-6">
             <div className="flex flex-wrap items-center gap-3">
               {HOSPITALITY_COPY.equationParts.map((part, idx) => (
                 <div key={part} className="flex items-center gap-3">
-                  <span className="border border-[var(--border-strong)] bg-[var(--bg-page)] px-4 py-2.5 text-sm font-bold text-[var(--text-primary)]">
+                  <span className="rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-page)] px-4 py-2.5 text-sm font-bold text-[var(--text-primary)]">
                     {part}
                   </span>
                   {idx < HOSPITALITY_COPY.equationParts.length - 1 ? (
-                    <Plus aria-hidden="true" className="h-4 w-4 text-[var(--eyebrow-blue)]" />
+                    <Plus aria-hidden="true" className="h-4 w-4 text-[var(--text-muted)]" />
                   ) : (
-                    <Equal aria-hidden="true" className="h-4 w-4 text-[var(--eyebrow-magenta)]" />
+                    <Equal aria-hidden="true" className="h-4 w-4 text-[var(--text-primary)]" />
                   )}
                 </div>
               ))}
-              <span className="bg-[var(--electric-blue)] px-5 py-2.5 text-sm font-extrabold uppercase tracking-[0.08em] text-[var(--off-white)] df-slant-block">
-                <span className="df-unslant inline-block">{HOSPITALITY_COPY.equationResult}</span>
+              <span className="rounded-[10px] df-gradient-accent px-5 py-2.5 text-sm font-extrabold uppercase tracking-[0.08em] text-[var(--deep-black)]">
+                {HOSPITALITY_COPY.equationResult}
               </span>
             </div>
             <p className="text-base text-[var(--text-muted)] max-w-2xl">
@@ -152,41 +155,39 @@ export default function HospitalityPage() {
         </Container>
       </Section>
 
-      {/* 04 & 05. Outcomes + Related Practices + Hospitality Photo Slots */}
-      <Section surface="off-white" reveal>
+      {/* Outcomes + Related Practices */}
+      <Section surface="off-white">
         <Container className="space-y-14">
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5 space-y-4">
-              <Eyebrow number="04">Commercial Outcomes</Eyebrow>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                Commercial Outcomes
+              </p>
               <SectionHeading as="h2" size="h2">
                 What we help hospitality brands achieve.
               </SectionHeading>
-              <div className="hidden lg:grid pt-4 gap-4">
-                <ImageSlot
-                  aspectRatio="16/9"
-                  shotDescription="Modern luxury resort architecture and pool courtyard in natural morning light"
-                  alt="Modern hospitality resort architecture placeholder"
-                />
-                <ImageSlot
-                  aspectRatio="16/9"
-                  tone="dark"
-                  shotDescription="Contemporary hotel suite and digital guest check-in touchpoint"
-                  alt="Hospitality guest experience placeholder"
+              <div data-gsap="clip" className="pt-4">
+                <ResponsiveImage
+                  imageKey="hospitality-tower-pool"
+                  sizes="(min-width: 1024px) 36vw, 100vw"
+                  overlayScrim="bottom"
+                  className="aspect-[16/9]"
                 />
               </div>
             </div>
 
             <div className="lg:col-span-7 space-y-8">
-              <ul className="divide-y divide-[var(--border-strong)] border-y border-[var(--border-strong)]">
-                {HOSPITALITY_OUTCOMES.map((outcome, idx) => (
+              <ul
+                data-gsap="stagger"
+                className="divide-y divide-[var(--border-strong)] border-y border-[var(--border-strong)]"
+              >
+                {HOSPITALITY_OUTCOMES.map((outcome) => (
                   <li
                     key={outcome}
-                    className="py-3.5 flex items-baseline gap-4 text-lg sm:text-xl font-extrabold tracking-tight text-[var(--text-primary)]"
+                    data-gsap-item=""
+                    className="py-3.5 text-lg sm:text-xl font-extrabold tracking-tight text-[var(--text-primary)]"
                   >
-                    <span className="text-xs font-bold tabular-nums text-[var(--eyebrow-magenta)]">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span>{outcome}</span>
+                    {outcome}
                   </li>
                 ))}
               </ul>
@@ -232,6 +233,6 @@ export default function HospitalityPage() {
       </Section>
 
       <CtaBand serviceParam="Performance Marketing" />
-    </>
+    </div>
   );
 }

@@ -6,7 +6,6 @@ import { Container } from '../components/layout/Container';
 import { Section } from '../components/layout/Section';
 import { CtaBand } from '../components/sections/CtaBand';
 import { PracticeHero } from '../components/sections/PracticeHero';
-import { Eyebrow } from '../components/ui/Eyebrow';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { useContent } from '../context/ContentContext';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -40,8 +39,7 @@ export default function SearchIntelligencePage() {
     <>
       <PracticeHero
         routePath="/services/search-intelligence"
-        number="01"
-        eyebrow="Practice 03 · How DF. Acts"
+        imageKey="search-geodesic-sphere"
         title="Search Intelligence."
         lead={copy.lead}
         principle={copy.impact}
@@ -64,20 +62,20 @@ export default function SearchIntelligencePage() {
       {/* Indexed Long-Scroll Sections for All Disciplines */}
       <Section surface="off-white">
         <Container className="space-y-14">
-          {disciplines.map((discipline, idx) => (
+          {disciplines.map((discipline) => (
             <section
               key={discipline.id}
               id={`discipline-${discipline.id}`}
-              className="df-frame-t pt-10 grid gap-8 lg:grid-cols-12"
+              className="border-t border-[var(--border-strong)] pt-10 grid gap-8 lg:grid-cols-12"
             >
               <div className="lg:col-span-5 space-y-3">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--eyebrow-magenta)]">
-                  Discipline {String(idx + 1).padStart(2, '0')} · {discipline.fullName}
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                  {discipline.fullName}
                 </p>
                 <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[var(--text-primary)]">
                   {discipline.acronym}
                 </h2>
-                <p className="text-xl font-bold text-[var(--eyebrow-blue)]">
+                <p className="text-xl font-bold text-[var(--text-primary)]">
                   {discipline.tagline}
                 </p>
                 <p className="text-base leading-relaxed text-[var(--text-muted)]">
@@ -96,7 +94,7 @@ export default function SearchIntelligencePage() {
                   <div className="pt-2">
                     <Link
                       to={discipline.relatedLink.path}
-                      className="inline-flex items-center gap-2 text-sm font-bold text-[var(--link-accent)] df-link-sweep"
+                      className="inline-flex min-h-[44px] py-2 items-center gap-2 text-sm font-bold text-[var(--link-accent)] df-link-sweep"
                     >
                       <span>{discipline.relatedLink.label}</span>
                       <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -126,12 +124,12 @@ export default function SearchIntelligencePage() {
       </Section>
 
       {/* Measurement Vocabulary & Closing Statement */}
-      <Section surface="tint" reveal>
+      <Section surface="tint">
         <Container className="space-y-10">
           <div className="space-y-4">
-            <Eyebrow number="02" accent="blue">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
               Search Ecosystem Signals
-            </Eyebrow>
+            </p>
             <SectionHeading as="h2" size="h2">
               Measurement vocabulary across search, AI answers, and booking agents.
             </SectionHeading>
@@ -157,7 +155,7 @@ export default function SearchIntelligencePage() {
             <div>
               <Link
                 to="/hospitality"
-                className="inline-flex items-center gap-2 text-sm font-bold text-[var(--link-accent)] df-link-sweep"
+                className="inline-flex min-h-[44px] py-2 items-center gap-2 text-sm font-bold text-[var(--link-accent)] df-link-sweep"
               >
                 <span>Hospitality: Be Found and Booked Through AI</span>
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />

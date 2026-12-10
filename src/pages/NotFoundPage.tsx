@@ -1,10 +1,8 @@
 import { ArrowRight } from 'lucide-react';
-import { TridiMark } from '../components/brand/TridiMark';
 import { Container } from '../components/layout/Container';
 import { Section } from '../components/layout/Section';
 import { CtaBand } from '../components/sections/CtaBand';
 import { LinkButton } from '../components/ui/Button';
-import { Eyebrow } from '../components/ui/Eyebrow';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { usePageMeta } from '../hooks/usePageMeta';
 
@@ -13,13 +11,12 @@ export default function NotFoundPage() {
 
   return (
     <>
-      <Section surface="hero-adaptive" withPattern className="py-24 sm:py-32">
+      <Section surface="hero-adaptive" className="py-24 sm:py-32">
         <Container className="space-y-6 max-w-3xl">
-          <div className="flex items-center gap-3">
-            <TridiMark size={26} tone="auto" />
-            <Eyebrow number="404">Route Not Found</Eyebrow>
-          </div>
-          <SectionHeading as="h1" size="display" slanted>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+            404 · Route Not Found
+          </p>
+          <SectionHeading as="h1" size="display">
             This path is outside the field.
           </SectionHeading>
           <p className="text-lg leading-relaxed text-[var(--text-muted)]">

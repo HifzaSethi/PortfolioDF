@@ -37,7 +37,7 @@ function renderInlineSegments(text: string, onNavigate?: () => void): ReactNode[
             key={`mdlink-${keyCounter++}`}
             to={route}
             onClick={onNavigate}
-            className="inline-flex items-center gap-0.5 font-semibold text-[var(--link-accent)] underline underline-offset-2 hover:text-[var(--eyebrow-magenta)]"
+            className="inline-flex items-center gap-0.5 font-semibold text-[var(--link-accent)] underline underline-offset-2 hover:opacity-75"
           >
             <span>{match[2]}</span>
             <ArrowUpRight aria-hidden="true" className="h-3 w-3 shrink-0" />
@@ -55,7 +55,7 @@ function renderInlineSegments(text: string, onNavigate?: () => void): ReactNode[
             key={`rt-${keyCounter++}`}
             to={route}
             onClick={onNavigate}
-            className="inline-flex items-center gap-0.5 font-semibold text-[var(--link-accent)] underline underline-offset-2 hover:text-[var(--eyebrow-magenta)]"
+            className="inline-flex items-center gap-0.5 font-semibold text-[var(--link-accent)] underline underline-offset-2 hover:opacity-75"
           >
             <span>{routeLabel}</span>
             <ArrowUpRight aria-hidden="true" className="h-3 w-3 shrink-0" />
@@ -100,7 +100,7 @@ export function SafeMessageContent({
               {lines.map((line, lIdx) => {
                 const body = line.replace(/^[-*]\s+/, '');
                 return (
-                  <li key={`li-${bIdx}-${lIdx}`} className="list-disc marker:text-[var(--magenta)]">
+                  <li key={`li-${bIdx}-${lIdx}`} className="list-disc marker:text-[var(--text-muted)]">
                     {renderInlineSegments(body, onNavigate)}
                   </li>
                 );

@@ -1,7 +1,7 @@
 export function Skeleton() {
   return (
     <div
-      className="min-h-[65vh] bg-[var(--bg-page)] py-20 px-6 transition-colors duration-300"
+      className="min-h-[65vh] bg-[var(--bg-page)] py-20 px-6 transition-colors duration-[var(--dur-base)] ease-[var(--ease-out)]"
       aria-busy="true"
       aria-label="Loading page content"
     >

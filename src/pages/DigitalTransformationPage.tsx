@@ -3,7 +3,6 @@ import { Container } from '../components/layout/Container';
 import { Section } from '../components/layout/Section';
 import { CtaBand } from '../components/sections/CtaBand';
 import { PracticeHero } from '../components/sections/PracticeHero';
-import { Eyebrow } from '../components/ui/Eyebrow';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import {
   DIGITAL_TRANSFORMATION_COPY,
@@ -23,8 +22,7 @@ export default function DigitalTransformationPage() {
     <>
       <PracticeHero
         routePath="/services/digital-transformation"
-        number="01"
-        eyebrow="Practice 05 · How DF. Acts"
+        imageKey="transformation-glass-cubes"
         title="Digital Transformation."
         lead={DIGITAL_TRANSFORMATION_COPY.lead}
         principle={DIGITAL_TRANSFORMATION_COPY.tagline}
@@ -50,15 +48,15 @@ export default function DigitalTransformationPage() {
           <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
             {/* Group Selector & Interactive Systems Map */}
             <div className="lg:col-span-5 space-y-4">
-              <Eyebrow number="02" accent="blue">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
                 Interactive Systems Map
-              </Eyebrow>
+              </p>
               <p className="text-sm text-[var(--text-muted)]">
                 Select a transformation pillar to see which parts of the ecosystem it connects.
               </p>
 
               <div className="space-y-2" role="tablist" aria-label="Transformation pillars">
-                {TRANSFORMATION_GROUPS.map((group, idx) => {
+                {TRANSFORMATION_GROUPS.map((group) => {
                   const isActive = group.id === activeGroup.id;
                   return (
                     <button
@@ -68,22 +66,13 @@ export default function DigitalTransformationPage() {
                       aria-selected={isActive}
                       data-spotlight=""
                       onClick={() => setActiveGroupId(group.id)}
-                      className={`w-full min-h-[52px] flex items-center justify-between gap-3 px-4 py-3 text-left border df-interactive ${
+                      className={`w-full min-h-[52px] rounded-[11px] flex items-center justify-between gap-3 px-4 py-3 text-left border df-interactive cursor-pointer ${
                         isActive
                           ? 'bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] border-[var(--link-accent)]'
                           : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-strong)] hover:border-[var(--link-accent)]'
                       }`}
                     >
-                      <span className="flex items-center gap-3">
-                        <span
-                          className={`text-xs font-bold tabular-nums ${
-                            isActive ? 'text-[var(--magenta)]' : 'text-[var(--eyebrow-magenta)]'
-                          }`}
-                        >
-                          0{idx + 1}
-                        </span>
-                        <span className="text-sm font-bold">{group.title}</span>
-                      </span>
+                      <span className="text-sm font-bold">{group.title}</span>
                       <span className="text-xs opacity-70 tabular-nums">
                         {group.items.length}
                       </span>
@@ -95,8 +84,8 @@ export default function DigitalTransformationPage() {
 
             {/* Connected Nodes & Active Group Deliverables */}
             <div className="lg:col-span-7 space-y-6" aria-live="polite">
-              <div className="df-card-surface df-ambient df-panel-hairline df-frame-t df-accent-top-rim p-4 sm:p-6 space-y-4">
-                <p className="df-ambient-eyebrow text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-magenta)]">
+              <div className="df-card-surface df-ambient df-panel-hairline p-4 sm:p-6 space-y-4">
+                <p className="df-ambient-eyebrow text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
                   Connected Ecosystem Nodes · {activeGroup.title}
                 </p>
                 <div className="flex flex-wrap gap-2.5">
@@ -105,9 +94,9 @@ export default function DigitalTransformationPage() {
                     return (
                       <span
                         key={node.id}
-                        className={`px-3.5 py-2 text-xs font-bold border transition-all duration-150 ${
+                        className={`rounded-[10px] px-3.5 py-2 text-xs font-bold border transition-[border-color,background-color,color,opacity] duration-[var(--dur-fast)] ease-[var(--ease-out)] ${
                           isLinked
-                            ? 'border-[var(--electric-blue)] bg-[var(--electric-blue)] text-[var(--off-white)]'
+                            ? 'border-[var(--link-accent)] bg-[var(--bg-card-active)] text-[var(--text-on-card-active)]'
                             : 'border-[var(--border-strong)] bg-[var(--bg-page)] text-[var(--text-muted)] opacity-60'
                         }`}
                       >
@@ -118,7 +107,7 @@ export default function DigitalTransformationPage() {
                 </div>
               </div>
 
-              <div className="df-card-surface df-ambient df-panel-hairline df-frame-l p-4 sm:p-8 space-y-4">
+              <div className="df-card-surface df-ambient df-panel-hairline border-l-2 border-l-[var(--border-strong)] p-4 sm:p-8 space-y-4">
                 <h2 className="text-2xl font-extrabold text-[var(--text-primary)]">
                   {activeGroup.title}
                 </h2>
@@ -146,7 +135,7 @@ export default function DigitalTransformationPage() {
               {TRANSFORMATION_GROUPS.map((group) => (
                 <div
                   key={group.id}
-                  className="df-card-surface df-ambient df-frame-t p-4 sm:p-6 space-y-4"
+                  className="df-card-surface df-ambient p-4 sm:p-6 space-y-4"
                 >
                   <h3 className="text-base font-extrabold uppercase tracking-[0.06em] text-[var(--text-primary)]">
                     {group.title}
@@ -159,7 +148,7 @@ export default function DigitalTransformationPage() {
                       >
                         <span
                           aria-hidden="true"
-                          className="mt-2 h-1.5 w-1.5 bg-[var(--eyebrow-blue)] shrink-0"
+                          className="mt-2 h-1.5 w-1.5 bg-[var(--text-muted)] shrink-0"
                         />
                         <span>{item}</span>
                       </li>
