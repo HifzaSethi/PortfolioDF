@@ -226,7 +226,7 @@ export default function IndustriesPage() {
 
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#010102]/95 via-[#010102]/70 to-transparent p-6 pt-14 text-[var(--off-white)]">
                     {activeMapped?.aiGenerated && (
-                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--violet)] mb-1">
+                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)] mb-1">
                         AI-generated sample
                       </p>
                     )}

@@ -2,14 +2,19 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 
 export type DfTheme = 'day' | 'night';
 
-export const DEFAULT_THEME: DfTheme = 'day';
+export const DEFAULT_THEME: DfTheme = 'night';
 
 const STORAGE_KEY = 'df-theme';
 
+export interface ThemeTransitionOrigin {
+  x: number;
+  y: number;
+}
+
 interface ThemeContextValue {
   theme: DfTheme;
-  setTheme: (theme: DfTheme) => void;
-  toggleTheme: () => void;
+  setTheme: (theme: DfTheme, origin?: ThemeTransitionOrigin) => void;
+  toggleTheme: (origin?: ThemeTransitionOrigin) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -19,7 +24,7 @@ function syncThemeMeta(theme: DfTheme) {
   document.documentElement.setAttribute('data-theme', theme);
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) {
-    meta.content = theme === 'night' ? '#010102' : '#F4F1EA';
+    meta.content = theme === 'night' ? '#050609' : '#F4F1EA';
   }
 }
 
@@ -40,19 +45,26 @@ function readInitialTheme(): DfTheme {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<DfTheme>(readInitialTheme);
 
-  const setTheme = useCallback((next: DfTheme) => {
-    setThemeState(next);
-    syncThemeMeta(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Ignore storage access errors
-    }
-  }, []);
+  const setTheme = useCallback(
+    (next: DfTheme, _origin?: ThemeTransitionOrigin) => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        // Ignore storage access errors
+      }
 
-  const toggleTheme = useCallback(() => {
-    setTheme(theme === 'day' ? 'night' : 'day');
-  }, [theme, setTheme]);
+      syncThemeMeta(next);
+      setThemeState(next);
+    },
+    []
+  );
+
+  const toggleTheme = useCallback(
+    (origin?: ThemeTransitionOrigin) => {
+      setTheme(theme === 'day' ? 'night' : 'day', origin);
+    },
+    [theme, setTheme]
+  );
 
   useEffect(() => {
     syncThemeMeta(theme);

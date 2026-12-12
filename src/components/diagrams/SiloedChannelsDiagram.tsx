@@ -24,7 +24,7 @@ const LANES: LaneDef[] = [
     durationSec: 4.1,
     delaySec: 0,
     accentDay: '#0057FF',
-    accentNight: '#0057FF',
+    accentNight: '#5C92FF',
     showDeadEndPulse: true,
   },
   {
@@ -33,7 +33,7 @@ const LANES: LaneDef[] = [
     sparkPath: 'M 4 22 L 15 19 L 25 12 L 33 14 L 42 6',
     durationSec: 5.3,
     delaySec: 0.7,
-    accentDay: '#9A36EB',
+    accentDay: '#892CE0',
     accentNight: '#B34FFF',
     showDeadEndPulse: true,
   },
@@ -43,8 +43,8 @@ const LANES: LaneDef[] = [
     sparkPath: 'M 4 15 L 13 9 L 23 18 L 34 10 L 42 13',
     durationSec: 3.7,
     delaySec: 1.4,
-    accentDay: '#E23389',
-    accentNight: '#E23389',
+    accentDay: '#11141E',
+    accentNight: '#C992FF',
     showDeadEndPulse: true,
   },
   {
@@ -53,7 +53,7 @@ const LANES: LaneDef[] = [
     sparkPath: 'M 4 19 L 13 15 L 22 10 L 32 16 L 42 8',
     durationSec: 6.2,
     delaySec: 0.4,
-    accentDay: '#010102',
+    accentDay: '#050609',
     accentNight: '#F4F1EA',
     showDeadEndPulse: true,
   },
@@ -64,7 +64,7 @@ const LANES: LaneDef[] = [
     durationSec: 4.8,
     delaySec: 1.9,
     accentDay: '#0057FF',
-    accentNight: '#B34FFF',
+    accentNight: '#7CA7FF',
     showDeadEndPulse: false,
   },
 ];
@@ -78,7 +78,7 @@ export function SiloedChannelsDiagram() {
   const pageVisible = usePageVisible();
 
   const isPaused = reducedMotion || !hasEntered || !inViewActive || !pageVisible;
-  const wallStroke = theme === 'night' ? 'rgba(179,79,255,0.22)' : 'rgba(1,1,2,0.18)';
+  const wallStroke = theme === 'night' ? 'rgba(216,220,227,0.2)' : 'rgba(11,12,15,0.16)';
 
   return (
     <div
@@ -144,7 +144,7 @@ export function SiloedChannelsDiagram() {
                 {/* Dead-end pulse rising toward dashed boundary and fading before crossing */}
                 {lane.showDeadEndPulse && (
                   <span
-                    className="df-silo-deadend pointer-events-none absolute right-0.5 sm:right-1.5 top-5 h-1.5 w-1.5 bg-[var(--magenta)]"
+                    className="df-silo-deadend pointer-events-none absolute right-0.5 sm:right-1.5 top-5 h-1.5 w-1.5 bg-[var(--accent)]"
                   />
                 )}
 

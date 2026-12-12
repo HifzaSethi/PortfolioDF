@@ -13,7 +13,7 @@ export function Footer() {
   const hasDirectContact = Boolean(email || phone || socialLinks.length > 0);
 
   return (
-    <footer className="relative z-20 overflow-hidden df-mesh-dark df-mesh-animate border-t border-[var(--border-dark)] text-[var(--off-white)] py-16 sm:py-20">
+    <footer className="relative overflow-hidden df-mesh-dark df-mesh-animate border-t border-[var(--border-dark)] text-[var(--off-white)] py-16 sm:py-20">
       <Container className="relative z-20">
         <div className="grid gap-12 lg:grid-cols-12">
           {/* Brand Lockup, Positioning & Tridi Decorative Emblem */}
@@ -31,7 +31,7 @@ export function Footer() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-block rounded-[10px] border border-[var(--violet)]/55 bg-[var(--charcoal)] px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[var(--off-white)]">
+              <span className="inline-block rounded-[10px] border border-[var(--border-dark-strong)] bg-[var(--charcoal)] px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[var(--off-white)]">
                 See the Whole Field
               </span>
               <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--off-white)]/80">
@@ -140,7 +140,7 @@ export function Footer() {
                   <dd className="mt-1">
                     <Link
                       to="/contact"
-                      className="df-link-sweep inline-flex min-h-[44px] items-center font-semibold text-[var(--off-white)] hover:text-[var(--violet)]"
+                      className="df-link-sweep inline-flex min-h-[44px] items-center font-semibold text-[var(--off-white)] hover:text-[var(--link-accent)]"
                     >
                       Start a conversation
                     </Link>

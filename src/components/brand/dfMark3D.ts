@@ -90,16 +90,18 @@ export function createDfMaterials(
   softwareGl = false
 ): DfMarkMaterials {
   const isNight = theme === 'night';
+  const dotHex = 0xe23389;
+  const dotEmissiveHex = isNight ? 0xb34fff : 0x892ce0;
 
   if (softwareGl) {
     const chromeMaterial = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(isNight ? 0x383844 : 0x16161d),
+      color: new THREE.Color(isNight ? 0x262938 : 0x0e1015),
       metalness: 0.72,
       roughness: 0.22,
     });
     const dotMaterial = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(0xe23389),
-      emissive: new THREE.Color(0xe23389),
+      color: new THREE.Color(dotHex),
+      emissive: new THREE.Color(dotEmissiveHex),
       emissiveIntensity: isNight ? 0.34 : 0.16,
       metalness: 0.45,
       roughness: 0.16,
@@ -108,20 +110,20 @@ export function createDfMaterials(
   }
 
   const chromeMaterial = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(isNight ? 0x262632 : 0x101016),
+    color: new THREE.Color(isNight ? 0x1c1e2c : 0x0b0c0f),
     metalness: 0.94,
     roughness: 0.14,
     clearcoat: 1.0,
     clearcoatRoughness: 0.06,
     reflectivity: 1.0,
-    envMapIntensity: isNight ? 2.45 : 1.9,
+    envMapIntensity: isNight ? 2.4 : 1.9,
   });
 
   const dotMaterial = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(0xe23389),
-    emissive: new THREE.Color(0xe23389),
-    emissiveIntensity: isNight ? 0.28 : 0.12,
-    metalness: 0.52,
+    color: new THREE.Color(dotHex),
+    emissive: new THREE.Color(dotEmissiveHex),
+    emissiveIntensity: isNight ? 0.22 : 0.12,
+    metalness: 0.58,
     roughness: 0.12,
     clearcoat: 1.0,
     clearcoatRoughness: 0.05,

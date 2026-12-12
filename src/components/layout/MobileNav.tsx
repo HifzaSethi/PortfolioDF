@@ -112,7 +112,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
                     />
                   </button>
                   {servicesExpanded && (
-                    <ul className="mt-2 mb-3 space-y-1 border-l-2 border-[var(--violet)] pl-4">
+                    <ul className="mt-2 mb-3 space-y-1 border-l-2 border-[var(--accent)] pl-4">
                       {item.children.map((child) => (
                         <li key={child.path}>
                           <Link

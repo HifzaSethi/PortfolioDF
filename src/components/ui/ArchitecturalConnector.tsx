@@ -21,11 +21,11 @@ export function ArchitecturalConnector({
       <div className="relative flex-1 h-px bg-[var(--border-subtle)] overflow-visible">
         <div
           data-gsap="line"
-          className="h-px w-full bg-[linear-gradient(90deg,var(--electric-blue),var(--violet)_48%,var(--magenta)_76%,transparent)]"
+          className="h-px w-full bg-[linear-gradient(90deg,var(--text-primary),var(--accent)_52%,transparent)] opacity-55"
         />
         <span
           data-gsap="connector-tick"
-          className="absolute right-[18%] top-1/2 -translate-y-1/2 h-2 w-2 rounded-full border border-[var(--violet)] bg-[var(--bg-page)]"
+          className="absolute right-[18%] top-1/2 -translate-y-1/2 h-2 w-2 rounded-full border border-[var(--accent)] bg-[var(--bg-page)]"
         />
       </div>
 

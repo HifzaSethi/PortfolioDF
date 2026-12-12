@@ -90,12 +90,13 @@ function buildMeridianRing(radius: number, points = 96): THREE.BufferGeometry {
 }
 
 /**
- * Builds a high-contrast dark studio softbox environment scene for PMREM baking.
- * Alternating deep charcoal voids and crisp bright strip lights create luxury chrome chiaroscuro.
+ * Builds high-contrast studio softbox environments tailored to Night (obsidian + liquid silver)
+ * and Day (bright architectural stone + dark obsidian baffle cards + restrained cobalt edge highlights).
  */
-function buildStudioLightboxEnv(): { scene: THREE.Scene; dispose: () => void } {
+function buildStudioLightboxEnv(theme: DfTheme): { scene: THREE.Scene; dispose: () => void } {
+  const isNight = theme === 'night';
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x010102);
+  envScene.background = new THREE.Color(isNight ? 0x050608 : 0xdcd9d0);
 
   const geos: THREE.BufferGeometry[] = [];
   const mats: THREE.Material[] = [];
@@ -121,16 +122,25 @@ function buildStudioLightboxEnv(): { scene: THREE.Scene; dispose: () => void } {
     mats.push(m);
   };
 
-  // Primary vertical key softbox (warm Off-White upper right)
-  addStrip(5.5, 11, 0xf4f1ea, 2.7, [7, 5, 6], [0, 0, 0]);
-  // Razor Violet edge rim lightbox (upper left rear)
-  addStrip(3.4, 12, 0xb34fff, 3.1, [-8, 4, -5], [0, 0, 0]);
-  // Overhead diffused Off-White soffit
-  addStrip(9, 4.5, 0xf4f1ea, 1.7, [0, 9, 1], [0, 0, 0]);
-  // Under-belly Magenta reflection card
-  addStrip(8, 3.2, 0xe23389, 1.5, [2, -7.5, 3], [0, 0, 0]);
-  // Counter-fill selective Electric Blue horizon band
-  addStrip(6, 2.5, 0x0057ff, 1.4, [-7, -2, 5], [0, 0, 0]);
+  if (isNight) {
+    // Primary vertical key softbox (warm off-white upper right)
+    addStrip(5.5, 11, 0xf4f1ea, 2.75, [7, 5, 6], [0, 0, 0]);
+    // Signature Digital Field violet edge rim lightbox (upper left rear)
+    addStrip(3.6, 12, 0xb34fff, 2.35, [-8, 4, -5], [0, 0, 0]);
+    // Overhead diffused soffit
+    addStrip(9, 4.5, 0xf4f1ea, 1.75, [0, 9, 1], [0, 0, 0]);
+    // Under-belly Electric Blue reflection card
+    addStrip(8, 3.2, 0x0057ff, 1.65, [2, -7.5, 3], [0, 0, 0]);
+    // Counter-fill cool violet-blue horizon band
+    addStrip(6, 2.5, 0x8e6bff, 1.35, [-7, -2, 5], [0, 0, 0]);
+  } else {
+    // Day mode: dark obsidian baffle cards + Electric Blue & Violet accent reflection strips
+    addStrip(5.5, 11, 0xffffff, 2.55, [7, 5, 6], [0, 0, 0]);
+    addStrip(5.2, 11, 0x0b0c0f, 0.9, [-8, 4, -5], [0, 0, 0]);
+    addStrip(8, 4.5, 0xf4f1ea, 1.5, [0, 9, 1], [0, 0, 0]);
+    addStrip(7.5, 3.5, 0xb34fff, 1.15, [2, -7.5, 3], [0, 0, 0]);
+    addStrip(5.5, 2.4, 0x0057ff, 1.5, [-7, -2, 5], [0, 0, 0]);
+  }
 
   return {
     scene: envScene,
@@ -141,12 +151,16 @@ function buildStudioLightboxEnv(): { scene: THREE.Scene; dispose: () => void } {
   };
 }
 
+const SATELLITE_PALETTE_NIGHT = [0xf4f1ea, 0xb34fff, 0x4084ff, 0xe23389, 0xd8dce3, 0x5c92ff];
+const SATELLITE_PALETTE_DAY = [0x0b0c0f, 0x892ce0, 0x0057ff, 0xe23389, 0x1e2430, 0x4e49fa];
+
 export class DfSculptureScene {
   private readonly container: HTMLElement;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene: THREE.Scene;
   private readonly camera: THREE.PerspectiveCamera;
-  private readonly envMapTarget: THREE.WebGLRenderTarget;
+  private readonly dayEnvTarget: THREE.WebGLRenderTarget;
+  private readonly nightEnvTarget: THREE.WebGLRenderTarget;
 
   private readonly keyLight: THREE.DirectionalLight;
   private readonly fillLight: THREE.DirectionalLight;
@@ -216,13 +230,17 @@ export class DfSculptureScene {
     this.renderer.toneMappingExposure = rig.exposure;
     this.renderer.setClearColor(0x000000, 0);
 
-    // Procedural High-Contrast Studio Softbox Environment Map for mirror-chrome chiaroscuro
+    // Procedural High-Contrast Studio Softbox Environment Maps for Day & Night chiaroscuro
     const pmremGenerator = new THREE.PMREMGenerator(this.renderer);
     pmremGenerator.compileEquirectangularShader();
-    const lightbox = buildStudioLightboxEnv();
-    this.envMapTarget = pmremGenerator.fromScene(lightbox.scene, 0.035);
-    this.scene.environment = this.envMapTarget.texture;
-    lightbox.dispose();
+    const nightLightbox = buildStudioLightboxEnv('night');
+    const dayLightbox = buildStudioLightboxEnv('day');
+    this.nightEnvTarget = pmremGenerator.fromScene(nightLightbox.scene, 0.035);
+    this.dayEnvTarget = pmremGenerator.fromScene(dayLightbox.scene, 0.04);
+    this.scene.environment =
+      this.theme === 'day' ? this.dayEnvTarget.texture : this.nightEnvTarget.texture;
+    nightLightbox.dispose();
+    dayLightbox.dispose();
     pmremGenerator.dispose();
 
     // 3-Point + Hemisphere Studio Lighting
@@ -261,21 +279,21 @@ export class DfSculptureScene {
       opacity: 1,
     });
 
-    // Sculpted Liquid-Obsidian Chrome Core (reflects Violet / Magenta studio lightboxes)
+    // Sculpted Liquid-Obsidian Chrome Core
     this.glassCoreMaterial = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(this.theme === 'day' ? 0x161422 : 0x221b30),
+      color: new THREE.Color(this.theme === 'day' ? 0x10131a : 0x141624),
       metalness: 0.95,
       roughness: 0.075,
       clearcoat: 1.0,
       clearcoatRoughness: 0.035,
       reflectivity: 1.0,
-      envMapIntensity: 2.35,
+      envMapIntensity: 2.25,
       transparent: true,
       opacity: 1,
     });
 
     this.meridianMaterial = new THREE.LineBasicMaterial({
-      color: new THREE.Color(this.theme === 'day' ? 0x0057ff : 0xb34fff),
+      color: new THREE.Color(this.theme === 'day' ? 0x892ce0 : 0xb34fff),
       transparent: true,
       opacity: rig.wireOpacity,
     });
@@ -342,7 +360,8 @@ export class DfSculptureScene {
     const satCount = 6;
     this.satelliteMesh = new THREE.InstancedMesh(satGeo, this.satelliteMaterial, satCount);
     const dummy = new THREE.Object3D();
-    const satPalette = [0xb34fff, 0xe23389, 0xf4f1ea, 0x0057ff, 0xb34fff, 0xe23389];
+    const satPalette =
+      this.theme === 'day' ? SATELLITE_PALETTE_DAY : SATELLITE_PALETTE_NIGHT;
     const satColor = new THREE.Color();
     for (let i = 0; i < satCount; i++) {
       const a = (i / satCount) * Math.PI * 2;
@@ -434,6 +453,8 @@ export class DfSculptureScene {
     if (this.theme === theme) return;
     this.theme = theme;
     const rig = getThemeLightingRig(theme);
+    this.scene.environment =
+      theme === 'day' ? this.dayEnvTarget.texture : this.nightEnvTarget.texture;
     this.keyLight.color.setHex(rig.keyColor);
     this.keyLight.intensity = rig.keyIntensity;
     this.fillLight.color.setHex(rig.fillColor);
@@ -446,8 +467,19 @@ export class DfSculptureScene {
     this.renderer.toneMappingExposure = rig.exposure;
     this.silverMaterial.color.setHex(rig.silverTint);
     this.darkChromeMaterial.color.setHex(rig.darkChromeTint);
-    this.glassCoreMaterial.color.setHex(theme === 'day' ? 0x161422 : 0x221b30);
-    this.meridianMaterial.color.setHex(theme === 'day' ? 0x0057ff : 0xb34fff);
+    this.glassCoreMaterial.color.setHex(theme === 'day' ? 0x10131a : 0x141624);
+    this.meridianMaterial.color.setHex(theme === 'day' ? 0x892ce0 : 0xb34fff);
+
+    const satPalette =
+      theme === 'day' ? SATELLITE_PALETTE_DAY : SATELLITE_PALETTE_NIGHT;
+    const satColor = new THREE.Color();
+    for (let i = 0; i < satPalette.length; i++) {
+      this.satelliteMesh.setColorAt(i, satColor.setHex(satPalette[i]));
+    }
+    if (this.satelliteMesh.instanceColor) {
+      this.satelliteMesh.instanceColor.needsUpdate = true;
+    }
+
     this.needsStaticDraw = true;
   }
 
@@ -546,6 +578,7 @@ export class DfSculptureScene {
   }
 
   private isHiddenCleared = false;
+  private lastSoftwareRenderMs = 0;
 
   /**
    * Advances simulation and renders a frame. Designed to be called once per tick
@@ -616,6 +649,15 @@ export class DfSculptureScene {
       this.isHiddenCleared = false;
     }
 
+    if (this.isSoftwareGl) {
+      const now = performance.now();
+      if (!this.needsStaticDraw && now - this.lastSoftwareRenderMs < 75) {
+        return;
+      }
+      this.lastSoftwareRenderMs = now;
+    }
+    this.needsStaticDraw = false;
+
     this.applyPoseToScene(elapsedSec);
     this.renderer.render(this.scene, this.camera);
   }
@@ -639,7 +681,8 @@ export class DfSculptureScene {
     this.baseMaterials.length = 0;
 
     this.satelliteMesh.dispose();
-    this.envMapTarget.dispose();
+    this.dayEnvTarget.dispose();
+    this.nightEnvTarget.dispose();
     this.scene.clear();
 
     this.renderer.dispose();

@@ -13,7 +13,7 @@ const SHARD_POINTS = '-5.5,-7 8.5,-7 5.5,7 -8.5,7';
 const HALO_POINTS = '-8,-9.5 11,-9.5 8,9.5 -11,9.5';
 
 export function SignalNode({
-  group = 'violet',
+  group = 'obsidian',
   state = 'active',
   theme,
   scale = 1,

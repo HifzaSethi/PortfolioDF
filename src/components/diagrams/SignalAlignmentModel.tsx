@@ -30,7 +30,7 @@ const NODES: NodeSpec[] = [
   {
     id: 'brand',
     label: 'Brand',
-    group: 'violet',
+    group: 'obsidian',
     aligned: { x: 72, y: 74 },
     disconnected: { x: 58, y: 44 },
     driftFreqX: 0.78,
@@ -43,7 +43,7 @@ const NODES: NodeSpec[] = [
   {
     id: 'search',
     label: 'Search',
-    group: 'blue',
+    group: 'cobalt',
     aligned: { x: 200, y: 40 },
     disconnected: { x: 164, y: 58 },
     driftFreqX: 0.64,
@@ -56,7 +56,7 @@ const NODES: NodeSpec[] = [
   {
     id: 'content',
     label: 'Content',
-    group: 'violet',
+    group: 'obsidian',
     aligned: { x: 328, y: 74 },
     disconnected: { x: 330, y: 46 },
     driftFreqX: 0.72,
@@ -69,7 +69,7 @@ const NODES: NodeSpec[] = [
   {
     id: 'media',
     label: 'Media',
-    group: 'blue',
+    group: 'cobalt',
     aligned: { x: 72, y: 184 },
     disconnected: { x: 66, y: 196 },
     driftFreqX: 0.83,
@@ -82,7 +82,7 @@ const NODES: NodeSpec[] = [
   {
     id: 'cx-crm',
     label: 'CX & CRM',
-    group: 'magenta',
+    group: 'silver',
     aligned: { x: 328, y: 184 },
     disconnected: { x: 332, y: 176 },
     driftFreqX: 0.61,
@@ -95,7 +95,7 @@ const NODES: NodeSpec[] = [
   {
     id: 'offline-pr',
     label: 'Offline & PR',
-    group: 'magenta',
+    group: 'silver',
     aligned: { x: 200, y: 214 },
     disconnected: { x: 224, y: 210 },
     driftFreqX: 0.75,
@@ -438,7 +438,7 @@ export function SignalAlignmentModel() {
     });
   }, []);
 
-  const ringStroke = theme === 'night' ? 'rgba(179,79,255,0.16)' : 'rgba(1,1,2,0.10)';
+  const ringStroke = theme === 'night' ? 'rgba(216,220,227,0.16)' : 'rgba(11,12,15,0.10)';
   const ariaLabel = isAligned
     ? 'Interactive signal alignment diagram showing Brand, Search, Content, Media, CX & CRM, and Offline & PR resolving along curved paths to one central Business Objective anchor'
     : 'Interactive signal alignment diagram showing Brand, Search, Content, Media, CX & CRM, and Offline & PR operating independently in disconnected positions';
@@ -447,14 +447,14 @@ export function SignalAlignmentModel() {
     () =>
       theme === 'night'
         ? {
-            backgroundColor: 'rgba(1, 1, 2, 0.92)',
-            borderColor: isAligned ? '#E23389' : 'rgba(179, 79, 255, 0.36)',
+            backgroundColor: 'rgba(5, 6, 9, 0.92)',
+            borderColor: isAligned ? '#B34FFF' : 'rgba(216, 220, 227, 0.36)',
             color: '#F4F1EA',
           }
         : {
-            backgroundColor: 'rgba(250, 248, 244, 0.96)',
-            borderColor: isAligned ? '#E23389' : 'rgba(1, 1, 2, 0.34)',
-            color: '#010102',
+            backgroundColor: 'rgba(244, 241, 234, 0.96)',
+            borderColor: isAligned ? '#892CE0' : 'rgba(11, 13, 20, 0.34)',
+            color: '#050609',
           },
     [theme, isAligned]
   );
@@ -499,8 +499,8 @@ export function SignalAlignmentModel() {
           style={{
             backgroundImage:
               theme === 'night'
-                ? 'radial-gradient(ellipse 68% 64% at 50% 50%, rgba(179,79,255,0.14), rgba(226,51,137,0.06) 46%, transparent 76%)'
-                : 'radial-gradient(ellipse 68% 64% at 50% 50%, rgba(179,79,255,0.08), rgba(0,87,255,0.03) 48%, transparent 78%)',
+                ? 'radial-gradient(ellipse 68% 64% at 50% 50%, rgba(179,79,255,0.16), rgba(0,87,255,0.09) 46%, transparent 76%)'
+                : 'radial-gradient(ellipse 68% 64% at 50% 50%, rgba(137,44,224,0.10), rgba(0,87,255,0.06) 48%, transparent 78%)',
           }}
         />
 
@@ -512,8 +512,8 @@ export function SignalAlignmentModel() {
         >
           <defs>
             <linearGradient id={arcGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={theme === 'night' ? '#B34FFF' : '#0057FF'} />
-              <stop offset="100%" stopColor="#E23389" />
+              <stop offset="0%" stopColor={theme === 'night' ? '#5C92FF' : '#0057FF'} />
+              <stop offset="100%" stopColor={theme === 'night' ? '#B34FFF' : '#892CE0'} />
             </linearGradient>
           </defs>
 
@@ -557,8 +557,8 @@ export function SignalAlignmentModel() {
                   pulseDotRefs.current[index] = el;
                 }}
                 r="2.6"
-                fill="#E23389"
-                stroke={theme === 'night' ? '#F4F1EA' : '#B34FFF'}
+                fill={theme === 'night' ? '#C992FF' : '#892CE0'}
+                stroke={theme === 'night' ? '#5C92FF' : '#0057FF'}
                 strokeWidth="1.1"
                 style={{ opacity: 0 }}
               />

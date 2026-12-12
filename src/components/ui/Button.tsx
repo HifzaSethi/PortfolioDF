@@ -6,19 +6,19 @@ export type ButtonVariant = 'primary' | 'gradient' | 'secondary' | 'ghost' | 'on
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'df-btn-primary bg-[var(--btn-primary-bg,var(--text-primary))] text-[var(--btn-primary-text,var(--bg-page))] border border-[var(--btn-primary-bg,var(--text-primary))] hover:border-[var(--violet)] hover:shadow-[0_10px_28px_rgba(179,79,255,0.26)]',
+    'df-btn-primary bg-[var(--btn-primary-bg,var(--text-primary))] text-[var(--btn-primary-text,var(--bg-page))] border border-[var(--btn-primary-bg,var(--text-primary))] hover:border-[var(--accent)] hover:shadow-[var(--shadow-lift)]',
   gradient:
-    'df-btn-primary df-gradient-accent text-[var(--near-black)] border border-[rgba(244,241,234,0.38)] hover:brightness-105 shadow-[0_8px_24px_rgba(226,51,137,0.22)]',
+    'df-btn-primary df-gradient-accent text-[var(--off-white)] border border-[rgba(244,241,234,0.28)] hover:brightness-105 shadow-[0_10px_28px_rgba(12,6,28,0.35)]',
   secondary:
     'df-btn-secondary bg-transparent text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-[var(--link-accent)]',
   ghost:
     'bg-transparent text-current border border-transparent hover:text-[var(--link-accent)]',
   'on-dark':
-    'df-btn-primary bg-[var(--off-white)] text-[var(--near-black)] border border-[var(--off-white)] hover:bg-[var(--violet)] hover:border-[var(--violet)] hover:text-[var(--near-black)]',
+    'df-btn-primary bg-[var(--off-white)] text-[var(--near-black)] border border-[var(--off-white)] hover:bg-[var(--violet)] hover:border-[var(--violet)] hover:text-[var(--off-white)]',
 };
 
 const BASE_CLASSES =
-  'group/btn df-interactive items-center justify-center min-h-[44px] rounded-[11px] px-6 py-2.5 text-sm font-bold tracking-tight whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-3 disabled:opacity-50 disabled:cursor-not-allowed';
+  'group/btn df-interactive items-center justify-center min-h-[44px] rounded-[11px] px-6 py-2.5 text-sm font-bold tracking-tight whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-3 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none';
 
 const DISPLAY_OVERRIDE_RE = /(?:^|\s)(?:[a-z]+:)*(hidden|flex|inline-flex|block|inline-block|grid|inline-grid)(?=\s|$)/;
 

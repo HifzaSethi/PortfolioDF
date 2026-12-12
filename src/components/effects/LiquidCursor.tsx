@@ -38,16 +38,17 @@ export function LiquidCursor() {
     const controller = createLiquidEngine(canvas, {
       mode: 'window',
       theme,
-      maxRipples: 4,
-      maxBubbles: 0,
-      maxParticles: 0,
-      spawnDistancePx: 36,
+      maxRipples: 5,
+      maxBubbles: 6,
+      maxParticles: 20,
+      ambientDustCount: 28,
+      spawnDistancePx: 26,
       rippleStartRadius: 6,
-      rippleEndRadius: 46,
+      rippleEndRadius: 48,
       rippleDurationMs: 760,
-      rippleAlpha: 0.1,
+      rippleAlpha: 0.15,
       dprCap: 1.5,
-      idleStopMs: 900,
+      idleStopMs: 1400,
     });
     engineRef.current = controller;
 
@@ -67,7 +68,7 @@ export function LiquidCursor() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[45] h-full w-full"
+      className="pointer-events-none fixed inset-0 z-[4] h-full w-full"
     />
   );
 }

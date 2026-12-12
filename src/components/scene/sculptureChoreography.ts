@@ -23,22 +23,22 @@ export interface KeyframePose extends SculpturePose {
  */
 export const HOME_DESKTOP_KEYFRAMES: readonly KeyframePose[] = [
   {
-    // Act 1: Hero centerpiece (open right spatial stage)
+    // Act 1: Hero centerpiece (positioned cleanly in the right spatial stage, clear of headline)
     at: 0,
-    x: 1.74,
+    x: 2.02,
     y: 0.04,
-    z: 0.1,
+    z: 0.08,
     rotX: 0.18,
     rotY: -0.42,
     rotZ: -0.21,
-    scale: 1.06,
+    scale: 0.96,
     opacity: 1,
     spread: 0.0,
   },
   {
     // Act 2: Sweeping transition exiting Hero into Section 02
     at: 0.11,
-    x: 0.65,
+    x: 0.85,
     y: 0.22,
     z: -1.15,
     rotX: 0.28,
@@ -347,35 +347,35 @@ export function getThemeLightingRig(theme: DfTheme): ThemeLightingRig {
   if (theme === 'night') {
     return {
       keyColor: 0xf4f1ea,
-      keyIntensity: 2.3,
-      fillColor: 0xb34fff,
-      fillIntensity: 1.15,
-      rimColor: 0xe23389,
-      rimIntensity: 2.65,
+      keyIntensity: 2.35,
+      fillColor: 0x0057ff,
+      fillIntensity: 1.25,
+      rimColor: 0xb34fff,
+      rimIntensity: 2.5,
       hemiSky: 0xf4f1ea,
-      hemiGround: 0x0e0e13,
-      hemiIntensity: 0.72,
+      hemiGround: 0x050609,
+      hemiIntensity: 0.74,
       exposure: 1.24,
-      silverTint: 0xdad5e2,
-      darkChromeTint: 0x101016,
-      wireOpacity: 0.58,
+      silverTint: 0xe4e0f2,
+      darkChromeTint: 0x0e1018,
+      wireOpacity: 0.44,
     };
   }
 
-  // Day mode (#F4F1EA): crisp Near-Black chrome contrast + Electric Blue & Violet sculptural highlights
+  // Day mode (#F4F1EA): crisp obsidian chrome contrast + Electric Blue & Violet rim highlights
   return {
-    keyColor: 0xf4f1ea,
-    keyIntensity: 2.1,
+    keyColor: 0xffffff,
+    keyIntensity: 2.15,
     fillColor: 0x0057ff,
-    fillIntensity: 0.85,
+    fillIntensity: 0.95,
     rimColor: 0xb34fff,
-    rimIntensity: 2.15,
+    rimIntensity: 1.95,
     hemiSky: 0xf4f1ea,
-    hemiGround: 0x181822,
-    hemiIntensity: 0.88,
-    exposure: 1.14,
-    silverTint: 0xc2bdc9,
-    darkChromeTint: 0x0b0b10,
-    wireOpacity: 0.44,
+    hemiGround: 0x11141e,
+    hemiIntensity: 0.86,
+    exposure: 1.12,
+    silverTint: 0x9aa4b4,
+    darkChromeTint: 0x0b0c0f,
+    wireOpacity: 0.38,
   };
 }

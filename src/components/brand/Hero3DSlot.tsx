@@ -38,13 +38,9 @@ const FALLBACK_COORDS = ECOSYSTEM_NODES.map((node, i) => {
   const radius = 165 - frac * 68;
   const cx = 240 + Math.cos(angle) * radius;
   const cy = 240 + Math.sin(angle) * radius * 0.88;
-  const color =
-    i < 3
-      ? '#B34FFF'
-      : i < 7
-        ? '#0057FF'
-        : '#E23389';
-  return { node, cx, cy, color };
+  const group: 'primary' | 'cobalt' | 'slate' =
+    i < 3 ? 'primary' : i < 7 ? 'cobalt' : 'slate';
+  return { node, cx, cy, group };
 });
 
 function EcosystemFallbackSvg({
@@ -57,6 +53,12 @@ function EcosystemFallbackSvg({
   const isNight = theme === 'night';
   const activeNode = activeIdx !== null ? ECOSYSTEM_NODES[activeIdx] : null;
 
+  const getGroupColor = (group: 'primary' | 'cobalt' | 'slate') => {
+    if (group === 'cobalt') return isNight ? '#5C92FF' : '#0057FF';
+    if (group === 'slate') return isNight ? '#B34FFF' : '#892CE0';
+    return isNight ? '#F4F1EA' : '#0B0D14';
+  };
+
   return (
     <div
       className="relative flex h-full w-full items-center justify-center select-none"
@@ -67,9 +69,10 @@ function EcosystemFallbackSvg({
         aria-hidden="true"
         className="pointer-events-none absolute inset-6 rounded-full blur-3xl"
         style={{
-          opacity: isNight ? 0.28 : 0.16,
-          background:
-            'radial-gradient(circle at 32% 68%, rgba(179, 79, 255, 0.36), transparent 62%), radial-gradient(circle at 74% 38%, rgba(226, 51, 137, 0.3), transparent 60%)',
+          opacity: isNight ? 0.26 : 0.16,
+          background: isNight
+            ? 'radial-gradient(circle at 32% 68%, rgba(179, 79, 255, 0.30), transparent 62%), radial-gradient(circle at 74% 38%, rgba(64, 132, 255, 0.26), transparent 60%)'
+            : 'radial-gradient(circle at 32% 68%, rgba(137, 44, 224, 0.20), transparent 62%), radial-gradient(circle at 74% 38%, rgba(0, 87, 255, 0.16), transparent 60%)',
         }}
       />
 
@@ -81,9 +84,9 @@ function EcosystemFallbackSvg({
       >
         <defs>
           <radialGradient id={gradId} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="var(--magenta)" stopOpacity="0.65" />
-            <stop offset="65%" stopColor="var(--violet)" stopOpacity="0.24" />
-            <stop offset="100%" stopColor="var(--violet)" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--link-accent)" stopOpacity="0.45" />
+            <stop offset="65%" stopColor="var(--silver)" stopOpacity="0.2" />
+            <stop offset="100%" stopColor="var(--silver)" stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -101,7 +104,7 @@ function EcosystemFallbackSvg({
               y1={pt.cy}
               x2="240"
               y2="240"
-              stroke={isNight ? 'var(--off-white)' : 'var(--near-black)'}
+              stroke="var(--text-primary)"
               strokeOpacity={isLit ? 0.65 : isDimmed ? 0.08 : isNight ? 0.16 : 0.18}
               strokeWidth={isLit ? 1.6 : 1}
             />
@@ -118,6 +121,7 @@ function EcosystemFallbackSvg({
           const d = `M ${pt.cx} ${pt.cy} Q ${mx} ${my} ${x2} ${y2}`;
           const isConnected = activeIdx !== null && (activeIdx === idx || activeIdx === idx + 1);
           const isDimmed = activeIdx !== null && !isConnected;
+          const color = getGroupColor(pt.group);
           return (
             <g key={`arc-${pt.node.id}`}>
               <path
@@ -125,16 +129,16 @@ function EcosystemFallbackSvg({
                 fill="none"
                 stroke={
                   idx === FALLBACK_COORDS.length - 1
-                    ? 'var(--magenta)'
+                    ? 'var(--link-accent)'
                     : isNight
-                      ? 'var(--violet)'
-                      : 'var(--near-black)'
+                      ? 'var(--silver)'
+                      : 'var(--text-primary)'
                 }
                 strokeOpacity={isConnected ? 0.85 : isDimmed ? 0.14 : isNight ? 0.36 : 0.32}
                 strokeWidth={isConnected ? 2 : 1.25}
               />
               {!reducedMotion && (
-                <circle r="3" fill={pt.color} opacity={isDimmed ? 0.25 : 0.94}>
+                <circle r="3" fill={color} opacity={isDimmed ? 0.25 : 0.94}>
                   <animateMotion
                     dur={`${3.8 + (idx % 4) * 0.6}s`}
                     begin={`${idx * 0.35}s`}
@@ -155,9 +159,9 @@ function EcosystemFallbackSvg({
             width="26"
             height="26"
             rx="3"
-            fill="var(--magenta)"
-            stroke="var(--violet)"
-            strokeOpacity="0.65"
+            fill="#E23389"
+            stroke="var(--accent)"
+            strokeOpacity="0.85"
             strokeWidth="1.5"
           />
         </g>
@@ -166,6 +170,7 @@ function EcosystemFallbackSvg({
         {FALLBACK_COORDS.map((pt, idx) => {
           const isTarget = activeIdx === idx;
           const isDimmed = activeIdx !== null && !isTarget;
+          const color = getGroupColor(pt.group);
           return (
             <g
               key={pt.node.id}
@@ -196,16 +201,16 @@ function EcosystemFallbackSvg({
                   y="-14"
                   width="22"
                   height="28"
-                  fill={isNight ? '#0E0E13' : '#FAF8F4'}
+                  fill="var(--bg-elevated)"
                   fillOpacity={isTarget ? 1 : 0.94}
-                  stroke={isTarget ? (isNight ? '#F4F1EA' : '#010102') : pt.color}
+                  stroke={isTarget ? 'var(--text-primary)' : color}
                   strokeWidth={isTarget ? 2 : 1.4}
                 />
               </g>
               <text
                 y="4"
                 textAnchor="middle"
-                fill={isNight ? '#F4F1EA' : '#010102'}
+                fill="var(--text-primary)"
                 fontSize="9"
                 fontWeight="800"
                 className="pointer-events-none tabular-nums"

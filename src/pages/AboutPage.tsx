@@ -117,7 +117,7 @@ export default function AboutPage() {
       <Section surface="dark-mesh">
         <Container className="space-y-12">
           <div data-gsap="headline" className="max-w-3xl space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--violet)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
               The Name &ldquo;Digital Field.&rdquo;
             </p>
             <SectionHeading as="h2" size="h1" tone="dark">
@@ -128,7 +128,7 @@ export default function AboutPage() {
           <div data-gsap="stagger" className="grid gap-6 md:grid-cols-3">
             {FIELD_MEANINGS.map((meaning) => (
               <div key={meaning.aspect} data-gsap-item="" className="df-glass-dark p-4 sm:p-6 space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--violet)]">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
                   {meaning.aspect}
                 </p>
                 <h3 className="text-xl font-bold text-[var(--off-white)]">{meaning.title}</h3>

@@ -251,7 +251,7 @@ export function StudioCinema() {
         {/* Below stage on mobile (<sm) so 16:9 canvas is unobstructed; scrim overlay on sm+ */}
         <div className="relative sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-0 z-30 border-t border-[var(--border-dark)] sm:border-t-0 bg-[var(--near-black)] sm:bg-transparent sm:bg-gradient-to-t sm:from-[#010102]/95 sm:via-[#010102]/70 sm:to-transparent p-4 sm:p-8 sm:pt-16 text-[var(--off-white)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--violet)] tabular-nums">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--eyebrow-accent)] tabular-nums">
               {activeDiscipline.title.toUpperCase()}
             </p>
             <p className="hidden sm:block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--off-white)]/65 tabular-nums">
@@ -301,7 +301,7 @@ export function StudioCinema() {
                   className={`block h-2 transition-[width,background-color] duration-[var(--dur-base)] ease-[var(--ease-out)] ${
                     isCurrent
                       ? 'w-7 sm:w-9 df-gradient-accent'
-                      : 'w-4 sm:w-5 bg-[var(--border-strong)] group-hover:bg-[var(--violet)]'
+                      : 'w-4 sm:w-5 bg-[var(--border-strong)] group-hover:bg-[var(--link-accent)]'
                   }`}
                 />
               </button>

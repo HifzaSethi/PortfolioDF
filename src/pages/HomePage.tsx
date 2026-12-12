@@ -129,7 +129,7 @@ export default function HomePage() {
         <Container>
           <div className="grid gap-6 sm:gap-10 lg:grid-cols-12 lg:items-center">
             <div
-              className={`lg:col-span-7 space-y-4 sm:space-y-6 transition-[opacity,transform] duration-[var(--dur-hero)] ease-[var(--ease-out)] ${
+              className={`lg:col-span-6 space-y-4 sm:space-y-6 transition-[opacity,transform] duration-[var(--dur-hero)] ease-[var(--ease-out)] ${
                 showHeroContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
               }`}
             >
@@ -137,7 +137,7 @@ export default function HomePage() {
                 SEE THE <GradientText>WHOLE FIELD.</GradientText>
               </SectionHeading>
 
-              <p className="max-w-[54ch] text-[length:var(--text-body)] leading-relaxed text-[var(--text-muted)]">
+              <p className="max-w-[46ch] text-[length:var(--text-body)] leading-relaxed text-[var(--text-muted)]">
                 Nothing performs in isolation. DF. is a Digital Performance &amp; Intelligence
                 Consultancy that connects the signals others report separately.
               </p>
@@ -154,7 +154,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-6">
               {useStaticFallback ? (
                 <div
                   ref={heroParallaxRef}
@@ -449,7 +449,7 @@ export default function HomePage() {
                   })}
 
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-7 text-[var(--off-white)] space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--violet)]">
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
                       {activePractice.roleLabel}
                     </p>
                     <p className="text-2xl font-extrabold tracking-tight">{activePractice.name}</p>
@@ -680,7 +680,7 @@ export default function HomePage() {
           {/* Hospitality Dark Scrim Feature Band */}
           <div className="df-mesh-hospitality rounded-[12px] overflow-hidden border border-[var(--border-dark)] p-5 sm:p-12 grid gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7 space-y-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--magenta)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
                 Core Sector Expertise
               </p>
               <SectionHeading as="h2" size="h1" tone="dark">

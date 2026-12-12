@@ -13,6 +13,7 @@ import {
 import { SITE_CONFIG } from '../../config/site';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useTheme } from '../../hooks/useTheme';
 import { CurtainReveal } from './CurtainReveal';
 import { useIntro } from './IntroContext';
 import { IntroFallback } from './IntroFallback';
@@ -59,6 +60,8 @@ export function IntroGate() {
   } = useIntro();
 
   const reducedMotion = useReducedMotion();
+  const { theme } = useTheme();
+  const isDay = theme === 'day';
   const [isCoarsePointer, setIsCoarsePointer] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(pointer: coarse)').matches : false
   );
@@ -365,6 +368,7 @@ export function IntroGate() {
           className="fixed inset-0 z-[var(--z-intro)] h-[100dvh] w-full overflow-hidden select-none"
         >
           <CurtainReveal
+            theme={theme}
             phase={phase}
             reducedMotion={reducedMotion}
             onCurtainComplete={handleCurtainComplete}
@@ -384,7 +388,11 @@ export function IntroGate() {
                   className="pointer-events-none flex h-full w-full items-start justify-center pt-[clamp(4.5rem,18dvh,10rem)]"
                 >
                   <img
-                    src={SITE_CONFIG.assets.logos.iconDark}
+                    src={
+                      isDay
+                        ? SITE_CONFIG.assets.logos.iconLight
+                        : SITE_CONFIG.assets.logos.iconDark
+                    }
                     alt=""
                     className="h-24 sm:h-32 w-auto object-contain opacity-75 animate-pulse"
                     draggable={false}
@@ -394,6 +402,7 @@ export function IntroGate() {
 
               {useFallback ? (
                 <IntroFallback
+                  theme={theme}
                   reducedMotion={reducedMotion}
                   isOpening={phase === 'opening'}
                   onFirstInteract={handleFirstInteract}
@@ -403,6 +412,7 @@ export function IntroGate() {
                 <IntroErrorBoundary onFallback={handleFallback}>
                   <Suspense fallback={null}>
                     <IntroScene
+                      theme={theme}
                       reducedMotion={reducedMotion}
                       isOpening={phase === 'opening'}
                       onReady={handleSceneReady}
@@ -422,7 +432,7 @@ export function IntroGate() {
               <p
                 ref={hintRef}
                 aria-hidden="true"
-                className={`mb-3 sm:mb-4 [@media(max-height:460px)]:mb-2 text-[12px] font-semibold uppercase tracking-[0.22em] text-[var(--on-dark-subtle)] transition-opacity duration-[var(--dur-slow)] ease-[var(--ease-out)] ${
+                className={`mb-3 sm:mb-4 [@media(max-height:460px)]:mb-2 text-[12px] font-semibold uppercase tracking-[0.22em] text-[var(--text-muted)] transition-opacity duration-[var(--dur-slow)] ease-[var(--ease-out)] ${
                   hasInteracted || phase === 'opening' ? '!opacity-0' : ''
                 }`}
               >
@@ -431,7 +441,11 @@ export function IntroGate() {
 
               <img
                 ref={logoRef}
-                src={SITE_CONFIG.assets.logos.wordmarkDark}
+                src={
+                  isDay
+                    ? SITE_CONFIG.assets.logos.wordmarkLight
+                    : SITE_CONFIG.assets.logos.wordmarkDark
+                }
                 alt="Digital Field."
                 draggable={false}
                 className="h-8 sm:h-11 md:h-14 [@media(max-height:460px)]:h-7 w-auto object-contain"
@@ -439,7 +453,7 @@ export function IntroGate() {
 
               <p
                 ref={taglineRef}
-                className="mt-2 sm:mt-3 [@media(max-height:460px)]:mt-1.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[var(--on-dark-muted)]"
+                className="mt-2 sm:mt-3 [@media(max-height:460px)]:mt-1.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[var(--text-muted)]"
               >
                 PERFORMANCE IN CONTEXT.
               </p>
@@ -453,7 +467,11 @@ export function IntroGate() {
                   type="button"
                   disabled={phase === 'opening'}
                   onClick={handleExplore}
-                  className="group/explore relative overflow-hidden inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-[11px] px-7 py-3 text-sm font-bold uppercase tracking-[0.08em] text-[var(--near-black)] border border-[rgba(244,241,234,0.42)] df-gradient-accent df-interactive focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] disabled:cursor-default"
+                  className={`group/explore relative overflow-hidden inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-[11px] px-7 py-3 text-sm font-bold uppercase tracking-[0.08em] df-interactive focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] disabled:cursor-default ${
+                    isDay
+                      ? 'bg-[var(--near-black)] text-[var(--off-white)] border border-[var(--border-strong)] hover:bg-[var(--electric-blue)] hover:border-[var(--electric-blue)]'
+                      : 'text-[var(--off-white)] border border-[rgba(244,241,234,0.34)] df-gradient-accent hover:brightness-105'
+                  }`}
                 >
                   <span className="relative z-10 inline-flex items-center gap-2">
                     <span>Explore</span>
@@ -467,7 +485,11 @@ export function IntroGate() {
                 <button
                   type="button"
                   onClick={handleSkip}
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-[11px] px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-[var(--off-white)] border border-[var(--border-dark-strong)] bg-black/35 backdrop-blur-sm hover:border-[var(--violet)] df-interactive focus-visible:outline-2 focus-visible:outline-[var(--focus-color)]"
+                  className={`inline-flex min-h-[48px] items-center justify-center rounded-[11px] px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] backdrop-blur-sm df-interactive focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] ${
+                    isDay
+                      ? 'text-[var(--text-primary)] border border-[var(--border-strong)] bg-[var(--bg-elevated)]/85 hover:border-[var(--link-accent)]'
+                      : 'text-[var(--off-white)] border border-[var(--border-dark-strong)] bg-black/40 hover:border-[var(--violet)]'
+                  }`}
                 >
                   Skip Intro
                 </button>

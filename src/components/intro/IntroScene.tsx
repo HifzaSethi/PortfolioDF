@@ -1,6 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import type { DfTheme } from '../../hooks/useTheme';
 import {
   buildDfMarkGroup,
   createDfMaterials,
@@ -8,6 +9,7 @@ import {
 } from '../brand/dfMark3D';
 
 interface IntroSceneProps {
+  theme: DfTheme;
   reducedMotion: boolean;
   isOpening: boolean;
   onReady: () => void;
@@ -20,16 +22,23 @@ function smoothstep01(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-function createGlowTexture(): THREE.CanvasTexture {
+function createGlowTexture(theme: DfTheme): THREE.CanvasTexture {
+  const isDay = theme === 'day';
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 128;
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const grad = ctx.createRadialGradient(128, 64, 6, 128, 64, 120);
-    grad.addColorStop(0, 'rgba(179, 79, 255, 0.38)');
-    grad.addColorStop(0.45, 'rgba(226, 51, 137, 0.22)');
-    grad.addColorStop(1, 'rgba(1, 1, 2, 0)');
+    if (isDay) {
+      grad.addColorStop(0, 'rgba(137, 44, 224, 0.20)');
+      grad.addColorStop(0.45, 'rgba(0, 87, 255, 0.14)');
+      grad.addColorStop(1, 'rgba(244, 241, 234, 0)');
+    } else {
+      grad.addColorStop(0, 'rgba(179, 79, 255, 0.34)');
+      grad.addColorStop(0.45, 'rgba(0, 87, 255, 0.22)');
+      grad.addColorStop(1, 'rgba(5, 6, 9, 0)');
+    }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 256, 128);
   }
@@ -57,6 +66,7 @@ function createAlphaFadeTexture(): THREE.CanvasTexture {
 }
 
 export default function IntroScene({
+  theme,
   reducedMotion,
   isOpening,
   onReady,
@@ -64,12 +74,14 @@ export default function IntroScene({
   onFirstInteract,
 }: IntroSceneProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const themeRef = useRef(theme);
   const reducedRef = useRef(reducedMotion);
   const openingRef = useRef(isOpening);
   const onReadyRef = useRef(onReady);
   const onFallbackRef = useRef(onFallback);
   const onFirstInteractRef = useRef(onFirstInteract);
 
+  themeRef.current = theme;
   reducedRef.current = reducedMotion;
   openingRef.current = isOpening;
   onReadyRef.current = onReady;
@@ -195,6 +207,9 @@ export default function IntroScene({
     };
     updateCameraLayout(width, height);
 
+    const activeTheme = themeRef.current;
+    const isDay = activeTheme === 'day';
+
     let envTarget: THREE.WebGLRenderTarget | null = null;
     if (!isSoftwareGl) {
       const pmrem = new THREE.PMREMGenerator(renderer);
@@ -204,37 +219,40 @@ export default function IntroScene({
       roomEnv.dispose();
       pmrem.dispose();
     } else {
-      const hemi = new THREE.HemisphereLight(0xf4f1ea, 0x0e0e13, 1.35);
+      const hemi = new THREE.HemisphereLight(0xf4f1ea, 0x050609, 1.35);
       scene.add(hemi);
     }
 
-    // Digital Field Violet / Magenta / Electric Blue chiaroscuro studio lighting rig
-    const ambientLight = new THREE.AmbientLight(0xf4f1ea, isSoftwareGl ? 0.52 : 0.28);
+    // Calibrated architectural lighting rig with Digital Field Violet + Electric Blue rim illumination
+    const ambientLight = new THREE.AmbientLight(
+      0xf4f1ea,
+      isSoftwareGl ? (isDay ? 0.88 : 0.52) : isDay ? 0.65 : 0.3
+    );
     scene.add(ambientLight);
 
-    const keyLight = new THREE.DirectionalLight(0xf4f1ea, isSoftwareGl ? 2.1 : 1.72);
+    const keyLight = new THREE.DirectionalLight(0xffffff, isSoftwareGl ? 2.1 : isDay ? 2.05 : 1.75);
     keyLight.position.set(-4.5, 5.2, 6);
     scene.add(keyLight);
 
-    const leftRimLight = new THREE.PointLight(0xb34fff, 32, 20, 1.5);
+    const leftRimLight = new THREE.PointLight(isDay ? 0x892ce0 : 0xb34fff, isDay ? 18 : 28, 20, 1.5);
     leftRimLight.position.set(-4.4, -2.6, 2.2);
     scene.add(leftRimLight);
 
-    const rightRimLight = new THREE.PointLight(0xe23389, 32, 20, 1.5);
+    const rightRimLight = new THREE.PointLight(isDay ? 0x0057ff : 0x4084ff, isDay ? 15 : 26, 20, 1.5);
     rightRimLight.position.set(4.4, -2.2, 2.4);
     scene.add(rightRimLight);
 
-    const topKicker = new THREE.DirectionalLight(0x0057ff, 1.45);
+    const topKicker = new THREE.DirectionalLight(isDay ? 0x0057ff : 0x5c92ff, isDay ? 1.15 : 1.45);
     topKicker.position.set(4.2, 4.2, -3.2);
     scene.add(topKicker);
 
-    const frontFillLight = new THREE.DirectionalLight(0xf4f1ea, isSoftwareGl ? 1.7 : 1.15);
+    const frontFillLight = new THREE.DirectionalLight(0xf4f1ea, isSoftwareGl ? 1.7 : isDay ? 1.35 : 1.15);
     frontFillLight.position.set(2.8, 1.8, 6.8);
     scene.add(frontFillLight);
 
-    const { chromeMaterial, dotMaterial } = createDfMaterials('night', isSoftwareGl);
+    const { chromeMaterial, dotMaterial } = createDfMaterials(activeTheme, isSoftwareGl);
     if ('envMapIntensity' in chromeMaterial) {
-      chromeMaterial.envMapIntensity = 2.05;
+      chromeMaterial.envMapIntensity = isDay ? 1.9 : 2.15;
     }
     const { markGroup, geometries } = buildDfMarkGroup(chromeMaterial, dotMaterial);
 
@@ -249,9 +267,9 @@ export default function IntroScene({
     }
     const outerOrbitGeo = new THREE.BufferGeometry().setFromPoints(meridianPts);
     const orbitLineMat = new THREE.LineBasicMaterial({
-      color: 0xb34fff,
+      color: isDay ? 0x892ce0 : 0xb34fff,
       transparent: true,
-      opacity: 0.34,
+      opacity: isDay ? 0.36 : 0.42,
     });
     const outerOrbitRing = new THREE.LineLoop(outerOrbitGeo, orbitLineMat);
     outerOrbitRing.rotation.set(0.84, -0.26, -0.21);
@@ -266,13 +284,13 @@ export default function IntroScene({
     scene.add(markPivot);
 
     // Contact glow shadow beneath mark
-    const glowTexture = createGlowTexture();
+    const glowTexture = createGlowTexture(activeTheme);
     const glowMat = new THREE.MeshBasicMaterial({
       map: glowTexture,
       transparent: true,
-      opacity: 0.56,
+      opacity: isDay ? 0.38 : 0.56,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: isDay ? THREE.NormalBlending : THREE.AdditiveBlending,
     });
     const glowGeom = new THREE.PlaneGeometry(5.6, 2.8);
     const glowPlane = new THREE.Mesh(glowGeom, glowMat);
@@ -301,20 +319,20 @@ export default function IntroScene({
     if (!isSoftwareGl && !reducedRef.current) {
       const alphaTex = createAlphaFadeTexture();
       const reflChromeMat = new THREE.MeshPhysicalMaterial({
-        color: 0x010102,
+        color: isDay ? 0x1b2029 : 0x050609,
         metalness: 0.9,
         roughness: 0.25,
         transparent: true,
-        opacity: 0.12,
+        opacity: isDay ? 0.09 : 0.13,
         alphaMap: alphaTex,
         depthWrite: false,
       });
       const reflDotMat = new THREE.MeshPhysicalMaterial({
         color: 0xe23389,
-        emissive: 0xe23389,
-        emissiveIntensity: 0.24,
+        emissive: isDay ? 0x892ce0 : 0xb34fff,
+        emissiveIntensity: 0.22,
         transparent: true,
-        opacity: 0.16,
+        opacity: isDay ? 0.12 : 0.16,
         alphaMap: alphaTex,
         depthWrite: false,
       });
@@ -328,20 +346,20 @@ export default function IntroScene({
 
       disposables.push(alphaTex, reflChromeMat, reflDotMat, ...reflBuilt.geometries);
 
-      // Subtle official Violet / Magenta / Off-White motes (24 max)
+      // Subtle architectural motes (24 max)
       dustCount = 24;
       const positions = new Float32Array(dustCount * 3);
       const colors = new Float32Array(dustCount * 3);
-      const cViolet = new THREE.Color(0xb34fff);
-      const cMagenta = new THREE.Color(0xe23389);
-      const cWhite = new THREE.Color(0xf4f1ea);
+      const cPrimary = new THREE.Color(isDay ? 0x892ce0 : 0xb34fff);
+      const cSecondary = new THREE.Color(isDay ? 0x0057ff : 0x4084ff);
+      const cNeutral = new THREE.Color(isDay ? 0x0b0c0f : 0xf4f1ea);
 
       for (let i = 0; i < dustCount; i++) {
         positions[i * 3] = (((i * 73) % 100) / 100 - 0.5) * 9.5;
         positions[i * 3 + 1] = (((i * 41) % 100) / 100 - 0.5) * 6.0;
         positions[i * 3 + 2] = -0.8 - ((i * 29) % 100) / 28;
 
-        const c = i % 3 === 0 ? cViolet : i % 3 === 1 ? cMagenta : cWhite;
+        const c = i % 3 === 0 ? cPrimary : i % 3 === 1 ? cSecondary : cNeutral;
         colors[i * 3] = c.r;
         colors[i * 3 + 1] = c.g;
         colors[i * 3 + 2] = c.b;
@@ -355,9 +373,9 @@ export default function IntroScene({
         size: 0.028,
         vertexColors: true,
         transparent: true,
-        opacity: 0.28,
+        opacity: isDay ? 0.22 : 0.28,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        blending: isDay ? THREE.NormalBlending : THREE.AdditiveBlending,
       });
 
       dustPoints = new THREE.Points(dustGeom, dustMat);
@@ -505,8 +523,8 @@ export default function IntroScene({
           }
         }
 
-        leftRimLight.intensity = 28 * lightBoost;
-        rightRimLight.intensity = 30 * lightBoost;
+        leftRimLight.intensity = (isDay ? 18 : 28) * lightBoost;
+        rightRimLight.intensity = (isDay ? 14 : 26) * lightBoost;
 
         const pitchSway = Math.sin(elapsed * 0.85) * 0.06 * s.idleWeight;
         const floatBob = Math.sin(elapsed * 0.9) * 0.055;

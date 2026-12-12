@@ -14,6 +14,7 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
   const closeTimeoutRef = useRef<number | null>(null);
+  const hoverOpenedAtRef = useRef<number>(0);
   const location = useLocation();
   const { theme, setTheme } = useTheme();
 
@@ -63,6 +64,9 @@ export function Header() {
     if (closeTimeoutRef.current) {
       window.clearTimeout(closeTimeoutRef.current);
       closeTimeoutRef.current = null;
+    }
+    if (!megaOpen) {
+      hoverOpenedAtRef.current = performance.now();
     }
     setMegaOpen(true);
   };
@@ -144,7 +148,17 @@ export function Header() {
                       aria-expanded={megaOpen}
                       aria-controls="services-megamenu"
                       aria-label="Toggle Services menu"
-                      onClick={() => setMegaOpen((v) => !v)}
+                      onClick={() => {
+                        const openedViaHoverJustNow =
+                          hoverOpenedAtRef.current > 0 &&
+                          performance.now() - hoverOpenedAtRef.current < 450;
+                        hoverOpenedAtRef.current = 0;
+                        if (openedViaHoverJustNow) {
+                          setMegaOpen(true);
+                        } else {
+                          setMegaOpen((v) => !v);
+                        }
+                      }}
                       className="ml-0.5 inline-flex h-11 w-9 items-center justify-center text-current hover:text-[var(--link-accent)] cursor-pointer"
                     >
                       <ChevronDown
@@ -178,20 +192,41 @@ export function Header() {
             <div
               role="group"
               aria-label="Theme mode"
-              className="inline-flex items-center rounded-[11px] border border-[var(--border-strong)] bg-[var(--bg-tint)] p-0.5 shrink-0"
+              className="relative grid grid-cols-2 items-center rounded-[11px] border border-[var(--border-strong)] bg-[var(--bg-tint)] p-0.5 shrink-0"
             >
+              {/* Sliding active pill thumb */}
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-[9px] transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+                  theme === 'night'
+                    ? 'translate-x-full df-gradient-accent shadow-[0_2px_10px_rgba(179,79,255,0.34)]'
+                    : 'translate-x-0 bg-[var(--near-black)] shadow-[0_2px_10px_rgba(11,12,15,0.22)]'
+                }`}
+              />
+
               <button
                 type="button"
                 aria-pressed={theme === 'day'}
                 title="Switch to Day theme"
-                onClick={() => setTheme('day')}
-                className={`inline-flex items-center gap-1 sm:gap-1.5 min-h-[44px] rounded-[9px] px-2 sm:px-3 py-1 text-xs font-bold tracking-tight whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2 ${
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setTheme('day', {
+                    x: Math.round(rect.left + rect.width / 2),
+                    y: Math.round(rect.top + rect.height / 2),
+                  });
+                }}
+                className={`relative z-10 inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] rounded-[9px] px-2.5 sm:px-3 py-1 text-xs font-bold tracking-tight whitespace-nowrap cursor-pointer transition-colors duration-[var(--dur-base)] focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2 ${
                   theme === 'day'
-                    ? 'bg-[var(--near-black)] text-[var(--off-white)]'
+                    ? 'text-[var(--off-white)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <Sun aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                <Sun
+                  aria-hidden="true"
+                  className={`h-3.5 w-3.5 shrink-0 transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+                    theme === 'day' ? 'rotate-0 scale-105' : '-rotate-45 scale-90 opacity-75'
+                  }`}
+                />
                 <span>Day</span>
               </button>
 
@@ -199,14 +234,25 @@ export function Header() {
                 type="button"
                 aria-pressed={theme === 'night'}
                 title="Switch to Night theme"
-                onClick={() => setTheme('night')}
-                className={`inline-flex items-center gap-1 sm:gap-1.5 min-h-[44px] rounded-[9px] px-2 sm:px-3 py-1 text-xs font-bold tracking-tight whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2 ${
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setTheme('night', {
+                    x: Math.round(rect.left + rect.width / 2),
+                    y: Math.round(rect.top + rect.height / 2),
+                  });
+                }}
+                className={`relative z-10 inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] rounded-[9px] px-2.5 sm:px-3 py-1 text-xs font-bold tracking-tight whitespace-nowrap cursor-pointer transition-colors duration-[var(--dur-base)] focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2 ${
                   theme === 'night'
-                    ? 'df-gradient-accent text-[var(--near-black)]'
+                    ? 'text-[var(--off-white)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <Moon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                <Moon
+                  aria-hidden="true"
+                  className={`h-3.5 w-3.5 shrink-0 transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+                    theme === 'night' ? 'rotate-0 scale-105' : 'rotate-12 scale-90 opacity-75'
+                  }`}
+                />
                 <span>Night</span>
               </button>
             </div>

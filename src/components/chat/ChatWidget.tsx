@@ -41,7 +41,7 @@ function readSeenFlag(): boolean {
 
 export function ChatWidget() {
   const [config, setConfig] = useState<PublicChatConfig | null>(null);
-  const [configStatus, setConfigStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading');
+  const [configStatus, setConfigStatus] = useState<'idle' | 'loading' | 'ready' | 'unavailable'>('idle');
   const [panelState, setPanelState] = useState<'closed' | 'open' | 'closing'>('closed');
   const [hasSeen, setHasSeen] = useState(readSeenFlag);
   const [originPx, setOriginPx] = useState<{ x: string; y: string }>({ x: '90%', y: '94%' });
@@ -49,28 +49,33 @@ export function ChatWidget() {
   const launcherRef = useRef<HTMLButtonElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
   const prevStateRef = useRef(panelState);
+  const configRequestedRef = useRef(false);
 
   const { theme } = useTheme();
   const reducedMotion = useReducedMotion();
 
   const loadConfig = useCallback(async (signal?: AbortSignal) => {
+    setConfigStatus('loading');
     const nextConfig = await fetchPublicChatConfig(signal);
     if (signal?.aborted) return;
     setConfig(nextConfig);
     setConfigStatus(nextConfig && nextConfig.visible ? 'ready' : 'unavailable');
   }, []);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void loadConfig(controller.signal);
+  const ensureConfigLoaded = useCallback(() => {
+    if (configRequestedRef.current) return;
+    configRequestedRef.current = true;
+    void loadConfig();
+  }, [loadConfig]);
 
+  useEffect(() => {
     const supabase = getSupabaseClient();
-    const authSub = supabase?.auth.onAuthStateChange(() => {
+    const authSub = supabase?.auth.onAuthStateChange((event) => {
+      if (event === 'INITIAL_SESSION' || !configRequestedRef.current) return;
       void loadConfig();
     });
 
     return () => {
-      controller.abort();
       authSub?.data.subscription.unsubscribe();
     };
   }, [loadConfig]);
@@ -105,6 +110,7 @@ export function ChatWidget() {
   }, []);
 
   const openPanel = useCallback(() => {
+    ensureConfigLoaded();
     if (closeTimerRef.current !== null) {
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
@@ -117,7 +123,7 @@ export function ChatWidget() {
     } catch {
       // Ignore storage access errors
     }
-  }, [computeLauncherOrigin]);
+  }, [computeLauncherOrigin, ensureConfigLoaded]);
 
   const closePanel = useCallback(() => {
     if (panelState === 'closed' || panelState === 'closing') return;
@@ -150,7 +156,7 @@ export function ChatWidget() {
       {showPanel && (
         <ChatPanel
           config={effectiveConfig}
-          isLoadingConfig={configStatus === 'loading'}
+          isLoadingConfig={configStatus === 'idle' || configStatus === 'loading'}
           isUnavailable={configStatus === 'unavailable'}
           messages={messages}
           isStreaming={isStreaming}
@@ -174,8 +180,8 @@ export function ChatWidget() {
             aria-hidden="true"
             className={`relative z-10 pointer-events-none hidden sm:inline-flex items-center rounded-[10px] border px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] backdrop-blur-md transition-opacity duration-[var(--dur-base)] ease-[var(--ease-out)] ${
               isNight
-                ? 'border-[#B34FFF]/45 bg-[#010102]/94 text-[#F4F1EA] shadow-[0_8px_24px_rgba(1,1,2,0.55)]'
-                : 'border-[#010102]/25 bg-[#010102]/94 text-[#F4F1EA] shadow-[0_8px_20px_rgba(1,1,2,0.18)]'
+                ? 'border-[var(--border-dark-strong)] bg-[#050609]/94 text-[var(--off-white)] shadow-[0_8px_24px_rgba(0,0,0,0.55)]'
+                : 'border-[var(--border-strong)] bg-[#0B0C0F]/94 text-[var(--off-white)] shadow-[0_8px_20px_rgba(11,12,15,0.18)]'
             }`}
           >
             Ask DF.
@@ -194,10 +200,10 @@ export function ChatWidget() {
               ? `Close ${effectiveConfig.assistantName}`
               : `Open ${effectiveConfig.assistantName}`
           }
-          className={`pointer-events-auto relative z-10 inline-flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-[12px] border backdrop-blur-md cursor-pointer transition-[background-color,border-color,box-shadow,translate,opacity] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-4 ${
+          className={`pointer-events-auto relative z-10 inline-flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-[12px] border backdrop-blur-md cursor-pointer transition-[background-color,border-color,box-shadow,translate,opacity] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-4 ${
             isNight
-              ? 'border-[#B34FFF]/55 bg-[#0E0E13]/96 text-[#F4F1EA] shadow-[inset_0_1px_0_rgba(244,241,234,0.16),0_12px_32px_rgba(1,1,2,0.72),0_0_18px_rgba(179,79,255,0.22)] hover:border-[#E23389]/85 hover:bg-[#010102]'
-              : 'border-[#B34FFF]/60 bg-[#010102]/96 text-[#F4F1EA] shadow-[inset_0_1px_0_rgba(244,241,234,0.18),0_10px_28px_rgba(1,1,2,0.24)] hover:border-[#E23389] hover:bg-[#010102]'
+              ? 'border-[var(--border-dark-strong)] bg-[#11141E]/96 text-[var(--off-white)] shadow-[inset_0_1px_0_rgba(244,241,234,0.16),0_12px_32px_rgba(0,0,0,0.72),0_0_22px_rgba(179,79,255,0.20)] hover:border-[var(--violet)] hover:bg-[#050609]'
+              : 'border-[var(--near-black)]/30 bg-[#0B0C0F]/96 text-[var(--off-white)] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_28px_rgba(11,12,15,0.22)] hover:border-[var(--electric-blue)] hover:bg-[#050609]'
           }`}
         >
           {isExpanded ? (

@@ -234,7 +234,7 @@ export function IntelligenceFramework() {
       <div className={isScrubbing ? 'lg:sticky lg:top-[84px] space-y-5' : 'space-y-6'}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--violet)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
               THE DF. INTELLIGENCE FRAMEWORK™
             </p>
             <h2 className="mt-1.5 max-w-2xl text-lg font-semibold text-[var(--off-white)]">
@@ -263,9 +263,9 @@ export function IntelligenceFramework() {
           <svg className="w-full h-5 overflow-visible" viewBox="0 0 800 20" preserveAspectRatio="none">
             <defs>
               <linearGradient id="df-rail-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#0057FF" />
-                <stop offset="52%" stopColor="#B34FFF" />
-                <stop offset="100%" stopColor="#E23389" />
+                <stop offset="0%" stopColor="#B34FFF" />
+                <stop offset="52%" stopColor="#5C92FF" />
+                <stop offset="100%" stopColor="#F4F1EA" />
               </linearGradient>
             </defs>
             <line
@@ -273,7 +273,7 @@ export function IntelligenceFramework() {
               y1="10"
               x2="700"
               y2="10"
-              stroke="rgba(179,79,255,0.20)"
+              stroke="rgba(216,220,227,0.22)"
               strokeWidth="2"
             />
             <line
@@ -295,7 +295,7 @@ export function IntelligenceFramework() {
                   cx={cx}
                   cy="10"
                   r={isCurr ? 5 : 3.5}
-                  fill={isCurr ? '#E23389' : isPast ? '#B34FFF' : 'rgba(244,241,234,0.34)'}
+                  fill={isCurr ? '#C992FF' : isPast ? '#5C92FF' : 'rgba(244,241,234,0.34)'}
                   fillOpacity={isCurr ? 1 : isPast ? 0.85 : 0.45}
                 />
               );
@@ -308,7 +308,7 @@ export function IntelligenceFramework() {
                   cy="10"
                   r={cometBurst ? 13 : 8}
                   fill="#B34FFF"
-                  fillOpacity={cometBurst ? 0.42 : 0.22}
+                  fillOpacity={cometBurst ? 0.46 : 0.24}
                   style={{ transition: 'r 260ms ease, fill-opacity 260ms ease' }}
                 />
                 <circle
@@ -316,7 +316,7 @@ export function IntelligenceFramework() {
                   cx="172"
                   cy="10"
                   r="4"
-                  fill="#E23389"
+                  fill="#F4F1EA"
                 />
               </>
             )}
@@ -346,9 +346,9 @@ export function IntelligenceFramework() {
                 data-spotlight=""
                 className={`group relative text-left p-4 sm:p-5 df-interactive df-glass-dark transition-opacity duration-[var(--dur-fast)] ease-[var(--ease-out)] ${
                   isActive
-                    ? 'border-[var(--magenta)] bg-[color-mix(in_srgb,var(--violet)_16%,var(--near-black))] opacity-100 shadow-[0_0_26px_rgba(179,79,255,0.24)]'
+                    ? 'border-[var(--violet)] bg-[rgba(179,79,255,0.12)] opacity-100 shadow-[0_0_26px_rgba(179,79,255,0.22)]'
                     : isCompleted
-                      ? 'opacity-82 hover:opacity-100 border-[var(--violet)]/45'
+                      ? 'opacity-82 hover:opacity-100 border-[var(--eyebrow-blue)]/45'
                       : 'opacity-55 hover:opacity-90'
                 }`}
               >
@@ -356,9 +356,9 @@ export function IntelligenceFramework() {
                   <span
                     className={
                       isActive
-                        ? 'text-[var(--magenta)]'
+                        ? 'text-[var(--eyebrow-accent)]'
                         : isCompleted
-                          ? 'text-[var(--violet)]'
+                          ? 'text-[var(--eyebrow-blue)]'
                           : 'text-[var(--on-dark-subtle)]'
                     }
                   >
@@ -369,7 +369,7 @@ export function IntelligenceFramework() {
                       isActive
                         ? 'df-gradient-accent'
                         : isCompleted
-                          ? 'bg-[var(--violet)]/70'
+                          ? 'bg-[var(--eyebrow-blue)]/75'
                           : 'bg-[var(--on-dark-subtle)]/30'
                     }`}
                     aria-hidden="true"
@@ -402,7 +402,7 @@ export function IntelligenceFramework() {
             key={current.id}
             className="df-panel-crossfade space-y-1.5 max-w-2xl"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--violet)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
               Stage {activeIndex + 1} · {current.label}
             </p>
             <h3 className="text-xl sm:text-2xl font-bold text-[var(--off-white)]">
@@ -426,7 +426,7 @@ export function IntelligenceFramework() {
             <button
               type="button"
               onClick={() => selectStage((activeIndex + 1) % INTELLIGENCE_STAGES.length)}
-              className="min-h-[44px] rounded-[10px] px-4 py-2 df-gradient-accent text-xs font-bold text-[var(--near-black)] df-interactive cursor-pointer"
+              className="min-h-[44px] rounded-[10px] px-4 py-2 df-gradient-accent text-xs font-bold text-[var(--off-white)] df-interactive cursor-pointer"
             >
               Next Stage
             </button>

@@ -44,8 +44,8 @@ interface ChatPanelProps {
 
 const ASSISTANT_SURFACE_VARS: CSSProperties = {
   '--text-primary': '#F4F1EA',
-  '--text-muted': 'rgba(244, 241, 234, 0.82)',
-  '--link-accent': '#E23389',
+  '--text-muted': 'rgba(244, 241, 234, 0.80)',
+  '--link-accent': '#C992FF',
 } as CSSProperties;
 
 export function ChatPanel({
@@ -226,15 +226,15 @@ export function ChatPanel({
         style={panelStyle}
         className={`fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-24 sm:right-6 z-[65] flex h-[min(86dvh,640px)] sm:h-[580px] sm:max-h-[calc(100dvh-7.5rem)] w-full sm:w-[400px] sm:max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl border backdrop-blur-xl outline-none transition-colors duration-[var(--dur-base)] ${
           isNight
-            ? 'border-[#B34FFF]/35 bg-[#010102]/96 text-[#F4F1EA] shadow-[0_24px_64px_rgba(1,1,2,0.82),0_0_24px_rgba(179,79,255,0.12)]'
-            : 'border-[#010102]/18 bg-[#F4F1EA]/98 text-[#010102] shadow-[0_24px_60px_rgba(1,1,2,0.22)]'
+            ? 'border-[var(--border-dark-strong)] bg-[#050609]/96 text-[#F4F1EA] shadow-[0_24px_64px_rgba(0,0,0,0.82),0_0_26px_rgba(179,79,255,0.12)]'
+            : 'border-[#0B0C0F]/18 bg-[#F4F1EA]/98 text-[#0B0C0F] shadow-[0_24px_60px_rgba(11,12,15,0.20)]'
         } ${isClosing ? 'df-chat-panel-exit' : 'df-chat-panel-enter'}`}
       >
         {/* Faint edge glass highlight sweep on reveal */}
         {!isClosing && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-1/2 z-30 bg-gradient-to-r from-transparent via-[#B34FFF]/18 to-transparent df-chat-sweep"
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/2 z-30 bg-gradient-to-r from-transparent via-white/15 to-transparent df-chat-sweep"
           />
         )}
 
@@ -245,7 +245,7 @@ export function ChatPanel({
         >
           <span
             className={`h-1 w-10 rounded-full ${
-              isNight ? 'bg-[#B34FFF]/45' : 'bg-[#010102]/20'
+              isNight ? 'bg-[#D8DCE3]/35' : 'bg-[#0B0C0F]/20'
             }`}
           />
         </div>
@@ -254,8 +254,8 @@ export function ChatPanel({
         <header
           className={`flex items-center justify-between gap-2 border-b px-4 pt-2.5 sm:pt-3 pb-3 shrink-0 ${
             isNight
-              ? 'border-[#F4F1EA]/15 bg-[#0E0E13]/90'
-              : 'border-[#010102]/12 bg-[#FAF8F4]/92'
+              ? 'border-[#F4F1EA]/14 bg-[#0B0D14]/90'
+              : 'border-[#0B0C0F]/12 bg-[#FAF8F4]/94'
           }`}
         >
           <div className="min-w-0">
@@ -269,14 +269,14 @@ export function ChatPanel({
               <span
                 className={`shrink-0 border px-1.5 py-0.5 text-xs font-bold uppercase tracking-[0.08em] ${
                   isNight
-                    ? 'border-[#B34FFF]/50 bg-[#010102]/70 text-[#E23389]'
-                    : 'border-[#0057FF]/35 bg-[#F4F1EA] text-[#0057FF]'
+                    ? 'border-[var(--violet)]/45 bg-[#050609]/80 text-[#C992FF]'
+                    : 'border-[#892CE0]/35 bg-[#F4F1EA] text-[#892CE0]'
                 }`}
               >
                 AI
               </span>
               {config.mode === 'admin_preview' && (
-                <span className="shrink-0 border border-[var(--violet)] px-1.5 py-0.5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]">
+                <span className="shrink-0 border border-[var(--accent)] px-1.5 py-0.5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]">
                   Preview
                 </span>
               )}
@@ -294,8 +294,8 @@ export function ChatPanel({
                 aria-label="Start a new chat"
                 className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-[10px] border px-2.5 text-xs font-bold uppercase tracking-[0.08em] cursor-pointer transition-colors duration-[var(--dur-fast)] ${
                   isNight
-                    ? 'border-[#F4F1EA]/28 text-[#F4F1EA] hover:border-[#B34FFF] hover:bg-white/5'
-                    : 'border-[#010102]/20 text-[#010102] hover:border-[#0057FF] hover:bg-black/5'
+                    ? 'border-[#F4F1EA]/28 text-[#F4F1EA] hover:border-[#C992FF] hover:bg-white/5'
+                    : 'border-[#0B0C0F]/20 text-[#0B0C0F] hover:border-[#0057FF] hover:bg-black/5'
                 }`}
               >
                 <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
@@ -309,8 +309,8 @@ export function ChatPanel({
               title="Minimize"
               className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-transparent text-[var(--text-primary)] cursor-pointer transition-colors duration-[var(--dur-fast)] ${
                 isNight
-                  ? 'hover:bg-white/8 hover:border-[#B34FFF]/35'
-                  : 'hover:bg-black/6 hover:border-[#010102]/15'
+                  ? 'hover:bg-white/8 hover:border-[#D8DCE3]/35'
+                  : 'hover:bg-black/6 hover:border-[#0B0C0F]/15'
               }`}
             >
               <Minus aria-hidden="true" className="h-4 w-4" />
@@ -322,8 +322,8 @@ export function ChatPanel({
               title="Close"
               className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-transparent text-[var(--text-primary)] cursor-pointer transition-colors duration-[var(--dur-fast)] ${
                 isNight
-                  ? 'hover:bg-white/8 hover:border-[#E23389]/35'
-                  : 'hover:bg-black/6 hover:border-[#010102]/15'
+                  ? 'hover:bg-white/8 hover:border-[#D8DCE3]/35'
+                  : 'hover:bg-black/6 hover:border-[#0B0C0F]/15'
               }`}
             >
               <X aria-hidden="true" className="h-4 w-4" />
@@ -347,7 +347,7 @@ export function ChatPanel({
               <div className="space-y-3">
                 <div
                   style={ASSISTANT_SURFACE_VARS}
-                  className="max-w-[85%] rounded-2xl rounded-bl-sm border border-[#B34FFF]/30 bg-[#0E0E13] px-4 py-3 text-sm text-[#F4F1EA]"
+                  className="max-w-[85%] rounded-2xl rounded-bl-sm border border-[var(--border-dark-strong)] bg-[#0B0D14] px-4 py-3 text-sm text-[#F4F1EA]"
                 >
                   Checking assistant availability...
                 </div>
@@ -356,9 +356,9 @@ export function ChatPanel({
               <div className="space-y-4">
                 <div
                   style={ASSISTANT_SURFACE_VARS}
-                  className="rounded-xl border border-[#B34FFF]/35 bg-[#0E0E13] p-4 text-[#F4F1EA] space-y-2"
+                  className="rounded-xl border border-[var(--border-dark-strong)] bg-[#0B0D14] p-4 text-[#F4F1EA] space-y-2"
                 >
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#E23389]">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#CC98FF]">
                     Live Assistant Offline in This Session
                   </p>
                   <h3 className="text-base font-extrabold tracking-tight text-[#F4F1EA]">
@@ -416,8 +416,8 @@ export function ChatPanel({
                   onClick={onClose}
                   className={`flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[11px] px-5 py-2.5 text-sm font-bold tracking-tight transition-colors ${
                     isNight
-                      ? 'df-gradient-accent text-[#010102] hover:brightness-105'
-                      : 'bg-[#010102] text-[#F4F1EA] hover:bg-[#0057FF]'
+                      ? 'df-gradient-accent text-[#F4F1EA] hover:brightness-105'
+                      : 'bg-[#0B0C0F] text-[#F4F1EA] hover:bg-[#0057FF]'
                   }`}
                 >
                   <span>Contact the Digital Field. team</span>
@@ -428,7 +428,7 @@ export function ChatPanel({
               <div className="space-y-4">
                 <div
                   style={ASSISTANT_SURFACE_VARS}
-                  className="max-w-[88%] rounded-2xl rounded-bl-sm border border-[#B34FFF]/32 bg-[#0E0E13] px-4 py-3 text-[15px] leading-relaxed text-[#F4F1EA]"
+                  className="max-w-[88%] rounded-2xl rounded-bl-sm border border-[var(--border-dark-strong)] bg-[#0B0D14] px-4 py-3 text-[15px] leading-relaxed text-[#F4F1EA]"
                 >
                   {config.welcomeMessage}
                 </div>
@@ -455,8 +455,8 @@ export function ChatPanel({
                           onKeyDown={(e) => handleSuggestionKeyDown(idx, e)}
                           className={`min-h-[44px] rounded-[10px] border px-3.5 py-2.5 text-left text-[13.5px] font-semibold cursor-pointer transition-colors duration-[var(--dur-fast)] ${
                             isNight
-                              ? 'border-[#F4F1EA]/20 bg-[#0E0E13]/88 text-[#F4F1EA] hover:border-[#B34FFF] hover:bg-[#0E0E13]'
-                              : 'border-[#010102]/18 bg-[#FAF8F4] text-[#010102] hover:border-[#0057FF] hover:bg-white'
+                              ? 'border-[#F4F1EA]/20 bg-[#0B0D14]/88 text-[#F4F1EA] hover:border-[#C992FF] hover:bg-[#11141E]'
+                              : 'border-[#0B0C0F]/18 bg-[#FAF8F4] text-[#0B0C0F] hover:border-[#0057FF] hover:bg-white'
                           }`}
                         >
                           {q}
@@ -483,7 +483,13 @@ export function ChatPanel({
                       </span>
 
                       {isUser ? (
-                        <div className="max-w-[88%] rounded-2xl rounded-br-sm border border-[#B34FFF]/40 df-gradient-accent px-4 py-2.5 text-[15px] leading-relaxed text-[#010102] shadow-sm">
+                        <div
+                          className={`max-w-[88%] rounded-2xl rounded-br-sm border px-4 py-2.5 text-[15px] leading-relaxed shadow-sm ${
+                            isNight
+                              ? 'border-[#F4F1EA]/30 df-gradient-accent text-[#F4F1EA]'
+                              : 'border-[#0B0C0F] bg-[#0B0C0F] text-[#F4F1EA]'
+                          }`}
+                        >
                           <p className="whitespace-pre-wrap break-words font-semibold">
                             {msg.content}
                           </p>
@@ -491,7 +497,7 @@ export function ChatPanel({
                       ) : (
                         <div
                           style={ASSISTANT_SURFACE_VARS}
-                          className="max-w-[88%] rounded-2xl rounded-bl-sm border border-[#B34FFF]/30 bg-[#0E0E13] px-4 py-3 text-[#F4F1EA]"
+                          className="max-w-[88%] rounded-2xl rounded-bl-sm border border-[var(--border-dark-strong)] bg-[#0B0D14] px-4 py-3 text-[#F4F1EA]"
                         >
                           {msg.content ? (
                             <div className="[&>div]:!text-[15px] sm:[&>div]:!text-[15.5px] [&>div]:!leading-relaxed">
@@ -506,7 +512,7 @@ export function ChatPanel({
                               className="inline-flex items-center gap-1.5 py-1"
                             >
                               <span className="df-chat-droplet h-2 w-2 rounded-full bg-[#B34FFF]" />
-                              <span className="df-chat-droplet df-chat-droplet-2 h-2 w-2 rounded-full bg-[#E23389]" />
+                              <span className="df-chat-droplet df-chat-droplet-2 h-2 w-2 rounded-full bg-[#C992FF]" />
                               <span className="df-chat-droplet df-chat-droplet-3 h-2 w-2 rounded-full bg-[#0057FF]" />
                             </div>
                           )}
@@ -555,7 +561,7 @@ export function ChatPanel({
               <button
                 type="button"
                 onClick={jumpToLatest}
-                className="pointer-events-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-[#B34FFF]/55 bg-[#0E0E13]/94 px-4 py-1 text-xs font-bold text-[#F4F1EA] shadow-lg backdrop-blur-md hover:border-[#E23389] cursor-pointer transition-colors duration-[var(--dur-fast)]"
+                className="pointer-events-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-[var(--border-dark-strong)] bg-[#0B0D14]/94 px-4 py-1 text-xs font-bold text-[#F4F1EA] shadow-lg backdrop-blur-md hover:border-[#C992FF] cursor-pointer transition-colors duration-[var(--dur-fast)]"
               >
                 <ArrowDown aria-hidden="true" className="h-3.5 w-3.5" />
                 <span>Jump to latest</span>
@@ -569,8 +575,8 @@ export function ChatPanel({
           data-testid="df-chat-composer"
           className={`relative border-t px-3.5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2 shrink-0 ${
             isNight
-              ? 'border-[#F4F1EA]/15 bg-[#0E0E13]/94'
-              : 'border-[#010102]/14 bg-[#FAF8F4]/95'
+              ? 'border-[#F4F1EA]/14 bg-[#0B0D14]/94'
+              : 'border-[#0B0C0F]/14 bg-[#FAF8F4]/95'
           }`}
         >
           <div className="flex items-end gap-2">
@@ -608,7 +614,7 @@ export function ChatPanel({
                 type="button"
                 onClick={onStop}
                 aria-label="Stop generating response"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[#E23389]/65 bg-[#0E0E13] text-[#F4F1EA] cursor-pointer hover:border-[#B34FFF]"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-dark-strong)] bg-[#0B0D14] text-[#F4F1EA] cursor-pointer hover:border-[#C992FF]"
               >
                 <Square aria-hidden="true" className="h-3.5 w-3.5 fill-current" />
               </button>
@@ -618,7 +624,11 @@ export function ChatPanel({
                 onClick={handleSubmit}
                 disabled={isUnavailable || isLoadingConfig || !draft.trim()}
                 aria-label="Send message"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[rgba(244,241,234,0.3)] df-gradient-accent text-[#010102] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed transition-opacity duration-[var(--dur-fast)]"
+                className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed transition-opacity duration-[var(--dur-fast)] ${
+                  isNight
+                    ? 'border-[rgba(244,241,234,0.3)] df-gradient-accent text-[#F4F1EA]'
+                    : 'border-[#0B0C0F] bg-[#0B0C0F] text-[#F4F1EA]'
+                }`}
               >
                 <Send aria-hidden="true" className="h-4 w-4" />
               </button>
@@ -669,8 +679,8 @@ export function ChatPanel({
               role="note"
               className={`absolute bottom-full left-3.5 right-3.5 mb-2 rounded-xl border p-3 text-xs leading-relaxed shadow-xl backdrop-blur-md z-30 ${
                 isNight
-                  ? 'border-[#B34FFF]/35 bg-[#0E0E13]/98 text-[#F4F1EA]'
-                  : 'border-[#010102]/20 bg-[#FAF8F4]/98 text-[#010102]'
+                  ? 'border-[var(--border-dark-strong)] bg-[#0B0D14]/98 text-[#F4F1EA]'
+                  : 'border-[#0B0C0F]/20 bg-[#FAF8F4]/98 text-[#0B0C0F]'
               }`}
             >
               <div className="flex items-start justify-between gap-2">

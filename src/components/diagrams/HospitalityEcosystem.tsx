@@ -29,7 +29,7 @@ export function HospitalityEcosystem() {
           onClick={() => setSelectedDimension('all')}
           className={`min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] border df-interactive cursor-pointer ${
             selectedDimension === 'all'
-              ? 'df-gradient-accent text-[var(--near-black)] border-transparent'
+              ? 'df-gradient-accent text-[var(--off-white)] border-transparent'
               : 'border-[var(--border-dark-strong)] text-[var(--off-white)]/85 hover:border-[var(--violet)]'
           }`}
         >
@@ -47,7 +47,7 @@ export function HospitalityEcosystem() {
             }}
             className={`min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] border df-interactive cursor-pointer ${
               selectedDimension === dim.id
-                ? 'df-gradient-accent text-[var(--near-black)] border-transparent'
+                ? 'df-gradient-accent text-[var(--off-white)] border-transparent'
                 : 'border-[var(--border-dark-strong)] text-[var(--off-white)]/85 hover:border-[var(--violet)]'
             }`}
           >
@@ -62,7 +62,7 @@ export function HospitalityEcosystem() {
           {/* Core Banner */}
           <div className="flex items-center justify-between border-b border-[var(--border-dark)] pb-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--violet)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
                 Central Core
               </p>
               <p className="text-lg font-extrabold text-[var(--off-white)]">
@@ -90,7 +90,7 @@ export function HospitalityEcosystem() {
                   data-spotlight=""
                   className={`p-3.5 text-left border min-h-[76px] flex flex-col justify-between df-interactive ${
                     isSelected
-                      ? 'border-[var(--magenta)] bg-[color-mix(in_srgb,var(--violet)_16%,var(--near-black))] text-[var(--off-white)] shadow-[0_0_20px_rgba(179,79,255,0.2)]'
+                      ? 'border-[var(--violet)] bg-[rgba(179,79,255,0.12)] text-[var(--off-white)] shadow-[0_0_20px_rgba(179,79,255,0.22)]'
                       : matchesDimension
                         ? 'border-[var(--border-dark-strong)] bg-[var(--near-black)]/65 text-[var(--off-white)] hover:border-[var(--violet)]'
                         : 'border-[var(--border-dark)] bg-[var(--near-black)]/35 text-[var(--off-white)]/40'
@@ -98,7 +98,7 @@ export function HospitalityEcosystem() {
                 >
                   <span
                     className={`text-[12px] font-semibold uppercase tracking-[0.14em] ${
-                      isSelected ? 'text-[var(--magenta)]' : 'text-[var(--violet)]'
+                      isSelected ? 'text-[var(--eyebrow-accent)]' : 'text-[var(--eyebrow-blue)]'
                     }`}
                   >
                     {dimensionTitleMap[tp.dimension]}
@@ -115,7 +115,7 @@ export function HospitalityEcosystem() {
           aria-live="polite"
           className="lg:col-span-4 df-glass-dark p-6 sm:p-7 space-y-4"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--magenta)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
             {dimensionTitleMap[selectedTouchpoint.dimension]} Dimension
           </p>
           <h3 className="text-2xl font-extrabold text-[var(--off-white)]">

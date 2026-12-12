@@ -14,15 +14,15 @@ interface HeroEcosystemCanvasProps {
 }
 
 const NODE_GROUP_COLORS_NIGHT = [
-  0xb34fff, 0xb34fff, 0xb34fff, // Objectives, Brand, Content -> Official Violet
-  0x0057ff, 0x0057ff, 0x0057ff, 0x0057ff, // Search, Media, Web, CX -> Electric Blue
-  0xe23389, 0xe23389, 0xe23389, // Data, Intelligence, Commercial -> Official Magenta
+  0xb34fff, 0xb34fff, 0xb34fff, // Objectives, Brand, Content -> DF Violet
+  0x5c92ff, 0x5c92ff, 0x5c92ff, 0x5c92ff, // Search, Media, Web, CX -> Electric Blue
+  0xf4f1ea, 0xf4f1ea, 0xf4f1ea, // Data, Intelligence, Commercial -> Off-White
 ];
 
 const NODE_GROUP_COLORS_DAY = [
-  0x9a36eb, 0x9a36eb, 0x9a36eb, // Calibrated deep Violet on #F4F1EA
-  0x0057ff, 0x0057ff, 0x0057ff, 0x0057ff, // Electric Blue
-  0xd42279, 0xd42279, 0xd42279, // Calibrated Magenta on #F4F1EA
+  0x892ce0, 0x892ce0, 0x892ce0, // Objectives, Brand, Content -> Deep Violet
+  0x0057ff, 0x0057ff, 0x0057ff, 0x0057ff, // Search, Media, Web, CX -> Electric Blue
+  0x11141e, 0x11141e, 0x11141e, // Data, Intelligence, Commercial -> Obsidian Ink
 ];
 
 function createHaloTexture(colorHex: string, softAlpha: number): THREE.CanvasTexture {
@@ -167,7 +167,7 @@ export default function HeroEcosystemCanvas({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const fogNight = new THREE.FogExp2(0x010102, 0.042);
+    const fogNight = new THREE.FogExp2(0x050609, 0.042);
     const fogDay = new THREE.FogExp2(0xf4f1ea, 0.028);
     scene.fog = themeRef.current === 'night' ? fogNight : fogDay;
 
@@ -196,23 +196,23 @@ export default function HeroEcosystemCanvas({
       pmrem.dispose();
       disposables.push(envTarget);
     } else {
-      const hemi = new THREE.HemisphereLight(0xf4f1ea, 0x0e0e13, 1.3);
+      const hemi = new THREE.HemisphereLight(0xf4f1ea, 0x050609, 1.3);
       scene.add(hemi);
     }
 
-    // Official Digital Field brand lighting rig
-    const ambientLight = new THREE.AmbientLight(0xf4f1ea, 0.4);
+    // Digital Field Violet + Electric Blue Day/Night lighting rig
+    const ambientLight = new THREE.AmbientLight(0xf4f1ea, 0.44);
     scene.add(ambientLight);
-    const keyLight = new THREE.DirectionalLight(0xf4f1ea, 1.8);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
     keyLight.position.set(4.5, 5.2, 6);
     scene.add(keyLight);
-    const violetRim = new THREE.PointLight(0xb34fff, 30, 18, 1.5);
-    violetRim.position.set(-4.5, -2.5, 2.5);
-    scene.add(violetRim);
-    const magentaRim = new THREE.PointLight(0xe23389, 32, 18, 1.5);
-    magentaRim.position.set(4.2, -1.8, 2.8);
-    scene.add(magentaRim);
-    const blueKicker = new THREE.DirectionalLight(0x0057ff, 1.55);
+    const silverRim = new THREE.PointLight(0xb34fff, 30, 18, 1.5);
+    silverRim.position.set(-4.5, -2.5, 2.5);
+    scene.add(silverRim);
+    const steelRim = new THREE.PointLight(0x4084ff, 28, 18, 1.5);
+    steelRim.position.set(4.2, -1.8, 2.8);
+    scene.add(steelRim);
+    const blueKicker = new THREE.DirectionalLight(0x0057ff, 1.4);
     blueKicker.position.set(-3.2, 4.2, -2.5);
     scene.add(blueKicker);
 
@@ -227,27 +227,26 @@ export default function HeroEcosystemCanvas({
     dotGroup.scale.setScalar(1.58);
     constellation.add(dotGroup);
 
-    const coreHaloTex = createHaloTexture('rgba(226, 51, 137, 1)', 0.44);
+    const coreHaloTex = createHaloTexture('rgba(179, 79, 255, 1)', 0.44);
     const coreHaloMat = new THREE.SpriteMaterial({
       map: coreHaloTex,
+      color: themeRef.current === 'night' ? 0xb34fff : 0x892ce0,
       transparent: true,
-      opacity: 0.62,
+      opacity: 0.58,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
     const coreHalo = new THREE.Sprite(coreHaloMat);
-    coreHalo.scale.set(2.1, 2.1, 1);
+    coreHalo.scale.set(2.15, 2.15, 1);
     constellation.add(coreHalo);
     disposables.push(coreHaloTex, coreHaloMat);
 
-    // Node slanted shard geometry & group halo textures
+    // Node slanted shard geometry & neutral halo base texture (tinted dynamically per node/theme)
     const shardGeom = createSlantedShardGeometry();
     disposables.push(shardGeom);
 
-    const haloVioletTex = createHaloTexture('rgba(179, 79, 255, 1)', 0.42);
-    const haloBlueTex = createHaloTexture('rgba(0, 87, 255, 1)', 0.4);
-    const haloMagentaTex = createHaloTexture('rgba(226, 51, 137, 1)', 0.44);
-    disposables.push(haloVioletTex, haloBlueTex, haloMagentaTex);
+    const haloNeutralTex = createHaloTexture('rgba(255, 255, 255, 1)', 0.42);
+    disposables.push(haloNeutralTex);
 
     interface NodeSceneItem {
       pivot: THREE.Group;
@@ -301,11 +300,11 @@ export default function HeroEcosystemCanvas({
       const mesh = new THREE.Mesh(shardGeom, mat);
       mesh.rotation.y = -angle * 0.35;
 
-      const haloTex = i < 3 ? haloVioletTex : i < 7 ? haloBlueTex : haloMagentaTex;
       const haloMat = new THREE.SpriteMaterial({
-        map: haloTex,
+        map: haloNeutralTex,
+        color: colorHex,
         transparent: true,
-        opacity: 0.56,
+        opacity: 0.48,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
       });
@@ -354,9 +353,9 @@ export default function HeroEcosystemCanvas({
       const pts = curve.getPoints(28);
       const geom = new THREE.BufferGeometry().setFromPoints(pts);
       const mat = new THREE.LineBasicMaterial({
-        color: isFeedback ? 0xe23389 : 0xb34fff,
+        color: isFeedback ? 0xb34fff : 0x5c92ff,
         transparent: true,
-        opacity: isFeedback ? 0.44 : 0.3,
+        opacity: isFeedback ? 0.48 : 0.34,
       });
       const line = new THREE.Line(geom, mat);
       constellation.add(line);
@@ -424,11 +423,11 @@ export default function HeroEcosystemCanvas({
     }
 
     const pulseInstanced = new THREE.InstancedMesh(pulseGeom, pulseMat, pulseAgents.length);
-    const cViolet = new THREE.Color(0xb34fff);
-    const cBlue = new THREE.Color(0x0057ff);
-    const cMagenta = new THREE.Color(0xe23389);
+    const cSilver = new THREE.Color(0xb34fff);
+    const cSteel = new THREE.Color(0x5c92ff);
+    const cPewter = new THREE.Color(0xf4f1ea);
     for (let i = 0; i < pulseAgents.length; i++) {
-      const col = i < 3 ? cViolet : i < 7 ? cBlue : cMagenta;
+      const col = i < 3 ? cSilver : i < 7 ? cSteel : cPewter;
       pulseInstanced.setColorAt(i, col);
     }
     if (pulseInstanced.instanceColor) pulseInstanced.instanceColor.needsUpdate = true;
@@ -443,7 +442,7 @@ export default function HeroEcosystemCanvas({
       dustPositions[i * 3] = (((i * 73) % 100) / 100 - 0.5) * 7.8;
       dustPositions[i * 3 + 1] = (((i * 41) % 100) / 100 - 0.5) * 6.4;
       dustPositions[i * 3 + 2] = -0.8 - ((i * 29) % 100) / 32;
-      const c = i % 3 === 0 ? cViolet : i % 3 === 1 ? cMagenta : new THREE.Color(0xf4f1ea);
+      const c = i % 3 === 0 ? cSteel : i % 3 === 1 ? cPewter : cSilver;
       dustColors[i * 3] = c.r;
       dustColors[i * 3 + 1] = c.g;
       dustColors[i * 3 + 2] = c.b;
@@ -490,21 +489,27 @@ export default function HeroEcosystemCanvas({
       const isNight = activeTheme === 'night';
 
       scene.fog = isNight ? fogNight : fogDay;
-      renderer.toneMappingExposure = isNight ? 1.28 : 1.15;
+      renderer.toneMappingExposure = isNight ? 1.26 : 1.12;
       ambientLight.intensity = isNight ? 0.42 : 0.85;
-      keyLight.intensity = isNight ? 1.75 : 2.3;
-      violetRim.intensity = isNight ? 32 : 16;
-      magentaRim.intensity = isNight ? 36 : 18;
-      blueKicker.intensity = isNight ? 1.7 : 1.15;
+      keyLight.intensity = isNight ? 1.8 : 2.3;
+      silverRim.color.setHex(isNight ? 0xb34fff : 0x892ce0);
+      silverRim.intensity = isNight ? 30 : 16;
+      steelRim.color.setHex(isNight ? 0x4084ff : 0x0057ff);
+      steelRim.intensity = isNight ? 28 : 16;
+      blueKicker.color.setHex(isNight ? 0x4084ff : 0x0057ff);
+      blueKicker.intensity = isNight ? 1.5 : 1.15;
 
-      dotMaterial.emissiveIntensity = isNight ? 0.62 : 0.28;
+      dotMaterial.color.setHex(0xe23389);
+      dotMaterial.emissive.setHex(isNight ? 0xb34fff : 0x892ce0);
+      dotMaterial.emissiveIntensity = isNight ? 0.36 : 0.22;
+      coreHaloMat.color.setHex(isNight ? 0xb34fff : 0x892ce0);
       coreHaloMat.blending = isNight ? THREE.AdditiveBlending : THREE.NormalBlending;
-      coreHaloMat.opacity = isNight ? 0.72 : 0.36;
+      coreHaloMat.opacity = isNight ? 0.64 : 0.32;
 
       pulseMat.blending = isNight ? THREE.AdditiveBlending : THREE.NormalBlending;
-      pulseMat.opacity = isNight ? 0.92 : 0.78;
+      pulseMat.opacity = isNight ? 0.92 : 0.8;
       dustMat.blending = isNight ? THREE.AdditiveBlending : THREE.NormalBlending;
-      dustMat.opacity = isNight ? 0.48 : 0.22;
+      dustMat.opacity = isNight ? 0.44 : 0.24;
 
       const palette = isNight ? NODE_GROUP_COLORS_NIGHT : NODE_GROUP_COLORS_DAY;
       for (let i = 0; i < nodeItems.length; i++) {
@@ -512,16 +517,26 @@ export default function HeroEcosystemCanvas({
         item.mat.color.setHex(palette[i]);
         item.mat.emissive.setHex(palette[i]);
         item.mat.emissiveIntensity = isNight ? 0.26 : 0.14;
+        item.haloMat.color.setHex(palette[i]);
         item.haloMat.blending = isNight ? THREE.AdditiveBlending : THREE.NormalBlending;
       }
 
+      const pulsePrimary = new THREE.Color(isNight ? 0xb34fff : 0x892ce0);
+      const pulseCobalt = new THREE.Color(isNight ? 0x5c92ff : 0x0057ff);
+      const pulseSecondary = new THREE.Color(isNight ? 0xf4f1ea : 0x11141e);
+      for (let i = 0; i < pulseAgents.length; i++) {
+        const col = i < 3 ? pulsePrimary : i < 7 ? pulseCobalt : pulseSecondary;
+        pulseInstanced.setColorAt(i, col);
+      }
+      if (pulseInstanced.instanceColor) pulseInstanced.instanceColor.needsUpdate = true;
+
       for (const cl of chainLinks) {
         cl.mat.color.setHex(
-          isNight ? (cl.toIdx === -1 ? 0xe23389 : 0xb34fff) : cl.toIdx === -1 ? 0xe23389 : 0x010102
+          isNight ? (cl.toIdx === -1 ? 0xb34fff : 0x5c92ff) : cl.toIdx === -1 ? 0x892ce0 : 0x0057ff
         );
       }
       for (const cl of coreLinks) {
-        cl.mat.color.setHex(isNight ? 0xf4f1ea : 0x010102);
+        cl.mat.color.setHex(isNight ? 0xf4f1ea : 0x11141e);
       }
     };
 

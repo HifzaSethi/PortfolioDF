@@ -2,22 +2,24 @@ import type { ReactNode } from 'react';
 
 interface TagProps {
   children: ReactNode;
-  accent?: 'violet' | 'magenta' | 'blue';
+  accent?: 'cobalt' | 'silver' | 'slate' | 'blue' | 'violet' | 'purple';
   tone?: 'light' | 'dark';
   className?: string;
 }
 
 export function Tag({ children, accent, tone = 'light', className = '' }: TagProps) {
   const accentBorder =
-    accent === 'violet'
+    accent === 'violet' || accent === 'purple'
       ? 'border-[var(--violet)]'
-      : accent === 'magenta'
-        ? 'border-[var(--magenta)]'
-        : accent === 'blue'
-          ? 'border-[var(--electric-blue)]'
-          : tone === 'dark'
-            ? 'border-[var(--border-dark-strong)]'
-            : 'border-[var(--border-strong)]';
+      : accent === 'silver'
+        ? 'border-[var(--silver)]'
+        : accent === 'slate'
+          ? 'border-[var(--slate-accent)]'
+          : accent === 'cobalt' || accent === 'blue'
+            ? 'border-[var(--electric-blue)]'
+            : tone === 'dark'
+              ? 'border-[var(--border-dark-strong)]'
+              : 'border-[var(--border-strong)]';
 
   const toneClass =
     tone === 'dark'

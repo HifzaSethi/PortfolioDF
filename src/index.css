@@ -3,12 +3,14 @@
 @import "./styles/globals.css";
 
 @theme {
+  --color-silver: #D8DCE3;
+  --color-platinum: #F4F1EA;
   --color-violet: #B34FFF;
   --color-magenta: #E23389;
   --color-electric-blue: #0057FF;
   --color-off-white: #F4F1EA;
   --color-near-black: #010102;
-  --color-charcoal: #0E0E13;
+  --color-charcoal: #0B0D14;
   --font-sans: 'Sora', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --text-xs: 0.8125rem;
 }
