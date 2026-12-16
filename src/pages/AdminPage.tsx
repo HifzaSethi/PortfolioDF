@@ -556,7 +556,7 @@ export default function AdminPage() {
   // Loading auth session check
   if (!authReady) {
     return (
-      <Section surface="off-white" className="py-16">
+      <Section surface="page" className="py-16">
         <Container className="max-w-md">
           <div className="df-card-surface p-6 text-center text-sm text-[var(--text-muted)]">
             Verifying admin session...
@@ -675,7 +675,7 @@ export default function AdminPage() {
   // Verifying admin table membership
   if (isAdmin === null) {
     return (
-      <Section surface="off-white" className="py-16">
+      <Section surface="page" className="py-16">
         <Container className="max-w-md">
           <div className="df-card-surface p-6 text-center text-sm text-[var(--text-muted)]">
             Checking administrator authorization...
@@ -688,7 +688,7 @@ export default function AdminPage() {
   // STATE 3: Signed in, but NOT in public.admins / app_metadata admin
   if (!isAdmin) {
     return (
-      <Section surface="off-white" className="py-12 sm:py-20">
+      <Section surface="page" className="py-12 sm:py-20">
         <Container className="max-w-xl space-y-6">
           <div className="df-card-surface p-5 sm:p-8 space-y-4">
             <div className="flex items-center gap-3 text-[var(--status-error)]">
@@ -724,7 +724,7 @@ export default function AdminPage() {
   const publishedPortfolioCount = portfolioItems.filter((item) => item.published).length;
 
   return (
-    <Section surface="off-white" className="py-8 sm:py-12">
+    <Section surface="page" className="py-8 sm:py-12">
       <Container className="space-y-6">
         {/* Top Bar */}
         <div className="df-card-surface p-4 sm:p-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -862,7 +862,7 @@ export default function AdminPage() {
                       <button
                         type="button"
                         onClick={() => requestAreaChange('ai_knowledge')}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 df-gradient-accent px-4 text-xs font-bold text-[var(--off-white)] cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 df-gradient-accent px-4 text-xs font-bold text-[var(--white)] cursor-pointer"
                       >
                         <span>Knowledge Base</span>
                         <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />

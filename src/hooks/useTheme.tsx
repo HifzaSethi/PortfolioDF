@@ -1,4 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+
+import { track } from '../lib/analytics';
 
 export type DfTheme = 'day' | 'night';
 
@@ -24,7 +27,7 @@ function syncThemeMeta(theme: DfTheme) {
   document.documentElement.setAttribute('data-theme', theme);
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) {
-    meta.content = theme === 'night' ? '#050609' : '#F4F1EA';
+    meta.content = theme === 'night' ? '#010102' : '#F4F1EA';
   }
 }
 
@@ -46,17 +49,66 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<DfTheme>(readInitialTheme);
 
   const setTheme = useCallback(
-    (next: DfTheme, _origin?: ThemeTransitionOrigin) => {
+    (next: DfTheme, origin?: ThemeTransitionOrigin) => {
+      if (next === theme) return;
+
+      track('theme_toggle', { theme: next });
+
       try {
         window.localStorage.setItem(STORAGE_KEY, next);
       } catch {
         // Ignore storage access errors
       }
 
+      if (typeof document === 'undefined' || typeof window === 'undefined') {
+        setThemeState(next);
+        return;
+      }
+
+      const prefersReduced =
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+      if (prefersReduced) {
+        syncThemeMeta(next);
+        setThemeState(next);
+        return;
+      }
+
+      const rootStyle = document.documentElement.style;
+      const vx = origin?.x ?? Math.round(window.innerWidth * 0.86);
+      const vy = origin?.y ?? 36;
+      const radius = Math.hypot(
+        Math.max(vx, window.innerWidth - vx),
+        Math.max(vy, window.innerHeight - vy)
+      );
+
+      rootStyle.setProperty('--theme-vt-x', `${vx}px`);
+      rootStyle.setProperty('--theme-vt-y', `${vy}px`);
+      rootStyle.setProperty('--theme-vt-r', `${Math.ceil(radius)}px`);
+
+      const docWithVt = document as Document & {
+        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+      };
+
+      if (typeof docWithVt.startViewTransition === 'function') {
+        docWithVt.startViewTransition(() => {
+          flushSync(() => {
+            syncThemeMeta(next);
+            setThemeState(next);
+          });
+        });
+        return;
+      }
+
+      // Crossfade fallback (~250ms via html/body CSS transitions)
+      document.documentElement.classList.add('df-theme-crossfade');
       syncThemeMeta(next);
       setThemeState(next);
+      window.setTimeout(() => {
+        document.documentElement.classList.remove('df-theme-crossfade');
+      }, 280);
     },
-    []
+    [theme]
   );
 
   const toggleTheme = useCallback(

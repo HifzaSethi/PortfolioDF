@@ -1,6 +1,8 @@
 import { useRef } from 'react';
+import { getCssToken } from '../../config/brand';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useTheme } from '../../hooks/useTheme';
+import { useT } from '../../i18n/useLanguage';
 import { GlowCore } from './shared/GlowCore';
 import { useInViewActive, useInViewOnce } from './shared/useInViewOnce';
 import { usePageVisible } from './shared/usePageVisible';
@@ -11,8 +13,8 @@ interface LaneDef {
   sparkPath: string;
   durationSec: number;
   delaySec: number;
-  accentDay: string;
-  accentNight: string;
+  tokenDay: string;
+  tokenNight: string;
   showDeadEndPulse: boolean;
 }
 
@@ -23,8 +25,8 @@ const LANES: LaneDef[] = [
     sparkPath: 'M 4 20 L 14 14 L 22 17 L 32 7 L 42 11',
     durationSec: 4.1,
     delaySec: 0,
-    accentDay: '#0057FF',
-    accentNight: '#5C92FF',
+    tokenDay: '--blue',
+    tokenNight: '--blue-hi',
     showDeadEndPulse: true,
   },
   {
@@ -33,8 +35,8 @@ const LANES: LaneDef[] = [
     sparkPath: 'M 4 22 L 15 19 L 25 12 L 33 14 L 42 6',
     durationSec: 5.3,
     delaySec: 0.7,
-    accentDay: '#892CE0',
-    accentNight: '#B34FFF',
+    tokenDay: '--purple',
+    tokenNight: '--purple-soft',
     showDeadEndPulse: true,
   },
   {
@@ -43,8 +45,8 @@ const LANES: LaneDef[] = [
     sparkPath: 'M 4 15 L 13 9 L 23 18 L 34 10 L 42 13',
     durationSec: 3.7,
     delaySec: 1.4,
-    accentDay: '#11141E',
-    accentNight: '#C992FF',
+    tokenDay: '--black',
+    tokenNight: '--purple-soft',
     showDeadEndPulse: true,
   },
   {
@@ -53,8 +55,8 @@ const LANES: LaneDef[] = [
     sparkPath: 'M 4 19 L 13 15 L 22 10 L 32 16 L 42 8',
     durationSec: 6.2,
     delaySec: 0.4,
-    accentDay: '#050609',
-    accentNight: '#F4F1EA',
+    tokenDay: '--black',
+    tokenNight: '--white',
     showDeadEndPulse: true,
   },
   {
@@ -63,8 +65,8 @@ const LANES: LaneDef[] = [
     sparkPath: 'M 4 12 L 14 17 L 24 8 L 34 15 L 42 9',
     durationSec: 4.8,
     delaySec: 1.9,
-    accentDay: '#0057FF',
-    accentNight: '#7CA7FF',
+    tokenDay: '--blue',
+    tokenNight: '--blue-hi',
     showDeadEndPulse: false,
   },
 ];
@@ -72,19 +74,20 @@ const LANES: LaneDef[] = [
 export function SiloedChannelsDiagram() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const { theme } = useTheme();
+  const t = useT();
   const reducedMotion = useReducedMotion();
   const hasEntered = useInViewOnce(containerRef, { threshold: 0.35 });
   const inViewActive = useInViewActive(containerRef, { threshold: 0.05 });
   const pageVisible = usePageVisible();
 
   const isPaused = reducedMotion || !hasEntered || !inViewActive || !pageVisible;
-  const wallStroke = theme === 'night' ? 'rgba(216,220,227,0.2)' : 'rgba(11,12,15,0.16)';
+  const wallStroke = theme === 'night' ? 'rgba(244,241,234,0.2)' : 'rgba(1,1,2,0.16)';
 
   return (
     <div
       ref={containerRef}
       role="img"
-      aria-label="Diagram showing five independent channel reports — Paid media, SEO, Content, Website, and Analytics — operating inside separate silos with no shared business objective"
+      aria-label={t.diagrams.siloedAria}
       data-diagram-paused={isPaused ? 'true' : 'false'}
       className="df-card-surface df-ambient df-panel-hairline relative w-full max-w-xl overflow-hidden p-4 sm:p-5 text-[var(--text-primary)]"
     >
@@ -92,10 +95,10 @@ export function SiloedChannelsDiagram() {
         {/* Header bar */}
         <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-primary)]">
-            Siloed Channel Reports
+            {t.diagrams.siloedTitle}
           </span>
           <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-subtle)]">
-            Illustrative
+            {t.diagrams.siloedIllustrative}
           </span>
         </div>
 
@@ -122,7 +125,10 @@ export function SiloedChannelsDiagram() {
           </svg>
 
           {LANES.map((lane, index) => {
-            const accent = theme === 'night' ? lane.accentNight : lane.accentDay;
+            const accent = getCssToken(
+              theme === 'night' ? lane.tokenNight : lane.tokenDay,
+              theme === 'night' ? '#F4F1EA' : '#010102'
+            );
             const transitionDelay = reducedMotion ? '0ms' : `${index * 60}ms`;
 
             return (
@@ -144,7 +150,7 @@ export function SiloedChannelsDiagram() {
                 {/* Dead-end pulse rising toward dashed boundary and fading before crossing */}
                 {lane.showDeadEndPulse && (
                   <span
-                    className="df-silo-deadend pointer-events-none absolute right-0.5 sm:right-1.5 top-5 h-1.5 w-1.5 bg-[var(--accent)]"
+                    className="df-silo-deadend pointer-events-none absolute end-0.5 sm:end-1.5 top-5 h-1.5 w-1.5 bg-[var(--accent)]"
                   />
                 )}
 
@@ -171,7 +177,8 @@ export function SiloedChannelsDiagram() {
                 {/* Lane caption chip */}
                 <div className="mt-3 flex min-h-[2.1rem] items-center justify-center text-center">
                   <span className="inline-block px-0.5 py-0.5 text-xs sm:text-[13px] font-semibold leading-tight tracking-tight text-[var(--text-primary)]">
-                    {lane.label}
+                    {t.diagrams.siloedLanes[lane.id as keyof typeof t.diagrams.siloedLanes] ??
+                      lane.label}
                   </span>
                 </div>
               </div>
@@ -195,7 +202,7 @@ export function SiloedChannelsDiagram() {
             />
           </svg>
           <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
-            No shared objective
+            {t.diagrams.siloedNoObjective}
           </span>
         </div>
       </div>

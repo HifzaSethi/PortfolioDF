@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
-import type { DfImageKey } from '../../data/dfImages';
 import { Container } from '../layout/Container';
 import { Section, type SectionSurface } from '../layout/Section';
 import { Breadcrumbs } from '../ui/Breadcrumbs';
-import { ResponsiveImage } from '../ui/ResponsiveImage';
 import { SectionHeading } from '../ui/SectionHeading';
+import { useT } from '../../i18n/useLanguage';
 
 interface PracticeHeroProps {
   routePath: string;
@@ -15,7 +14,7 @@ interface PracticeHeroProps {
   principle?: string;
   surface?: SectionSurface;
   actions?: ReactNode;
-  imageKey?: DfImageKey;
+  visual?: ReactNode;
 }
 
 export function PracticeHero({
@@ -25,10 +24,10 @@ export function PracticeHero({
   principle,
   surface = 'hero-adaptive',
   actions,
-  imageKey,
+  visual,
 }: PracticeHeroProps) {
-  const isDarkMesh =
-    surface === 'dark-mesh' || surface === 'hospitality-mesh' || surface === 'near-black';
+  const t = useT();
+  const isDarkMesh = surface === 'dark-mesh' || surface === 'near-black';
 
   return (
     <Section surface={surface} className="pt-12 pb-14 sm:pt-16 sm:pb-20">
@@ -36,7 +35,7 @@ export function PracticeHero({
         <Breadcrumbs routePath={routePath} tone={isDarkMesh ? 'dark' : 'auto'} />
 
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-          <div className={`${imageKey ? 'lg:col-span-7' : 'lg:col-span-9'} space-y-6 min-w-0`}>
+          <div className={`${visual ? 'lg:col-span-7' : 'lg:col-span-9'} space-y-6 min-w-0`}>
             <SectionHeading
               as="h1"
               size="display"
@@ -46,7 +45,7 @@ export function PracticeHero({
             </SectionHeading>
 
             <p
-              className={`max-w-[60ch] text-lg sm:text-xl leading-relaxed ${
+              className={`max-w-[60ch] text-[length:var(--text-body)] leading-relaxed ${
                 isDarkMesh ? 'text-[var(--on-dark-muted)]' : 'text-[var(--text-muted)]'
               }`}
             >
@@ -64,11 +63,11 @@ export function PracticeHero({
                     isDarkMesh ? 'text-[var(--on-dark-subtle)]' : 'text-[var(--text-muted)]'
                   }`}
                 >
-                  Core Principle
+                  {t.common.corePrinciple}
                 </p>
                 <p
                   className={`mt-1.5 text-sm font-semibold ${
-                    isDarkMesh ? 'text-[var(--off-white)]' : 'text-[var(--text-primary)]'
+                    isDarkMesh ? 'text-[var(--white)]' : 'text-[var(--text-primary)]'
                   }`}
                 >
                   {principle}
@@ -79,18 +78,7 @@ export function PracticeHero({
             {actions && <div className="pt-1">{actions}</div>}
           </div>
 
-          {imageKey && (
-            <div className="lg:col-span-5">
-              <div className="mx-auto max-w-[520px] lg:ml-auto">
-                <ResponsiveImage
-                  imageKey={imageKey}
-                  sizes="(min-width: 1024px) 42vw, 100vw"
-                  overlayScrim="radial-edge"
-                  className="aspect-[4/3] sm:aspect-square"
-                />
-              </div>
-            </div>
-          )}
+          {visual && <div className="lg:col-span-5">{visual}</div>}
         </div>
       </Container>
     </Section>

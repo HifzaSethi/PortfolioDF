@@ -1,0 +1,388 @@
+{
+  "siteUrl": "https://digitalfield.co",
+  "defaultOgImage": "https://digitalfield.co/og-df.jpg",
+  "routes": [
+    {
+      "path": "/",
+      "title": "Digital Field. (DF.) — Performance in Context",
+      "description": "Digital Field. is a digital & intelligence consultancy connecting brand, search, media, content, technology, and data into growth.",
+      "ogType": "website",
+      "summary": "Digital Field. (DF.) is a digital & intelligence consultancy with offices in Dubai and Riyadh, connecting brand, search, media, content, technology, and data into measurable commercial growth."
+    },
+    {
+      "path": "/about",
+      "title": "About & Approach | Digital Field. (DF.)",
+      "description": "Founded in 2021 in Dubai with a Riyadh office. Explore our values, ecosystem framework, and intelligence-led approach.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "Home", "path": "/" },
+        { "name": "About", "path": "/about" }
+      ],
+      "summary": "Founded in 2021 by Islam Helal. Digital Field. connects the full commercial ecosystem across Dubai and Riyadh through Clarity, Integrity, Impact, Partnership, and Precision."
+    },
+    {
+      "path": "/services",
+      "title": "Consultancy Practices | Digital Field. (DF.)",
+      "description": "Intelligence at the core, four activation and transformation practices, and DF. Studio for creative work in context.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "Home", "path": "/" },
+        { "name": "Services", "path": "/services" }
+      ],
+      "summary": "Five connected practices led by Intelligence alongside Performance Marketing, Search Intelligence, Growth Marketing, Digital Transformation, and DF. Studio."
+    },
+    {
+      "path": "/services/intelligence",
+      "title": "Intelligence Practice | Digital Field. (DF.)",
+      "description": "The core of DF.: Data, Context, Intelligence, Action. Turn disconnected analytics into unified commercial decisions.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "Home", "path": "/" },
+        { "name": "Services", "path": "/services" },
+        { "name": "Intelligence", "path": "/services/intelligence" }
+      ],
+      "service": {
+        "name": "Intelligence Practice",
+        "serviceType": "Commercial Intelligence & Attribution",
+        "description": "Connects raw marketing and business data into context, intelligence, and commercial action."
+      },
+      "summary": "The DF. Intelligence Practice transforms fragmented channel reporting into unified commercial decisions across Data, Context, Intelligence, and Action."
+    },
+    {
+      "path": "/services/performance-marketing",
+      "title": "Performance Marketing | Digital Field. (DF.)",
+      "description": "Objective-led paid media across search, social, metasearch, OTAs, GDS, programmatic, and conversion optimisation.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "Home", "path": "/" },
+        { "name": "Services", "path": "/services" },
+        { "name": "Performance Marketing", "path": "/services/performance-marketing" }
+      ],
+      "service": {
+        "name": "Performance Marketing",
+        "serviceType": "Paid Acquisition, Metasearch & Programmatic Media",
+        "description": "Objective-led advertising across search, social, video, hospitality metasearch, OTAs, GDS, programmatic display, and CRO."
+      },
+      "summary": "Paid media built on commercial objectives across Search, Social, Video, Metasearch, OTAs, GDS, Programmatic, and Conversion Optimisation."
+    },
+    {
+      "path": "/services/search-intelligence",
+      "title": "Search Intelligence: Be found in search and AI | DF.",
+      "description": "Be found in search, cited by AI assistants, and bookable by AI agents across SEO, AEO, AIO, GEO, GAIO, and AXO.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "Home", "path": "/" },
+        { "name": "Services", "path": "/services" },
+        { "name": "Search Intelligence", "path": "/services/search-intelligence" }
+      ],
+      "service": {
+        "name": "Search Intelligence",
+        "serviceType": "SEO, AEO, AIO, GEO, GAIO & AXO",
+        "description": "Visibility across organic search engines, featured answers, Google AI Overviews, AI assistants, brand entity facts, and AI booking agents."
+      },
+      "summary": "Search Intelligence helps brands be found in search (SEO, AEO), cited by AI (AIO, GEO, GAIO), and bookable by AI agents (AXO)."
+    },
+    {
+      "path": "/services/growth-marketing",
+      "title": "Growth Marketing | Digital Field. (DF.)",
+      "description": "Accelerate acquisition, funnel conversion, lifecycle engagement, retention, and lifetime value through experimentation.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "Home", "path": "/" },
+        { "name": "Services", "path": "/services" },
+        { "name": "Growth Marketing", "path": "/services/growth-marketing" }
+      ],
+      "service": {
+        "name": "Growth Marketing",
+        "serviceType": "Lifecycle, CRM & Retention Growth",
+        "description": "Full-lifecycle growth connecting Acquire, Convert, Engage, Retain, and Learn into compounding customer lifetime value."
+      },
+      "summary": "Full-lifecycle Growth Marketing connecting Acquire, Convert, Engage, Retain, and Learn across CRM, CRO, and continuous experimentation."
+    },
+    {
+      "path": "/services/digital-transformation",
+      "title": "Digital Transformation | Digital Field. (DF.)",
+      "description": "Technology that connects the field: strategy roadmaps, CX modernisation, CRM and CDP ecosystems, AI automation, and governance.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "Home", "path": "/" },
+        { "name": "Services", "path": "/services" },
+        { "name": "Digital Transformation", "path": "/services/digital-transformation" }
+      ],
+      "service": {
+        "name": "Digital Transformation",
+        "serviceType": "Connected Platforms, CRM, CDP & AI Automation",
+        "description": "Operating models, web and commerce modernisation, CRM/CDP integrations, workflow automation, and change governance."
+      },
+      "summary": "Digital Transformation connects strategy roadmaps, CX modernisation, CRM/CDP platforms, API integrations, AI workflows, and governance."
+    },
+    {
+      "path": "/studio",
+      "title": "DF. Studio — Content in Context | Digital Field.",
+      "description": "Copywriting, photography, videography, design, motion, and AI content briefed by intelligence and judged on commercial outcomes.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "Home", "path": "/" },
+        { "name": "DF. Studio", "path": "/studio" }
+      ],
+      "service": {
+        "name": "DF. Studio",
+        "serviceType": "Commercial Creative & Content Production",
+        "description": "Copywriting, photography, videography, graphic design, motion graphics, and governed AI production guided by commercial intelligence."
+      },
+      "summary": "DF. Studio is Digital Field.'s creative arm producing copywriting, photography, videography, graphic design, motion, and AI content measured on commercial outcomes."
+    },
+    {
+      "path": "/industries",
+      "title": "Industries | Digital Field. (DF.)",
+      "description": "Applying Performance in Context across hospitality, travel, F&B, luxury, real estate, retail, healthcare, finance, and public sector.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "Home", "path": "/" },
+        { "name": "Industries", "path": "/industries" }
+      ],
+      "summary": "Sector advisory anchored by Hospitality alongside travel, F&B, luxury, real estate, retail, healthcare, financial services, and public sector."
+    },
+    {
+      "path": "/hospitality",
+      "title": "Hospitality Performance | Digital Field. (DF.)",
+      "description": "Built for hospitality performance across 14 touchpoints connecting demand, distribution, commercial yield, and guest experience.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "Home", "path": "/" },
+        { "name": "Industries", "path": "/industries" },
+        { "name": "Hospitality", "path": "/hospitality" }
+      ],
+      "service": {
+        "name": "Hospitality Performance Practice",
+        "serviceType": "Hotel & Resort Commercial Performance",
+        "description": "Hospitality advisory uniting direct bookings, ADR, RevPAR, OTA & metasearch distribution, and AI agent bookability across 14 touchpoints."
+      },
+      "summary": "Digital Field.'s flagship hospitality consultancy connecting 14 guest, distribution, search, AI agent, and revenue management touchpoints."
+    },
+    {
+      "path": "/contact",
+      "title": "Start the conversation | Digital Field. (DF.)",
+      "description": "What is the business trying to achieve? Connect with Digital Field. across our Dubai and Riyadh offices.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "Home", "path": "/" },
+        { "name": "Contact", "path": "/contact" }
+      ],
+      "summary": "Start a commercial conversation with Digital Field. in Dubai (Boulevard Plaza Tower 1) or Riyadh (IBDAA Tower). General enquiries: hello@digitalfield.co; new business: business@digitalfield.co."
+    },
+    {
+      "path": "/privacy",
+      "title": "Privacy Policy | Digital Field. (DF.)",
+      "description": "How Digital Field. collects, processes, and protects business enquiries, analytics consent, and AI assistant interactions.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "Home", "path": "/" },
+        { "name": "Privacy Policy", "path": "/privacy" }
+      ],
+      "summary": "Privacy Policy for Digital Field. (DF.) covering enquiries, cookies, analytics, and Ask DF. AI assistant disclosure."
+    },
+    {
+      "path": "/cookies",
+      "title": "Cookie Policy | Digital Field. (DF.)",
+      "description": "Understand strictly necessary, analytics, advertising, and functional cookies on digitalfield.co and manage preferences.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "Home", "path": "/" },
+        { "name": "Cookie Policy", "path": "/cookies" }
+      ],
+      "summary": "Cookie Policy and live consent preference manager for Digital Field. (DF.)."
+    },
+    {
+      "path": "/ar",
+      "title": "Digital Field. (DF.) — الأداء في سياقه الكامل",
+      "description": "Digital Field. شركة استشارات رقمية وذكاء أعمال تربط العلامة التجارية والبحث والوسائط والمحتوى والتقنية والبيانات بنمو تجاري ملموس.",
+      "ogType": "website",
+      "summary": "Digital Field. (DF.) شركة استشارات رقمية وذكاء أعمال عبر مكتبيها في دبي والرياض، تربط العلامة والمحتوى والوسائط والبحث والتقنية وتجربة العملاء بنمو تجاري قابل للقياس."
+    },
+    {
+      "path": "/ar/about",
+      "title": "من نحن والمنهجية | Digital Field. (DF.)",
+      "description": "تأسست في دبي عام 2021 مع مكتب في الرياض. استكشف قيمنا ومنظومتنا الرقمية ونهجنا القائم على الذكاء التجاري.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "الرئيسية", "path": "/ar" },
+        { "name": "من نحن", "path": "/ar/about" }
+      ],
+      "summary": "تأسست Digital Field. عام 2021 على يد إسلام هلال، وتربط المنظومة التجارية الكاملة في دبي والرياض عبر الوضوح والنزاهة والأثر والشراكة والدقة."
+    },
+    {
+      "path": "/ar/services",
+      "title": "ممارسات الاستشارات | Digital Field. (DF.)",
+      "description": "الذكاء التجاري في النواة، وأربع ممارسات تفعيل وتحول رقمي، وذراع DF. Studio الإبداعي للمحتوى في سياقه الكامل.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "الرئيسية", "path": "/ar" },
+        { "name": "الخدمات", "path": "/ar/services" }
+      ],
+      "summary": "خمس ممارسات استشارية مترابطة يقودها الذكاء التجاري إلى جانب تسويق الأداء وذكاء البحث وتسويق النمو والتحول الرقمي وDF. Studio."
+    },
+    {
+      "path": "/ar/services/intelligence",
+      "title": "ممارسة الذكاء التجاري | Digital Field. (DF.)",
+      "description": "نواة Digital Field.: البيانات، السياق، الذكاء، التنفيذ. حوّل التقارير المتفرقة إلى قرارات تجارية موحدة.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "الرئيسية", "path": "/ar" },
+        { "name": "الخدمات", "path": "/ar/services" },
+        { "name": "الذكاء التجاري", "path": "/ar/services/intelligence" }
+      ],
+      "service": {
+        "name": "ممارسة الذكاء التجاري",
+        "serviceType": "الذكاء التجاري والإسناد المتقدم",
+        "description": "ربط بيانات التسويق والأعمال بالسياق والذكاء لاتخاذ قرارات تجارية دقيقة."
+      },
+      "summary": "تحوّل ممارسة الذكاء التجاري في DF. تقارير القنوات المنفصلة إلى قرارات نمو موحدة عبر البيانات والسياق والذكاء والتنفيذ."
+    },
+    {
+      "path": "/ar/services/performance-marketing",
+      "title": "تسويق الأداء | Digital Field. (DF.)",
+      "description": "وسائط مدفوعة قائمة على الأهداف التجارية عبر البحث والمنصات الاجتماعية ومحركات مقارنة الأسعار ووكالات السفر والـ GDS وتحسين التحويل.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "الرئيسية", "path": "/ar" },
+        { "name": "الخدمات", "path": "/ar/services" },
+        { "name": "تسويق الأداء", "path": "/ar/services/performance-marketing" }
+      ],
+      "service": {
+        "name": "تسويق الأداء",
+        "serviceType": "الاستحواذ المدفوع ومحركات مقارنة الأسعار والوسائط المبرمجة",
+        "description": "إعلانات موجهة بالأهداف عبر البحث والمنصات الاجتماعية والفيديو ومحركات الضيافة والوسائط المبرمجة وتحسين التحويل."
+      },
+      "summary": "تسويق أداء يضع الأهداف التجارية أولاً عبر البحث والاجتماعي والفيديو والـ Metasearch ووكالات السفر والـ GDS وتحسين التحويل."
+    },
+    {
+      "path": "/ar/services/search-intelligence",
+      "title": "ذكاء البحث: الظهور في البحث والذكاء الاصطناعي | DF.",
+      "description": "كن مرئياً في محركات البحث، وموثقاً في إجابات الذكاء الاصطناعي، وقابلاً للحجز عبر وكلاء الذكاء الاصطناعي (SEO, AEO, AIO, GEO, GAIO, AXO).",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "الرئيسية", "path": "/ar" },
+        { "name": "الخدمات", "path": "/ar/services" },
+        { "name": "ذكاء البحث", "path": "/ar/services/search-intelligence" }
+      ],
+      "service": {
+        "name": "ذكاء البحث",
+        "serviceType": "SEO وAEO وAIO وGEO وGAIO وAXO",
+        "description": "حضور متكامل عبر البحث العضوي والإجابات الفورية وملخصات AI والوكلاء الأذكياء."
+      },
+      "summary": "يمكّن ذكاء البحث العلامات التجارية من الظهور في البحث (SEO, AEO)، والاستشهاد بها في الذكاء الاصطناعي (AIO, GEO, GAIO)، والحجز عبر وكلائه (AXO)."
+    },
+    {
+      "path": "/ar/services/growth-marketing",
+      "title": "تسويق النمو | Digital Field. (DF.)",
+      "description": "تسريع الاستحواذ، وتحويل مسار الشراء، والتفاعل عبر دورة حياة العميل، والاحتفاظ، وتعظيم القيمة الدائمة بالتجريب المنهجي.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "الرئيسية", "path": "/ar" },
+        { "name": "الخدمات", "path": "/ar/services" },
+        { "name": "تسويق النمو", "path": "/ar/services/growth-marketing" }
+      ],
+      "service": {
+        "name": "تسويق النمو",
+        "serviceType": "نمو دورة حياة العميل وCRM والاحتفاظ",
+        "description": "منظومة نمو متكاملة تربط الاستحواذ والتحويل والتفاعل والاحتفاظ والتعلم لتعظيم القيمة الدائمة للعميل."
+      },
+      "summary": "يربط تسويق النمو مراحل الاستحواذ والتحويل والتفاعل والاحتفاظ والتعلم عبر CRM وتحسين التحويل والتجريب المستمر."
+    },
+    {
+      "path": "/ar/services/digital-transformation",
+      "title": "التحول الرقمي | Digital Field. (DF.)",
+      "description": "التقنية التي تربط المنظومة: خرائط الطريق، وتحديث تجربة العملاء، ومنظومات CRM وCDP، وأتمتة الذكاء الاصطناعي، والحوكمة.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "الرئيسية", "path": "/ar" },
+        { "name": "الخدمات", "path": "/ar/services" },
+        { "name": "التحول الرقمي", "path": "/ar/services/digital-transformation" }
+      ],
+      "service": {
+        "name": "التحول الرقمي",
+        "serviceType": "المنصات المتصلة وCRM وCDP وأتمتة الذكاء الاصطناعي",
+        "description": "نماذج التشغيل وتحديث الويب والتجارة الإلكترونية وتكاملات CRM/CDP وأتمتة العمليات والحوكمة."
+      },
+      "summary": "يربط التحول الرقمي خرائط الطريق الاستراتيجية وتحديث تجربة العميل ومنصات CRM/CDP والتكاملات البرمجية وأتمتة الذكاء الاصطناعي."
+    },
+    {
+      "path": "/ar/studio",
+      "title": "DF. Studio — المحتوى في سياقه الكامل | Digital Field.",
+      "description": "كتابة المحتوى، التصوير الفوتوغرافي، الفيديو، التصميم الجرافيكي، الموشن جرافيك، وإنتاج الذكاء الاصطناعي الموجه بالذكاء التجاري.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "الرئيسية", "path": "/ar" },
+        { "name": "DF. Studio", "path": "/ar/studio" }
+      ],
+      "service": {
+        "name": "DF. Studio",
+        "serviceType": "الإبداع التجاري وإنتاج المحتوى",
+        "description": "إنتاج إبداعي متعدد التخصصات موجّه بالذكاء التجاري ومقاس بأثره في النتائج."
+      },
+      "summary": "DF. Studio هو الذراع الإبداعي لـ Digital Field. لإنتاج المحتوى والتصوير والفيديو والتصميم والموشن والذكاء الاصطناعي وفق سياق الأداء."
+    },
+    {
+      "path": "/ar/industries",
+      "title": "القطاعات | Digital Field. (DF.)",
+      "description": "تطبيق الأداء في سياقه الكامل عبر الضيافة، السفر، الأغذية والمشروبات، الرفاهية، العقارات، التجزئة، الرعاية الصحية، التمويل، والقطاع العام.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "الرئيسية", "path": "/ar" },
+        { "name": "القطاعات", "path": "/ar/industries" }
+      ],
+      "summary": "استشارات قطاعية ترتكز على الضيافة إلى جانب السفر والأغذية والرفاهية والعقارات والتجزئة والرعاية الصحية والخدمات المالية والقطاع العام."
+    },
+    {
+      "path": "/ar/hospitality",
+      "title": "أداء قطاع الضيافة | Digital Field. (DF.)",
+      "description": "مصمم لأداء قطاع الضيافة عبر 14 نقطة اتصال تربط الطلب والتوزيع والعائد التجاري وتجربة الضيف.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "الرئيسية", "path": "/ar" },
+        { "name": "القطاعات", "path": "/ar/industries" },
+        { "name": "الضيافة", "path": "/ar/hospitality" }
+      ],
+      "service": {
+        "name": "ممارسة أداء قطاع الضيافة",
+        "serviceType": "الأداء التجاري للفنادق والمنتجعات",
+        "description": "استشارات الضيافة لتوحيد الحجوزات المباشرة ومتوسط السعر اليومي ADR والعائد لكل غرفة متاحة RevPAR وتوزيع القنوات وقابلية الحجز عبر الذكاء الاصطناعي."
+      },
+      "summary": "ممارسة Digital Field. المتخصصة للضيافة عبر 14 نقطة اتصال للضيوف والتوزيع والبحث ووكلاء الذكاء الاصطناعي وإدارة الإيرادات."
+    },
+    {
+      "path": "/ar/contact",
+      "title": "ابدأ المحادثة | Digital Field. (DF.)",
+      "description": "ما الذي تسعى أعمالك إلى تحقيقه؟ تواصل مع Digital Field. عبر مكاتبنا في دبي والرياض.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "الرئيسية", "path": "/ar" },
+        { "name": "تواصل معنا", "path": "/ar/contact" }
+      ],
+      "summary": "ابدأ محادثة تجارية مع Digital Field. في دبي (برج بوليفارد بلازا 1) أو الرياض (برج إبداع). البريد العام: hello@digitalfield.co؛ الأعمال الجديدة: business@digitalfield.co."
+    },
+    {
+      "path": "/ar/privacy",
+      "title": "سياسة الخصوصية | Digital Field. (DF.)",
+      "description": "كيف تجمع Digital Field. استفسارات الأعمال وموافقات التحليلات وتفاعلات المساعد الذكي وتعالجها وتحميها.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "الرئيسية", "path": "/ar" },
+        { "name": "سياسة الخصوصية", "path": "/ar/privacy" }
+      ],
+      "summary": "سياسة الخصوصية لشركة Digital Field. (DF.) الخاصة بالاستفسارات وملفات تعريف الارتباط والتحليلات وإفصاح المساعد الذكي «اسأل DF.»."
+    },
+    {
+      "path": "/ar/cookies",
+      "title": "سياسة ملفات تعريف الارتباط | Digital Field. (DF.)",
+      "description": "تعرّف على ملفات تعريف الارتباط الضرورية والتحليلية والإعلانية والوظيفية على موقع digitalfield.co وأدر تفضيلاتك.",
+      "ogType": "website",
+      "breadcrumbs": [
+        { "name": "الرئيسية", "path": "/ar" },
+        { "name": "سياسة ملفات تعريف الارتباط", "path": "/ar/cookies" }
+      ],
+      "summary": "سياسة ملفات تعريف الارتباط ومدير تفضيلات الموافقة المباشر لموقع Digital Field. (DF.)."
+    }
+  ]
+}

@@ -2,28 +2,30 @@ import type { ReactNode } from 'react';
 
 interface TagProps {
   children: ReactNode;
-  accent?: 'cobalt' | 'silver' | 'slate' | 'blue' | 'violet' | 'purple';
+  accent?: 'cobalt' | 'gray' | 'slate' | 'blue' | 'purple' | 'pink' | 'green';
   tone?: 'light' | 'dark';
   className?: string;
 }
 
 export function Tag({ children, accent, tone = 'light', className = '' }: TagProps) {
   const accentBorder =
-    accent === 'violet' || accent === 'purple'
-      ? 'border-[var(--violet)]'
-      : accent === 'silver'
-        ? 'border-[var(--silver)]'
-        : accent === 'slate'
-          ? 'border-[var(--slate-accent)]'
-          : accent === 'cobalt' || accent === 'blue'
-            ? 'border-[var(--electric-blue)]'
-            : tone === 'dark'
-              ? 'border-[var(--border-dark-strong)]'
-              : 'border-[var(--border-strong)]';
+    accent === 'purple'
+      ? 'border-[var(--purple)]'
+      : accent === 'pink'
+        ? 'border-[var(--pink)]'
+        : accent === 'green'
+          ? 'border-[var(--green)]'
+          : accent === 'gray' || accent === 'slate'
+            ? 'border-[var(--border-strong)]'
+            : accent === 'cobalt' || accent === 'blue'
+              ? 'border-[var(--blue-hi)]'
+              : tone === 'dark'
+                ? 'border-[var(--border-dark-strong)]'
+                : 'border-[var(--border-strong)]';
 
   const toneClass =
     tone === 'dark'
-      ? `${accentBorder} bg-[var(--charcoal)] text-[var(--off-white)]`
+      ? `${accentBorder} bg-[rgba(244,244,244,0.06)] text-[var(--white)]`
       : `${accentBorder} bg-[var(--bg-elevated)] text-[var(--text-primary)]`;
 
   return (

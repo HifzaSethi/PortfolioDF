@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { PRACTICES, STUDIO_PRACTICE_SUMMARY } from '../../data/practices';
 import { useTilt } from '../../hooks/useTilt';
+import { useLocalizedData } from '../../i18n/data.ar';
+import { useLanguage, useT } from '../../i18n/useLanguage';
 import type { PracticeSummary } from '../../types/content';
 import { LinkButton } from '../ui/Button';
 
@@ -24,7 +25,7 @@ function OrbitPracticeTile({ practice, isSelected, onSelect }: OrbitPracticeTile
         onClick={onSelect}
         onMouseEnter={onSelect}
         onFocus={onSelect}
-        className={`w-full text-left p-4 border df-interactive df-tilt df-tilt-border ${
+        className={`w-full text-start p-4 border df-interactive df-tilt df-tilt-border ${
           isSelected
             ? 'border-[var(--accent)] bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] shadow-sm'
             : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
@@ -35,7 +36,7 @@ function OrbitPracticeTile({ practice, isSelected, onSelect }: OrbitPracticeTile
         </div>
         <span
           className={`relative z-10 df-tilt-z-md block text-[12px] font-semibold uppercase tracking-[0.14em] ${
-            isSelected ? 'text-[var(--off-white)]/80' : 'text-[var(--text-muted)]'
+            isSelected ? 'text-[var(--white)]/80' : 'text-[var(--text-muted)]'
           }`}
         >
           {practice.roleLabel}
@@ -49,12 +50,16 @@ function OrbitPracticeTile({ practice, isSelected, onSelect }: OrbitPracticeTile
 }
 
 export function PracticeConstellation() {
-  const core = PRACTICES.find((p) => p.isCore) ?? PRACTICES[0];
-  const orbiting = PRACTICES.filter((p) => !p.isCore);
+  const { practices, studioSummary } = useLocalizedData();
+  const { localePath } = useLanguage();
+  const t = useT();
+
+  const core = practices.find((p) => p.isCore) ?? practices[0];
+  const orbiting = practices.filter((p) => !p.isCore);
   const [activeId, setActiveId] = useState<string>(core.id);
 
   const activeItem =
-    [...PRACTICES, STUDIO_PRACTICE_SUMMARY].find((p) => p.id === activeId) ?? core;
+    [...practices, studioSummary].find((p) => p.id === activeId) ?? core;
 
   return (
     <div className="space-y-8">
@@ -64,20 +69,20 @@ export function PracticeConstellation() {
           {/* Outer DF. Studio Ring Label */}
           <div className="flex items-center justify-between border-b border-dashed border-[var(--border-strong)] pb-4 mb-6">
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-              Outer Creative Arm · Brought to life by DF. Studio
+              {t.diagrams.constellationOuterArm}
             </span>
             <button
               type="button"
-              onClick={() => setActiveId(STUDIO_PRACTICE_SUMMARY.id)}
-              onMouseEnter={() => setActiveId(STUDIO_PRACTICE_SUMMARY.id)}
-              onFocus={() => setActiveId(STUDIO_PRACTICE_SUMMARY.id)}
+              onClick={() => setActiveId(studioSummary.id)}
+              onMouseEnter={() => setActiveId(studioSummary.id)}
+              onFocus={() => setActiveId(studioSummary.id)}
               className={`min-h-[44px] px-3.5 py-2 text-xs font-bold df-interactive cursor-pointer ${
-                activeId === STUDIO_PRACTICE_SUMMARY.id
-                  ? 'df-gradient-accent text-[var(--off-white)]'
+                activeId === studioSummary.id
+                  ? 'df-gradient-accent text-[var(--white)]'
                   : 'border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--link-accent)]'
               }`}
             >
-              <span>DF. Studio</span>
+              <span>{studioSummary.name}</span>
             </button>
           </div>
 
@@ -107,7 +112,7 @@ export function PracticeConstellation() {
             </div>
 
             {/* Central Intelligence Hub */}
-            <div className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2">
+            <div className="absolute start-1/2 top-1/2 z-20 ltr:-translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2">
               <button
                 type="button"
                 onClick={() => setActiveId(core.id)}
@@ -115,12 +120,12 @@ export function PracticeConstellation() {
                 onFocus={() => setActiveId(core.id)}
                 className={`df-interactive px-7 py-5 border text-center cursor-pointer ${
                   activeId === core.id
-                    ? 'bg-[var(--near-black)] text-[var(--off-white)] border-[var(--violet)] shadow-[0_0_24px_rgba(179,79,255,0.28)]'
-                    : 'bg-[var(--charcoal)] text-[var(--off-white)] border-[var(--border-dark-strong)] hover:border-[var(--violet)]'
+                    ? 'bg-[var(--black)] text-[var(--white)] border-[var(--purple)]'
+                    : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-strong)] hover:border-[var(--accent)]'
                 }`}
               >
                 <span className="block text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
-                  The Core
+                  {t.diagrams.constellationCore}
                 </span>
                 <span className="mt-1 block text-lg font-extrabold tracking-tight">
                   {core.name}
@@ -154,8 +159,8 @@ export function PracticeConstellation() {
           </ul>
           <div className="pt-2">
             <LinkButton to={activeItem.path} variant="primary">
-              <span>Explore {activeItem.name}</span>
-              <ArrowUpRight aria-hidden="true" className="h-4 w-4 df-btn-arrow" />
+              <span>{t.common.explorePrefix} {activeItem.name}</span>
+              <ArrowUpRight aria-hidden="true" className="h-4 w-4 df-btn-arrow rtl:-scale-x-100" />
             </LinkButton>
           </div>
         </div>
@@ -164,7 +169,7 @@ export function PracticeConstellation() {
       {/* Mobile / Tablet Stacked Hierarchy */}
       <div className="lg:hidden space-y-4">
         <Link
-          to={core.path}
+          to={localePath(core.path)}
           data-spotlight=""
           className="block df-card-surface df-panel-hairline df-accent-top-rim df-interactive p-4 sm:p-6"
         >
@@ -173,16 +178,16 @@ export function PracticeConstellation() {
           </p>
           <h3 className="mt-1 flex items-center justify-between text-2xl font-extrabold text-[var(--text-primary)]">
             <span>{core.name}</span>
-            <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-[var(--link-accent)]" />
+            <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-[var(--link-accent)] rtl:-scale-x-100" />
           </h3>
           <p className="mt-2 text-sm text-[var(--text-muted)]">{core.summary}</p>
         </Link>
 
-        <div className="space-y-3 border-l border-[var(--border-subtle)] pl-3 sm:pl-4 pb-3">
+        <div className="space-y-3 border-s border-[var(--border-subtle)] ps-3 sm:ps-4 pb-3">
           {orbiting.map((practice) => (
             <Link
               key={practice.id}
-              to={practice.path}
+              to={localePath(practice.path)}
               data-spotlight=""
               className="block df-card-surface df-interactive p-4 sm:p-5"
             >
@@ -191,7 +196,7 @@ export function PracticeConstellation() {
               </p>
               <p className="mt-1 flex items-center justify-between text-lg font-bold text-[var(--text-primary)]">
                 <span>{practice.name}</span>
-                <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-[var(--link-accent)]" />
+                <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-[var(--link-accent)] rtl:-scale-x-100" />
               </p>
               <p className="mt-1.5 text-sm text-[var(--text-muted)]">{practice.tagline}</p>
             </Link>
@@ -199,16 +204,16 @@ export function PracticeConstellation() {
         </div>
 
         <Link
-          to={STUDIO_PRACTICE_SUMMARY.path}
+          to={localePath(studioSummary.path)}
           data-spotlight=""
           className="block df-card-surface df-interactive p-4 sm:p-5"
         >
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-            Brought to life by DF. Studio
+            {t.diagrams.constellationBroughtToLifeBy}
           </p>
           <p className="mt-1 flex items-center justify-between text-lg font-bold text-[var(--text-primary)]">
-            <span>{STUDIO_PRACTICE_SUMMARY.name} — {STUDIO_PRACTICE_SUMMARY.tagline}</span>
-            <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-[var(--link-accent)]" />
+            <span>{studioSummary.name} — {studioSummary.tagline}</span>
+            <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-[var(--link-accent)] rtl:-scale-x-100" />
           </p>
         </Link>
       </div>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { hasFunctionalConsentCookie } from '../../context/ConsentContext';
 import {
   DEFAULT_MAX_HISTORY_MESSAGES,
   DEFAULT_MAX_INPUT_CHARS,
@@ -16,7 +17,7 @@ export interface ChatMessage {
 const HISTORY_STORAGE_KEY = 'df-chat-history';
 
 function readStoredHistory(): ChatMessage[] {
-  if (typeof window === 'undefined') return [];
+  if (typeof window === 'undefined' || !hasFunctionalConsentCookie()) return [];
   try {
     const raw = window.sessionStorage.getItem(HISTORY_STORAGE_KEY);
     if (!raw) return [];
@@ -39,7 +40,7 @@ function readStoredHistory(): ChatMessage[] {
 }
 
 function writeStoredHistory(messages: ChatMessage[]) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !hasFunctionalConsentCookie()) return;
   try {
     window.sessionStorage.setItem(
       HISTORY_STORAGE_KEY,
@@ -113,7 +114,7 @@ export function useChat(config: PublicChatConfig | null) {
 
         if (!accumulated.trim()) {
           throw new Error(
-            'The assistant is temporarily unavailable. Please contact the team directly.'
+            'The assistant is temporarily unavailable. Please contact the Squad directly.'
           );
         }
 
@@ -128,7 +129,7 @@ export function useChat(config: PublicChatConfig | null) {
         const message =
           err instanceof Error
             ? err.message
-            : 'The assistant is temporarily unavailable. Please contact the team directly.';
+            : 'The assistant is temporarily unavailable. Please contact the Squad directly.';
         setError(message);
         setFailedPrompt(promptForRetry);
         setStatusAnnouncement(`Error: ${message}`);

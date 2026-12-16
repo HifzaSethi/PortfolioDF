@@ -1,3 +1,4 @@
+import { getCssToken } from '../../../config/brand';
 import type { DfTheme } from '../../../hooks/useTheme';
 
 interface GlowCoreProps {
@@ -10,6 +11,13 @@ interface GlowCoreProps {
 const CORE_POINTS = '-8,-10 12,-10 8,10 -12,10';
 const RING_POINTS = '-12,-15 18,-15 12,15 -18,15';
 
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.replace('#', '').trim();
+  const parsed = Number.parseInt(clean, 16);
+  if (Number.isNaN(parsed)) return `rgba(179, 79, 255, ${alpha})`;
+  return `rgba(${(parsed >> 16) & 255}, ${(parsed >> 8) & 255}, ${parsed & 255}, ${alpha})`;
+}
+
 export function GlowCore({
   mode,
   theme,
@@ -20,9 +28,17 @@ export function GlowCore({
   const showRings = isAligned && !reducedMotion && isRunning;
   const isNight = theme === 'night';
 
-  const coreFill = isNight ? '#B34FFF' : '#892CE0';
-  const ringPrimary = isNight ? '#B34FFF' : '#892CE0';
-  const ringSecondary = isNight ? '#5C92FF' : '#0057FF';
+  const purple = getCssToken('--purple', '#B34FFF');
+  const purpleSoft = getCssToken('--purple-soft', '#B34FFF');
+  const blue = getCssToken('--blue', '#0057FF');
+  const blueHi = getCssToken('--blue-hi', '#1A73FF');
+  const gray = getCssToken('--gray', '#C1C1C1');
+  const black = getCssToken('--black', '#010102');
+  const white = getCssToken('--white', '#F4F1EA');
+
+  const coreFill = isNight ? purpleSoft : purple;
+  const ringPrimary = isNight ? purpleSoft : purple;
+  const ringSecondary = isNight ? blueHi : blue;
 
   return (
     <g>
@@ -31,7 +47,7 @@ export function GlowCore({
           cx={0}
           cy={0}
           r={isNight ? 30 : 24}
-          fill={isNight ? 'rgba(179, 79, 255, 0.20)' : 'rgba(137, 44, 224, 0.14)'}
+          fill={isNight ? hexToRgba(purpleSoft, 0.2) : hexToRgba(purple, 0.14)}
           style={{ transition: 'opacity 420ms ease' }}
         />
       )}
@@ -60,7 +76,7 @@ export function GlowCore({
           <polygon
             points={CORE_POINTS}
             fill={coreFill}
-            stroke={isNight ? 'rgba(5, 6, 9, 0.55)' : 'rgba(11, 13, 20, 0.25)'}
+            stroke={isNight ? hexToRgba(black, 0.55) : hexToRgba(black, 0.25)}
             strokeWidth="1"
           />
           <line
@@ -68,7 +84,7 @@ export function GlowCore({
             y1="-9.4"
             x2="11.4"
             y2="-9.4"
-            stroke="rgba(255,255,255,0.8)"
+            stroke={hexToRgba(white, 0.85)}
             strokeWidth="1.25"
             strokeLinecap="round"
           />
@@ -76,8 +92,8 @@ export function GlowCore({
       ) : (
         <polygon
           points={CORE_POINTS}
-          fill={isNight ? 'rgba(216, 220, 227, 0.08)' : 'rgba(11, 12, 15, 0.04)'}
-          stroke={isNight ? 'rgba(216, 220, 227, 0.56)' : 'rgba(11, 12, 15, 0.45)'}
+          fill={isNight ? hexToRgba(gray, 0.08) : hexToRgba(black, 0.04)}
+          stroke={isNight ? hexToRgba(gray, 0.56) : hexToRgba(black, 0.45)}
           strokeWidth="1.35"
           strokeDasharray="3.2 3.2"
         />

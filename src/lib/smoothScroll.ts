@@ -1,17 +1,14 @@
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
-
-gsap.registerPlugin(ScrollTrigger);
+import type Lenis from 'lenis';
 
 let activeLenis: Lenis | null = null;
+let scrollTriggerRef: typeof import('gsap/ScrollTrigger').ScrollTrigger | null = null;
 
 export function getActiveLenis(): Lenis | null {
   return activeLenis;
 }
 
 export function refreshScrollTriggers(): void {
-  ScrollTrigger.refresh();
+  scrollTriggerRef?.refresh();
 }
 
 export function scrollLenisTo(target: number | HTMLElement, immediate = false): void {
@@ -32,7 +29,7 @@ export interface SmoothScrollControllerOptions {
 }
 
 /**
- * Mounts Lenis synchronized strictly with GSAP's ticker and ScrollTrigger.update.
+ * Lazily mounts Lenis synchronized with GSAP's ticker and ScrollTrigger.update AFTER first paint.
  * Automatically disabled on touch/coarse devices, reduced-motion preferences, /admin,
  * and during IntroGate overlays so native UX never feels intercepted.
  */
@@ -41,41 +38,78 @@ export function mountSmoothScroll(options: SmoothScrollControllerOptions): () =>
     return () => {};
   }
 
-  // Respect native momentum scrolling on touch-only mobile / tablet viewports
-  if (window.matchMedia('(pointer: coarse)').matches) {
+  if (
+    window.matchMedia('(pointer: coarse)').matches ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
     return () => {};
   }
 
-  const lenis = new Lenis({
-    duration: 1.05,
-    easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    smoothWheel: true,
-    wheelMultiplier: 0.95,
-    touchMultiplier: 1.0,
-    anchors: false,
+  let disposed = false;
+  let teardown: (() => void) | null = null;
+  let rafId = 0;
+
+  const startAsync = () => {
+    void Promise.all([
+      import('gsap'),
+      import('gsap/ScrollTrigger'),
+      import('lenis'),
+    ]).then(([gsapMod, stMod, lenisMod]) => {
+      if (disposed) return;
+
+      const gsap = gsapMod.default;
+      const { ScrollTrigger } = stMod;
+      const LenisCtor = lenisMod.default;
+
+      gsap.registerPlugin(ScrollTrigger);
+      scrollTriggerRef = ScrollTrigger;
+
+      const lenis = new LenisCtor({
+        lerp: 0.09,
+        smoothWheel: true,
+        syncTouch: false,
+        wheelMultiplier: 0.95,
+        anchors: false,
+      });
+
+      activeLenis = lenis;
+      document.documentElement.classList.add('lenis', 'lenis-smooth');
+
+      const onScroll = () => {
+        ScrollTrigger.update();
+      };
+      lenis.on('scroll', onScroll);
+
+      const onTick = (time: number) => {
+        lenis.raf(time * 1000);
+      };
+      gsap.ticker.add(onTick);
+      gsap.ticker.lagSmoothing(0);
+
+      teardown = () => {
+        gsap.ticker.remove(onTick);
+        lenis.off('scroll', onScroll);
+        lenis.destroy();
+        if (activeLenis === lenis) {
+          activeLenis = null;
+        }
+        document.documentElement.classList.remove('lenis', 'lenis-smooth');
+      };
+    });
+  };
+
+  rafId = window.requestAnimationFrame(() => {
+    rafId = 0;
+    if (!disposed) startAsync();
   });
 
-  activeLenis = lenis;
-  document.documentElement.classList.add('lenis', 'lenis-smooth');
-
-  const onScroll = () => {
-    ScrollTrigger.update();
-  };
-  lenis.on('scroll', onScroll);
-
-  const onTick = (time: number) => {
-    lenis.raf(time * 1000);
-  };
-  gsap.ticker.add(onTick);
-  gsap.ticker.lagSmoothing(0);
-
   return () => {
-    gsap.ticker.remove(onTick);
-    lenis.off('scroll', onScroll);
-    lenis.destroy();
-    if (activeLenis === lenis) {
-      activeLenis = null;
+    disposed = true;
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
     }
-    document.documentElement.classList.remove('lenis', 'lenis-smooth');
+    teardown?.();
+    teardown = null;
   };
 }

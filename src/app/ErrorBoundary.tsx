@@ -23,12 +23,12 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen df-mesh-dark flex items-center justify-center px-6 py-16">
+        <div className="min-h-screen df-mesh flex items-center justify-center px-6 py-16">
           <div className="max-w-lg df-glass-dark p-8 space-y-5">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
               Digital Field.
             </p>
-            <h1 className="text-3xl font-extrabold text-[var(--off-white)]">
+            <h1 className="text-3xl font-extrabold text-[var(--white)]">
               Something interrupted this view.
             </h1>
             <p className="text-sm leading-relaxed text-[var(--on-dark-muted)]">
@@ -40,8 +40,8 @@ export class ErrorBoundary extends Component<Props, State> {
                 Reload page
               </Button>
               <a
-                href="#/"
-                className="inline-flex min-h-[44px] items-center rounded-[11px] px-5 py-2.5 text-sm font-semibold text-[var(--off-white)] border border-[var(--border-dark-strong)] hover:border-[var(--violet)]"
+                href="/"
+                className="inline-flex min-h-[44px] items-center rounded-[11px] px-5 py-2.5 text-sm font-semibold text-[var(--white)] border border-[var(--border-dark-strong)] hover:border-[var(--purple-soft)]"
               >
                 Return Home
               </a>

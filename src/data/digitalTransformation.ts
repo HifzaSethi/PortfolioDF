@@ -4,7 +4,7 @@ export const DIGITAL_TRANSFORMATION_COPY = {
   tagline: 'Technology that connects the field.',
   contrastClaim: 'Most transformation projects ask which system to buy.',
   contrastReframe: 'DF. asks what the business needs that system to do.',
-  lead: 'Enable business growth through technology, automation, data, and AI; modernize operations, improve customer experiences, and build digital ecosystems where every platform, data source, and team works toward the same objective.',
+  lead: 'Enable growth through technology, automation, data, and AI; modernise operations, streamline customer journeys, and connect every platform, data source, and department to one objective.',
   closing: "Systems don't transform a business. Connected systems do.",
 };
 
@@ -16,7 +16,7 @@ export const TRANSFORMATION_GROUPS: TransformationGroup[] = [
     items: [
       'Digital Strategy & Roadmaps',
       'Operating Model Transformation',
-      'Innovation & Pilot Programs',
+      'Innovation & Pilot Programmes',
       'Digital Sales Enablement',
     ],
     connectedNodeIds: ['strategy', 'operations', 'commercial'],
@@ -24,21 +24,21 @@ export const TRANSFORMATION_GROUPS: TransformationGroup[] = [
   {
     id: 'cx-digital-products',
     title: 'Customer Experience & Digital Products',
-    summary: 'Modernize websites, applications, and booking journeys where traffic turns into revenue.',
+    summary: 'Modernise websites, applications, and booking journeys where demand turns into revenue.',
     items: [
       'Customer Experience (CX) Transformation',
-      'Website, App & E-Commerce Modernization',
+      'Website, App & E-Commerce Modernisation',
       'Digital Product Design',
-      'Personalization',
+      'Personalisation',
     ],
     connectedNodeIds: ['cx', 'web', 'commercial'],
   },
   {
     id: 'data-crm-martech',
     title: 'Data, CRM & MarTech',
-    summary: 'Connect customer, content, and commercial systems into one unified source of signal.',
+    summary: 'Unify customer, content, and commercial systems into one reliable source of signal.',
     items: [
-      'CRM Implementation & Optimization',
+      'CRM Implementation & Optimisation',
       'Customer Data Platforms (CDP)',
       'Marketing Technology (MarTech) Integration',
       'System Integration (ERP, CMS, CRM)',
@@ -53,7 +53,7 @@ export const TRANSFORMATION_GROUPS: TransformationGroup[] = [
     summary: 'Embed practical automation and workplace intelligence across daily execution.',
     items: [
       'AI Adoption & Automation',
-      'Workflow Digitization',
+      'Workflow Digitisation',
       'Digital Workplace Tools',
     ],
     connectedNodeIds: ['ai', 'operations', 'data'],
@@ -61,12 +61,12 @@ export const TRANSFORMATION_GROUPS: TransformationGroup[] = [
   {
     id: 'change-governance',
     title: 'Change & Governance',
-    summary: 'Ensure teams adopt connected workflows securely and consistently over time.',
+    summary: 'Ensure departments adopt connected workflows securely and consistently over time.',
     items: [
       'Change Management & Training',
       'Cybersecurity & Compliance Support',
     ],
-    connectedNodeIds: ['teams', 'operations', 'strategy'],
+    connectedNodeIds: ['departments', 'operations', 'strategy'],
   },
 ];
 
@@ -80,6 +80,6 @@ export const TRANSFORMATION_SYSTEM_NODES = [
   { id: 'data', label: 'Unified Data' },
   { id: 'ai', label: 'AI & Workflows' },
   { id: 'operations', label: 'Operating Model' },
-  { id: 'teams', label: 'Teams & Governance' },
+  { id: 'departments', label: 'Departments & Governance' },
   { id: 'commercial', label: 'Commercial Growth' },
 ];

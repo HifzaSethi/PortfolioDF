@@ -3,7 +3,53 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#050609" />
+    <meta name="theme-color" content="#010102" />
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        functionality_storage: 'denied',
+        personalization_storage: 'denied',
+        security_storage: 'granted',
+        wait_for_update: 500,
+      });
+      try {
+        var match = document.cookie.match(/(?:^|;\s*)df_consent=([^;]+)/);
+        if (match && match[1]) {
+          var parsedConsent = JSON.parse(decodeURIComponent(match[1]));
+          if (parsedConsent && typeof parsedConsent === 'object') {
+            gtag('consent', 'update', {
+              ad_storage: parsedConsent.advertising ? 'granted' : 'denied',
+              ad_user_data: parsedConsent.advertising ? 'granted' : 'denied',
+              ad_personalization: parsedConsent.advertising ? 'granted' : 'denied',
+              analytics_storage: parsedConsent.analytics ? 'granted' : 'denied',
+              functionality_storage: parsedConsent.functional ? 'granted' : 'denied',
+              personalization_storage: parsedConsent.functional ? 'granted' : 'denied',
+            });
+          }
+        }
+      } catch (e) {
+        /* ignore malformed consent cookie */
+      }
+    </script>
+    <script>
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l !== 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, 'script', 'dataLayer', 'GTM-WV2KR6ZL');
+    </script>
     <script>
       (function () {
         var DEFAULT_THEME = 'night';
@@ -17,19 +63,25 @@
         document.documentElement.setAttribute('data-theme', nextTheme);
         var themeMeta = document.querySelector('meta[name="theme-color"]');
         if (themeMeta) {
-          themeMeta.setAttribute('content', nextTheme === 'day' ? '#F4F1EA' : '#050609');
+          themeMeta.setAttribute('content', nextTheme === 'day' ? '#F4F1EA' : '#010102');
         }
         try {
-          var h = window.location.hash;
-          var isRoot = !h || h === '#' || h === '#/';
-          if (isRoot && sessionStorage.getItem('df-intro-seen') !== '1') {
-            document.documentElement.dataset.intro = 'pending';
-            window.setTimeout(function () {
-              if (document.documentElement.dataset.intro === 'pending') {
-                delete document.documentElement.dataset.intro;
-              }
-            }, 8000);
+          var p = window.location.pathname || '/';
+          var q = window.location.search || '';
+          var savedLang = localStorage.getItem('df-lang');
+          var explicitlyEn = /(?:^|[?&])lang=en(?:&|$)/i.test(q);
+          if ((p === '/' || p === '') && savedLang === 'ar' && !explicitlyEn) {
+            window.history.replaceState(null, '', '/ar' + q + (window.location.hash || ''));
+            p = '/ar';
           }
+          var isAr = p === '/ar' || p.indexOf('/ar/') === 0;
+          if (isAr) {
+            localStorage.setItem('df-lang', 'ar');
+          } else if (explicitlyEn) {
+            localStorage.setItem('df-lang', 'en');
+          }
+          document.documentElement.lang = isAr ? 'ar' : 'en';
+          document.documentElement.dir = isAr ? 'rtl' : 'ltr';
         } catch (e) {
           /* ignore storage errors */
         }
@@ -45,16 +97,18 @@
     <title>Digital Field. (DF.) — Performance in Context</title>
     <meta
       name="description"
-      content="Digital Field. (DF.) is a Digital Performance & Intelligence Consultancy connecting brand, search, media, technology, content, and data into commercial growth."
+      content="Digital Field. is a digital &amp; intelligence consultancy connecting brand, search, media, content, technology, and data into growth."
     />
+    <link rel="canonical" href="https://digitalfield.co/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Digital Field." />
+    <meta property="og:url" content="https://digitalfield.co/" />
     <meta property="og:title" content="Digital Field. (DF.) — Performance in Context" />
     <meta
       property="og:description"
-      content="Nothing performs in isolation. DF. connects the signals others report separately into one commercial intelligence system."
+      content="Digital Field. is a digital &amp; intelligence consultancy connecting brand, search, media, content, technology, and data into growth."
     />
-    <meta property="og:image" content="/images/og-image-1200x630.jpg" />
+    <meta property="og:image" content="https://digitalfield.co/og-df.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Digital Field. — Performance in Context" />
@@ -62,27 +116,21 @@
     <meta name="twitter:title" content="Digital Field. (DF.) — Performance in Context" />
     <meta
       name="twitter:description"
-      content="Nothing performs in isolation. DF. connects the signals others report separately into one commercial intelligence system."
+      content="Digital Field. is a digital &amp; intelligence consultancy connecting brand, search, media, content, technology, and data into growth."
     />
-    <meta name="twitter:image" content="/images/og-image-1200x630.jpg" />
+    <meta name="twitter:image" content="https://digitalfield.co/og-df.jpg" />
     <meta name="twitter:image:alt" content="Digital Field. — Performance in Context" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap"
-      onload="this.onload=null;this.rel='stylesheet'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
   </head>
   <body>
+    <noscript>
+      <iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-WV2KR6ZL"
+        height="0"
+        width="0"
+        style="display: none; visibility: hidden"
+      ></iframe>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

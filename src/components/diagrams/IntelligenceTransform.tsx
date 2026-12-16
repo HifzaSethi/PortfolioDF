@@ -1,6 +1,15 @@
 import { useEffect, useRef, type MutableRefObject } from 'react';
-import { INTELLIGENCE_STAGES } from '../../data/intelligence';
+import { getCssToken } from '../../config/brand';
 import { useTheme } from '../../hooks/useTheme';
+import { useLocalizedData } from '../../i18n/data.ar';
+import { useLanguage, useT } from '../../i18n/useLanguage';
+
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.replace('#', '').trim();
+  const parsed = Number.parseInt(clean, 16);
+  if (Number.isNaN(parsed)) return `rgba(157, 0, 255, ${alpha})`;
+  return `rgba(${(parsed >> 16) & 255}, ${(parsed >> 8) & 255}, ${parsed & 255}, ${alpha})`;
+}
 
 export type TransformMode = 'scrub' | 'autoplay' | 'reduced';
 
@@ -29,26 +38,17 @@ interface Particle {
   colorIdx: number;
 }
 
-const CONTEXT_CLUSTER_LABELS = [
-  'PR coverage',
-  'Search demand',
-  'Content mix',
-  'Seasonality',
-  'Pricing',
-  'Offline activity',
+const CHIP_POSITIONS = [
+  { x: 0.16, y: 0.25, phase: 0.3 },
+  { x: 0.76, y: 0.24, phase: 1.7 },
+  { x: 0.24, y: 0.76, phase: 2.9 },
+  { x: 0.69, y: 0.73, phase: 4.1 },
 ];
 
-const METRIC_CHIPS: Array<{ label: string; sub?: string; x: number; y: number; phase: number }> = [
-  { label: 'Clicks', x: 0.16, y: 0.25, phase: 0.3 },
-  { label: 'Impressions', x: 0.76, y: 0.24, phase: 1.7 },
-  { label: 'CPC', x: 0.24, y: 0.76, phase: 2.9 },
-  { label: 'CTR ↑ 12%', sub: 'Illustrative example', x: 0.69, y: 0.73, phase: 4.1 },
-];
-
-const CAUSE_TAGS: Array<{ label: string; x: number; y: number }> = [
-  { label: 'Demand shift', x: 0.25, y: 0.31 },
-  { label: 'Channel assist', x: 0.67, y: 0.31 },
-  { label: 'Conversion drivers', x: 0.27, y: 0.73 },
+const CAUSE_POSITIONS = [
+  { x: 0.25, y: 0.31 },
+  { x: 0.67, y: 0.31 },
+  { x: 0.27, y: 0.73 },
 ];
 
 function clamp01(v: number): number {
@@ -75,7 +75,7 @@ function buildParticles(count: number): Particle[] {
       x1: 0.08 + u1 * 0.84,
       y1: 0.14 + u2 * 0.72,
       seed: i * 1.17,
-      clusterIdx: i % CONTEXT_CLUSTER_LABELS.length,
+      clusterIdx: i % 6,
       cAngle: phi + u1 * 0.6,
       cRad: 0.018 + u3 * 0.055,
       orbitAngle: phi,
@@ -101,8 +101,18 @@ export function IntelligenceTransform({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const { theme } = useTheme();
+  const { lang } = useLanguage();
+  const { intelligenceStages } = useLocalizedData();
+  const t = useT();
+
   const themeRef = useRef(theme);
   themeRef.current = theme;
+
+  const langRef = useRef(lang);
+  langRef.current = lang;
+
+  const tRef = useRef(t);
+  tRef.current = t;
 
   const modeRef = useRef(mode);
   modeRef.current = mode;
@@ -134,21 +144,45 @@ export function IntelligenceTransform({
     let inView = true;
     let width = Math.max(280, host.clientWidth);
     let height = Math.max(210, host.clientHeight);
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let cachedBeamGrad: CanvasGradient | null = null;
+    let cachedBeamDark: boolean | null = null;
 
+    let roRafId = 0;
     const resizeCanvas = () => {
       if (!host || !canvas) return;
-      width = Math.max(280, host.clientWidth);
-      height = Math.max(210, host.clientHeight);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+      const nextW = Math.max(280, host.clientWidth);
+      const nextH = Math.max(210, host.clientHeight);
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const targetPixelW = Math.round(nextW * nextDpr);
+      const targetPixelH = Math.round(nextH * nextDpr);
+      if (
+        nextW === width &&
+        nextH === height &&
+        nextDpr === dpr &&
+        canvas.width === targetPixelW &&
+        canvas.height === targetPixelH
+      ) {
+        return;
+      }
+      width = nextW;
+      height = nextH;
+      dpr = nextDpr;
+      canvas.width = targetPixelW;
+      canvas.height = targetPixelH;
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
+      cachedBeamGrad = null;
     };
     resizeCanvas();
 
-    const ro = new ResizeObserver(resizeCanvas);
+    const ro = new ResizeObserver(() => {
+      if (roRafId) window.cancelAnimationFrame(roRafId);
+      roRafId = window.requestAnimationFrame(() => {
+        roRafId = 0;
+        if (!disposed) resizeCanvas();
+      });
+    });
     ro.observe(host);
 
     const io = new IntersectionObserver(
@@ -159,7 +193,24 @@ export function IntelligenceTransform({
     );
     io.observe(host);
 
-    const isInsideDarkContainer = () => Boolean(host.closest('.df-mesh-dark, .df-mesh-hospitality'));
+    const isInsideDarkContainer = () => Boolean(host.closest('.df-mesh'));
+
+    const black = getCssToken('--black', '#010102');
+    const white = getCssToken('--white', '#F4F1EA');
+    const gray = getCssToken('--gray', '#C1C1C1');
+    const blue = getCssToken('--blue', '#0057FF');
+    const blueHi = getCssToken('--blue-hi', '#1A73FF');
+    const purple = getCssToken('--purple', '#B34FFF');
+    const purpleSoft = getCssToken('--purple-soft', '#B34FFF');
+    const fontSans = getCssToken(
+      '--font-sans',
+      'ui-sans-serif, system-ui, -apple-system, sans-serif'
+    );
+    const fontArabic = getCssToken(
+      '--font-arabic',
+      'IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif'
+    );
+    const activeFont = langRef.current === 'ar' ? fontArabic : fontSans;
 
     let rafId = 0;
     let lastTime = performance.now();
@@ -167,16 +218,13 @@ export function IntelligenceTransform({
     let timeSec = 0;
     let disposed = false;
 
-    const darkPalette = ['#B34FFF', '#5C92FF', '#F4F1EA'];
-    const lightPalette = ['#892CE0', '#0057FF', '#11141E'];
+    const darkPalette = [purpleSoft, blueHi, white];
+    const lightPalette = [purple, blue, black];
     const slantedSkew = -0.21256; // tan(-12deg)
 
-    const drawSlantRect = (x: number, y: number, w: number, h: number) => {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.transform(1, 0, slantedSkew, 1, 0, 0);
+    const drawSlantRectDirect = (x: number, y: number, w: number, h: number) => {
+      ctx.setTransform(dpr, 0, dpr * slantedSkew, dpr, x * dpr, y * dpr);
       ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
-      ctx.restore();
     };
 
     const drawChip = (
@@ -191,26 +239,26 @@ export function IntelligenceTransform({
       if (alpha <= 0.02) return;
       ctx.save();
       ctx.globalAlpha = clamp01(alpha);
-      ctx.font = '600 11px Sora, sans-serif';
+      ctx.font = `600 11px ${activeFont}`;
       const tw = ctx.measureText(label).width;
       const pw = Math.max(58, tw + 22);
       const ph = sub ? 34 : 24;
 
       ctx.translate(cx, cy);
-      ctx.fillStyle = darkBg ? 'rgba(1, 1, 2, 0.88)' : 'rgba(250, 248, 244, 0.94)';
+      ctx.fillStyle = darkBg ? hexToRgba(black, 0.88) : hexToRgba(white, 0.94);
       ctx.strokeStyle =
-        accentStroke ?? (darkBg ? 'rgba(216, 220, 227, 0.36)' : 'rgba(11, 12, 15, 0.24)');
+        accentStroke ?? (darkBg ? hexToRgba(gray, 0.36) : hexToRgba(black, 0.24));
       ctx.lineWidth = 1;
       ctx.fillRect(-pw * 0.5, -ph * 0.5, pw, ph);
       ctx.strokeRect(-pw * 0.5, -ph * 0.5, pw, ph);
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = darkBg ? '#F4F1EA' : '#010102';
+      ctx.fillStyle = darkBg ? white : black;
       ctx.fillText(label, 0, sub ? -5 : 0);
       if (sub) {
-        ctx.font = '500 8.5px Sora, sans-serif';
-        ctx.fillStyle = darkBg ? 'rgba(244, 241, 234, 0.72)' : 'rgba(1, 1, 2, 0.62)';
+        ctx.font = `500 8.5px ${activeFont}`;
+        ctx.fillStyle = darkBg ? hexToRgba(white, 0.72) : hexToRgba(black, 0.62);
         ctx.fillText(sub, 0, 8);
       }
       ctx.restore();
@@ -276,7 +324,7 @@ export function IntelligenceTransform({
       ctx.clearRect(0, 0, width, height);
 
       // Subtle architectural grid lines
-      ctx.strokeStyle = darkBg ? 'rgba(244, 241, 234, 0.06)' : 'rgba(1, 1, 2, 0.06)';
+      ctx.strokeStyle = darkBg ? hexToRgba(white, 0.06) : hexToRgba(black, 0.06);
       ctx.lineWidth = 1;
       for (let gx = width * 0.2; gx < width; gx += width * 0.2) {
         ctx.beginPath();
@@ -348,15 +396,15 @@ export function IntelligenceTransform({
               ctx.strokeStyle =
                 i % 3 === 0
                   ? darkBg
-                    ? `rgba(179, 79, 255, ${alpha.toFixed(3)})`
-                    : `rgba(137, 44, 224, ${alpha.toFixed(3)})`
+                    ? hexToRgba(purpleSoft, alpha)
+                    : hexToRgba(purple, alpha)
                   : i % 3 === 1
                     ? darkBg
-                      ? `rgba(92, 146, 255, ${alpha.toFixed(3)})`
-                      : `rgba(0, 87, 255, ${alpha.toFixed(3)})`
+                      ? hexToRgba(blueHi, alpha)
+                      : hexToRgba(blue, alpha)
                     : darkBg
-                      ? `rgba(244, 241, 234, ${(alpha * 0.95).toFixed(3)})`
-                      : `rgba(17, 20, 30, ${(alpha * 0.95).toFixed(3)})`;
+                      ? hexToRgba(white, alpha * 0.95)
+                      : hexToRgba(black, alpha * 0.95);
               ctx.beginPath();
               ctx.moveTo(ax, ay);
               ctx.lineTo(screenPtsX[j], screenPtsY[j]);
@@ -372,11 +420,15 @@ export function IntelligenceTransform({
         ctx.globalAlpha = wAction;
         if (darkBg) ctx.globalCompositeOperation = 'lighter';
 
-        const beamGrad = ctx.createLinearGradient(dotCx, dotCy, chartEndX, chartTopY);
-        beamGrad.addColorStop(0, darkBg ? 'rgba(179, 79, 255, 0.34)' : 'rgba(137, 44, 224, 0.22)');
-        beamGrad.addColorStop(0.55, darkBg ? 'rgba(92, 146, 255, 0.24)' : 'rgba(0, 87, 255, 0.14)');
-        beamGrad.addColorStop(1, darkBg ? 'rgba(244, 241, 234, 0.14)' : 'rgba(17, 20, 30, 0.08)');
-        ctx.fillStyle = beamGrad;
+        if (!cachedBeamGrad || cachedBeamDark !== darkBg) {
+          const grad = ctx.createLinearGradient(dotCx, dotCy, chartEndX, chartTopY);
+          grad.addColorStop(0, darkBg ? hexToRgba(purpleSoft, 0.34) : hexToRgba(purple, 0.22));
+          grad.addColorStop(0.55, darkBg ? hexToRgba(blueHi, 0.24) : hexToRgba(blue, 0.14));
+          grad.addColorStop(1, darkBg ? hexToRgba(white, 0.14) : hexToRgba(black, 0.08));
+          cachedBeamGrad = grad;
+          cachedBeamDark = darkBg;
+        }
+        ctx.fillStyle = cachedBeamGrad;
 
         ctx.beginPath();
         ctx.moveTo(dotCx + 6, dotCy - 6);
@@ -400,59 +452,62 @@ export function IntelligenceTransform({
           ctx.fillStyle =
             b === barSteps - 1
               ? darkBg
-                ? '#F4F1EA'
-                : '#050609'
+                ? white
+                : black
               : b >= barSteps - 2
                 ? darkBg
-                  ? '#B34FFF'
-                  : '#892CE0'
+                  ? purpleSoft
+                  : purple
                 : b >= barSteps - 4
                   ? darkBg
-                    ? '#5C92FF'
-                    : '#0057FF'
+                    ? blueHi
+                    : blue
                   : darkBg
-                    ? 'rgba(124, 167, 255, 0.72)'
-                    : 'rgba(137, 44, 224, 0.56)';
+                    ? hexToRgba(blueHi, 0.72)
+                    : hexToRgba(purple, 0.56);
           ctx.fillRect(bx, by, barW, bh * wAction);
         }
 
         // Baseline + Commercial growth label
-        ctx.strokeStyle = darkBg ? 'rgba(244, 241, 234, 0.40)' : 'rgba(1, 1, 2, 0.36)';
+        ctx.strokeStyle = darkBg ? hexToRgba(white, 0.4) : hexToRgba(black, 0.36);
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(chartStartX - 6, chartBaseY + 2);
         ctx.lineTo(chartEndX + 4, chartBaseY + 2);
         ctx.stroke();
 
-        ctx.font = '700 11px Sora, sans-serif';
-        ctx.fillStyle = darkBg ? '#F4F1EA' : '#010102';
-        ctx.textAlign = 'left';
-        ctx.fillText('COMMERCIAL GROWTH', chartStartX, chartBaseY + 20);
+        ctx.font = `700 11px ${activeFont}`;
+        ctx.fillStyle = darkBg ? white : black;
+        ctx.textAlign = langRef.current === 'ar' ? 'center' : 'left';
+        ctx.fillText(
+          tRef.current.diagrams.intelligenceCommercialGrowth,
+          langRef.current === 'ar' ? (chartStartX + chartEndX) * 0.5 : chartStartX,
+          chartBaseY + 20
+        );
         ctx.restore();
       }
 
-      // Draw particles
+      // Draw particles (zero save/restore inside loop)
       ctx.save();
       if (darkBg && wContext > 0.25) {
         ctx.globalCompositeOperation = 'lighter';
       }
+      const baseParticleAlpha = lerp(0.45, 0.84, Math.max(wContext, wIntel));
+      const usePalette = wContext >= 0.08;
+      if (!usePalette) {
+        ctx.fillStyle = darkBg ? white : black;
+        ctx.globalAlpha = baseParticleAlpha;
+      } else {
+        ctx.globalAlpha = baseParticleAlpha;
+      }
       for (let i = 0; i < particleCount; i++) {
         const pt = particles[i];
-        const px = screenPtsX[i];
-        const py = screenPtsY[i];
-        const colorWeight = wContext;
-        const alpha = lerp(0.36 + (i % 4) * 0.06, 0.84, Math.max(wContext, wIntel));
-
-        if (colorWeight < 0.08) {
-          ctx.fillStyle = darkBg
-            ? `rgba(244, 241, 234, ${alpha.toFixed(2)})`
-            : `rgba(1, 1, 2, ${alpha.toFixed(2)})`;
-        } else {
-          ctx.globalAlpha = alpha;
+        if (usePalette) {
           ctx.fillStyle = paletteColors[pt.colorIdx];
         }
-        drawSlantRect(px, py, pt.size, pt.size);
+        drawSlantRectDirect(screenPtsX[i], screenPtsY[i], pt.size, pt.size);
       }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.restore();
 
       // Stage 3 & 4 central slanted DF. Dot resolution + lock pulse
@@ -465,16 +520,16 @@ export function IntelligenceTransform({
         radGrad.addColorStop(
           0,
           darkBg
-            ? `rgba(179, 79, 255, ${(0.54 * wIntel).toFixed(2)})`
-            : `rgba(137, 44, 224, ${(0.42 * wIntel).toFixed(2)})`
+            ? hexToRgba(purpleSoft, 0.54 * wIntel)
+            : hexToRgba(purple, 0.42 * wIntel)
         );
         radGrad.addColorStop(
           0.55,
           darkBg
-            ? `rgba(92, 146, 255, ${(0.28 * wIntel).toFixed(2)})`
-            : `rgba(0, 87, 255, ${(0.20 * wIntel).toFixed(2)})`
+            ? hexToRgba(blueHi, 0.28 * wIntel)
+            : hexToRgba(blue, 0.2 * wIntel)
         );
-        radGrad.addColorStop(1, darkBg ? 'rgba(92, 146, 255, 0)' : 'rgba(0, 87, 255, 0)');
+        radGrad.addColorStop(1, darkBg ? hexToRgba(blueHi, 0) : hexToRgba(blue, 0));
         ctx.fillStyle = radGrad;
         ctx.beginPath();
         ctx.arc(dotCx, dotCy, haloR, 0, Math.PI * 2);
@@ -484,23 +539,28 @@ export function IntelligenceTransform({
         // Central slanted DF square dot
         ctx.save();
         ctx.globalAlpha = wIntel;
-        ctx.fillStyle = darkBg ? '#B34FFF' : '#892CE0';
+        ctx.fillStyle = darkBg ? purpleSoft : purple;
         const dotSize = lerp(10, 18, wIntel) * (1 - wAction * 0.12);
-        drawSlantRect(dotCx, dotCy, dotSize, dotSize);
+        drawSlantRectDirect(dotCx, dotCy, dotSize, dotSize);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.restore();
       }
 
       // Stage 1 metric chips (Clicks, Impressions, CPC, CTR ↑ 12% Illustrative example)
       const dataAlpha = 1 - smoothstep(0.18, 0.30, p);
       if (dataAlpha > 0.02) {
-        for (const chip of METRIC_CHIPS) {
-          const driftX = Math.sin(timeSec * 0.9 + chip.phase) * 7;
-          const driftY = Math.cos(timeSec * 0.75 + chip.phase) * 5;
+        const chipLabels = tRef.current.diagrams.intelligenceMetricChips;
+        for (let i = 0; i < CHIP_POSITIONS.length; i++) {
+          const pos = CHIP_POSITIONS[i];
+          const chipData = chipLabels[i];
+          if (!chipData) continue;
+          const driftX = Math.sin(timeSec * 0.9 + pos.phase) * 7;
+          const driftY = Math.cos(timeSec * 0.75 + pos.phase) * 5;
           drawChip(
-            chip.x * width + driftX,
-            chip.y * height + driftY,
-            chip.label,
-            chip.sub,
+            pos.x * width + driftX,
+            pos.y * height + driftY,
+            chipData.label,
+            chipData.sub,
             dataAlpha,
             darkBg
           );
@@ -510,12 +570,13 @@ export function IntelligenceTransform({
       // Stage 2 context cluster labels
       const ctxLabelAlpha = smoothstep(0.22, 0.32, p) * (1 - smoothstep(0.46, 0.56, p));
       if (ctxLabelAlpha > 0.02) {
+        const clusters = tRef.current.diagrams.intelligenceClusters;
         for (let c = 0; c < clusterCenters.length; c++) {
           const cc = clusterCenters[c];
           drawChip(
             cc.x * width,
             cc.y * height - 22,
-            CONTEXT_CLUSTER_LABELS[c],
+            clusters[c] ?? '',
             undefined,
             ctxLabelAlpha,
             darkBg,
@@ -527,16 +588,17 @@ export function IntelligenceTransform({
       // Stage 3 Intelligence cause tags
       const intelLabelAlpha = smoothstep(0.52, 0.62, p) * (1 - smoothstep(0.73, 0.82, p));
       if (intelLabelAlpha > 0.02) {
-        for (let t = 0; t < CAUSE_TAGS.length; t++) {
-          const tag = CAUSE_TAGS[t];
+        const causes = tRef.current.diagrams.intelligenceCauseTags;
+        for (let cIdx = 0; cIdx < CAUSE_POSITIONS.length; cIdx++) {
+          const pos = CAUSE_POSITIONS[cIdx];
           drawChip(
-            tag.x * width,
-            tag.y * height,
-            tag.label,
+            pos.x * width,
+            pos.y * height,
+            causes[cIdx] ?? '',
             undefined,
             intelLabelAlpha,
             darkBg,
-            paletteColors[t % 3]
+            paletteColors[cIdx % 3]
           );
         }
       }
@@ -549,21 +611,22 @@ export function IntelligenceTransform({
     return () => {
       disposed = true;
       window.cancelAnimationFrame(rafId);
+      if (roRafId) window.cancelAnimationFrame(roRafId);
       ro.disconnect();
       io.disconnect();
     };
-  }, [mode, progressRef]);
+  }, [mode, progressRef, lang]);
 
   if (mode === 'reduced') {
-    const activeStage = INTELLIGENCE_STAGES[activeIndex] ?? INTELLIGENCE_STAGES[0];
+    const activeStage = intelligenceStages[activeIndex] ?? intelligenceStages[0];
     return (
       <div
         className="df-glass-dark p-5 sm:p-6 space-y-4"
-        aria-label="DF. Intelligence Framework visual progression"
+        aria-label={t.diagrams.intelligenceVisualAria}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-dark)] pb-3">
-          <span className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--silver)]">
-            Stage {activeIndex + 1} · {activeStage.label}
+          <span className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--gray)]">
+            {t.diagrams.intelligenceStageLabel} {activeIndex + 1} · {activeStage.label}
           </span>
           <span className="text-xs text-[var(--on-dark-muted)]">{activeStage.question}</span>
         </div>
@@ -571,12 +634,12 @@ export function IntelligenceTransform({
         <div className="min-h-[156px] flex flex-col justify-center">
           {activeIndex === 0 && (
             <div className="flex flex-wrap items-center gap-3">
-              {METRIC_CHIPS.map((chip) => (
+              {t.diagrams.intelligenceMetricChips.map((chip) => (
                 <div
                   key={chip.label}
-                  className="border border-[var(--border-dark-strong)] bg-[var(--near-black)]/75 px-3.5 py-2"
+                  className="border border-[var(--border-dark-strong)] bg-[var(--black)]/75 px-3.5 py-2"
                 >
-                  <p className="text-sm font-bold text-[var(--off-white)]">{chip.label}</p>
+                  <p className="text-sm font-bold text-[var(--white)]">{chip.label}</p>
                   {chip.sub && (
                     <p className="text-[12px] text-[var(--on-dark-subtle)]">{chip.sub}</p>
                   )}
@@ -587,10 +650,10 @@ export function IntelligenceTransform({
 
           {activeIndex === 1 && (
             <div className="flex flex-wrap gap-2.5">
-              {CONTEXT_CLUSTER_LABELS.map((label) => (
+              {t.diagrams.intelligenceClusters.map((label) => (
                 <span
                   key={label}
-                  className="border border-[var(--border-dark-strong)] bg-[var(--near-black)]/75 px-3.5 py-2 text-xs font-bold text-[var(--off-white)]"
+                  className="border border-[var(--border-dark-strong)] bg-[var(--black)]/75 px-3.5 py-2 text-xs font-bold text-[var(--white)]"
                 >
                   {label}
                 </span>
@@ -602,15 +665,15 @@ export function IntelligenceTransform({
             <div className="flex flex-wrap items-center gap-5">
               <span
                 aria-hidden="true"
-                className="h-7 w-7 bg-[var(--silver-bright)] -skew-x-12"
+                className="h-7 w-7 bg-[var(--blue-hi)] ltr:-skew-x-12 rtl:skew-x-12"
               />
               <div className="flex flex-wrap gap-2.5">
-                {CAUSE_TAGS.map((tag) => (
+                {t.diagrams.intelligenceCauseTags.map((tag) => (
                   <span
-                    key={tag.label}
-                    className="border border-[var(--silver)] bg-[rgba(216,220,227,0.12)] px-3.5 py-1.5 text-xs font-bold text-[var(--off-white)]"
+                    key={tag}
+                    className="border border-[var(--gray)] bg-[rgba(193,193,193,0.12)] px-3.5 py-1.5 text-xs font-bold text-[var(--white)]"
                   >
-                    {tag.label}
+                    {tag}
                   </span>
                 ))}
               </div>
@@ -621,7 +684,7 @@ export function IntelligenceTransform({
             <div className="flex flex-wrap items-center gap-6">
               <span
                 aria-hidden="true"
-                className="h-6 w-6 bg-[var(--silver-bright)] -skew-x-12"
+                className="h-6 w-6 bg-[var(--blue-hi)] ltr:-skew-x-12 rtl:skew-x-12"
               />
               <span
                 aria-hidden="true"
@@ -632,7 +695,7 @@ export function IntelligenceTransform({
                   <span
                     key={h}
                     className={`w-3 ${
-                      idx >= 3 ? 'bg-[var(--silver-bright)]' : idx >= 1 ? 'bg-[var(--silver)]' : 'bg-[var(--accent)]'
+                      idx >= 3 ? 'bg-[var(--blue-hi)]' : idx >= 1 ? 'bg-[var(--gray)]' : 'bg-[var(--accent)]'
                     }`}
                     style={{
                       height: `${h}%`,
@@ -641,17 +704,15 @@ export function IntelligenceTransform({
                   />
                 ))}
               </div>
-              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--off-white)]">
-                Commercial growth
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--white)]">
+                {t.diagrams.intelligenceCommercialGrowthTitle}
               </span>
             </div>
           )}
         </div>
 
         <p className="sr-only">
-          Four transformation stages: Data shows disconnected metrics (Clicks, Impressions, CPC, CTR
-          up 12 percent illustrative example); Context clusters surrounding influences; Intelligence
-          resolves signals onto the core business objective; Action directs commercial growth.
+          {t.diagrams.intelligenceVisualAria}
         </p>
       </div>
     );
@@ -659,14 +720,14 @@ export function IntelligenceTransform({
 
   return (
     <div className="relative space-y-2.5 md:space-y-0">
-      {/* Quick visible stage jump buttons + Replay: above canvas on <md, overlaid top bar at md+ */}
-      <div className="md:absolute md:left-3 md:right-3 md:top-3 z-10 flex flex-wrap items-center justify-between gap-2 md:pointer-events-none">
+      {/* Quick visible stage jump buttons + Replay */}
+      <div className="md:absolute md:inset-x-3 md:top-3 z-10 flex flex-wrap items-center justify-between gap-2 md:pointer-events-none">
         <div
           className="flex flex-wrap gap-1.5 md:pointer-events-auto"
           role="group"
-          aria-label="Jump to transformation stage"
+          aria-label={t.diagrams.intelligenceJumpAria}
         >
-          {INTELLIGENCE_STAGES.map((stage, idx) => {
+          {intelligenceStages.map((stage, idx) => {
             const current = idx === activeIndex;
             return (
               <button
@@ -675,8 +736,8 @@ export function IntelligenceTransform({
                 onClick={() => onSelectStage(idx)}
                 className={`min-h-[44px] md:min-h-[34px] px-3 md:px-2.5 py-2 md:py-1 text-[12px] font-bold uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
                   current
-                    ? 'border-transparent df-gradient-accent text-[var(--off-white)]'
-                    : 'border-[var(--border-dark-strong)] bg-[var(--near-black)]/85 text-[var(--off-white)]/85 hover:border-[var(--violet)]'
+                    ? 'border-transparent df-gradient-accent text-[var(--white)]'
+                    : 'border-[var(--border-dark-strong)] bg-[var(--black)]/85 text-[var(--white)]/85 hover:border-[var(--purple-soft)]'
                 }`}
               >
                 <span>{stage.label}</span>
@@ -689,9 +750,9 @@ export function IntelligenceTransform({
           <button
             type="button"
             onClick={onReplay}
-            className="md:pointer-events-auto min-h-[44px] md:min-h-[34px] px-3 md:px-2.5 py-2 md:py-1 text-[12px] font-bold uppercase tracking-[0.12em] border border-[var(--border-dark-strong)] bg-[var(--near-black)]/85 text-[var(--off-white)] hover:border-[var(--violet)] cursor-pointer"
+            className="md:pointer-events-auto min-h-[44px] md:min-h-[34px] px-3 md:px-2.5 py-2 md:py-1 text-[12px] font-bold uppercase tracking-[0.12em] border border-[var(--border-dark-strong)] bg-[var(--black)]/85 text-[var(--white)] hover:border-[var(--purple-soft)] cursor-pointer"
           >
-            <span>Replay</span>
+            <span>{t.diagrams.intelligenceReplay}</span>
           </button>
         )}
       </div>
@@ -707,11 +768,7 @@ export function IntelligenceTransform({
         />
 
         <p className="sr-only">
-          Interactive transformation visualization: Data shows scattered signals and metric chips
-          including Clicks, Impressions, CPC, and CTR up 12 percent as an illustrative example;
-          Context groups PR coverage, Search demand, Content mix, Seasonality, Pricing, and
-          Offline activity into clusters; Intelligence fuses all signals onto the central DF anchor;
-          Action directs a light beam into rising Commercial growth.
+          {t.diagrams.intelligenceVisualAria}
         </p>
       </div>
     </div>

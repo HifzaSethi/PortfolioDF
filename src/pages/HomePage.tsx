@@ -1,77 +1,69 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { DfPattern } from '../components/brand/DfPattern';
+import { Logo } from '../components/brand/Logo';
+import { TridiMark } from '../components/brand/TridiMark';
 import { SiloedChannelsDiagram } from '../components/diagrams/SiloedChannelsDiagram';
-import { WaterMedia } from '../components/effects/WaterMedia';
-import { useIntro } from '../components/intro/IntroContext';
-import { useSceneStatus } from '../components/scene/SceneContext';
+import { Container } from '../components/layout/Container';
+import { Section, TextReveal } from '../components/layout/Section';
+import { CaseStudyCards } from '../components/sections/CaseStudyCards';
+import { CtaBand } from '../components/sections/CtaBand';
+import { MarqueeDivider } from '../components/sections/MarqueeDivider';
+import { ProofStrip } from '../components/sections/ProofStrip';
+import { AccentWord } from '../components/ui/AccentWord';
+import { LinkButton } from '../components/ui/Button';
+import { SectionHeading } from '../components/ui/SectionHeading';
+import { SHOW_TM } from '../config/brand';
+import { APPROVED_CASE_STUDIES, APPROVED_CLIENT_LOGOS } from '../data/proof';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { useProjectPlate } from '../hooks/useProjectPlate';
+import { useTheme } from '../hooks/useTheme';
+import { useLocalizedData } from '../i18n/data.ar';
+import { useLanguage, useT } from '../i18n/useLanguage';
 import { usePageChoreography } from '../lib/motion';
+
+const DfStudioStage = lazy(() => import('../components/three/DfStudioStage'));
 
 const SignalAlignmentModel = lazy(() =>
   import('../components/diagrams/SignalAlignmentModel').then((m) => ({
     default: m.SignalAlignmentModel,
   }))
 );
-const EcosystemDiagram = lazy(() =>
-  import('../components/diagrams/EcosystemDiagram').then((m) => ({
-    default: m.EcosystemDiagram,
-  }))
-);
-const IntelligenceFramework = lazy(() =>
-  import('../components/diagrams/IntelligenceFramework').then((m) => ({
-    default: m.IntelligenceFramework,
-  }))
-);
-import { Container } from '../components/layout/Container';
-import { Section, TextReveal } from '../components/layout/Section';
-import { CtaBand } from '../components/sections/CtaBand';
-import { ValueList } from '../components/sections/ValueList';
-import { LinkButton } from '../components/ui/Button';
-import { ArchitecturalConnector } from '../components/ui/ArchitecturalConnector';
-import { GradientText } from '../components/ui/GradientText';
-import { ResponsiveImage } from '../components/ui/ResponsiveImage';
-import { SectionHeading } from '../components/ui/SectionHeading';
-import { useContent } from '../context/ContentContext';
-import type { DfImageKey } from '../data/dfImages';
-import { ECOSYSTEM_INTRO } from '../data/ecosystem';
-import { PRACTICES, STUDIO_PRACTICE_SUMMARY } from '../data/practices';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { useProjectPlate } from '../hooks/useProjectPlate';
-import { useReducedMotion } from '../hooks/useReducedMotion';
-import { useTheme } from '../hooks/useTheme';
-
-const PRACTICE_IMAGE_MAP: Record<string, DfImageKey> = {
-  intelligence: 'intelligence-wave-sphere',
-  'performance-marketing': 'performance-hotel-lobby',
-  'search-intelligence': 'search-geodesic-sphere',
-  'growth-marketing': 'growth-spiral-rings',
-  'digital-transformation': 'transformation-glass-cubes',
-};
-
-const INDUSTRY_IMAGE_MAP: Record<string, { imageKey: DfImageKey; aiGenerated?: boolean }> = {
-  hospitality: { imageKey: 'hospitality-tower-pool' },
-  'food-beverage': { imageKey: 'studio-fine-dining' },
-  'lifestyle-luxury': { imageKey: 'studio-chrome-product-ai', aiGenerated: true },
-};
 
 export default function HomePage() {
   usePageMeta('/');
-  const { contentRevealAllowed } = useIntro();
-  const { content } = useContent();
-  const studioDisciplines = content.studio.disciplines;
-  const industries = content.industries.items;
-  const reducedMotion = useReducedMotion();
+  const { localePath } = useLanguage();
   const { theme } = useTheme();
-  const { useStaticFallback } = useSceneStatus();
-  const showHeroContent = contentRevealAllowed || reducedMotion;
+  const t = useT();
+  const {
+    isAr,
+    positioningLine,
+    practices,
+    studioPracticeSummary,
+    studioDisciplines,
+    intelligenceStages,
+    ecosystemNodes,
+    industries,
+  } = useLocalizedData();
   const pageRef = useRef<HTMLDivElement | null>(null);
 
-  usePageChoreography(pageRef, [showHeroContent]);
+  usePageChoreography(pageRef, []);
 
-  const [activePracticeId, setActivePracticeId] = useState<string>(PRACTICES[0].id);
-  const [hoveredIndustryId, setHoveredIndustryId] = useState<string | null>('hospitality');
+  const [activePracticeId, setActivePracticeId] = useState<string>(practices[0].id);
+  const [activeEcoId, setActiveEcoId] = useState<string>(ecosystemNodes[0]?.id ?? 'business-objectives');
+  const [activeIntelIdx, setActiveIntelIdx] = useState<number>(0);
 
-  const heroParallaxRef = useRef<HTMLDivElement | null>(null);
+  const selectHomeEcoNode = (id: string) => {
+    setActiveEcoId(id);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('df:select-ecosystem-node', { detail: { id } }));
+    }
+  };
+
+  const activeEcoNode =
+    ecosystemNodes.find((n) => n.id === activeEcoId) ?? ecosystemNodes[0];
+
   const {
     ref: practicePlateRef,
     canTrack: practicePlateCanTrack,
@@ -79,288 +71,515 @@ export default function HomePage() {
     handlers: practicePlateHandlers,
   } = useProjectPlate<HTMLDivElement>();
 
-  useEffect(() => {
-    const el = heroParallaxRef.current;
-    if (!useStaticFallback || !el || reducedMotion || typeof window === 'undefined') return;
-    if (!window.matchMedia('(pointer: fine)').matches) return;
-
-    let rafId = 0;
-    const onMove = (e: MouseEvent) => {
-      const rect = el.getBoundingClientRect();
-      const relX = (e.clientX - (rect.left + rect.width / 2)) / (rect.width || 1);
-      const relY = (e.clientY - (rect.top + rect.height / 2)) / (rect.height || 1);
-      const clampedX = Math.max(-1, Math.min(1, relX)) * 8;
-      const clampedY = Math.max(-1, Math.min(1, relY)) * 8;
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        el.style.transform = `translate3d(${clampedX.toFixed(2)}px, ${clampedY.toFixed(2)}px, 0)`;
-      });
-    };
-    const onLeave = () => {
-      cancelAnimationFrame(rafId);
-      el.style.transform = 'translate3d(0px, 0px, 0)';
-    };
-
-    window.addEventListener('mousemove', onMove, { passive: true });
-    document.addEventListener('mouseleave', onLeave);
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseleave', onLeave);
-    };
-  }, [reducedMotion, useStaticFallback]);
-
   const activePractice =
-    PRACTICES.find((p) => p.id === activePracticeId) ?? PRACTICES[0];
+    practices.find((p) => p.id === activePracticeId) ?? practices[0];
 
-  const activeIndustryMedia = hoveredIndustryId ? INDUSTRY_IMAGE_MAP[hoveredIndustryId] : undefined;
-  const activeIndustryObj = hoveredIndustryId
-    ? industries.find((ind) => ind.id === hoveredIndustryId)
-    : undefined;
+  const hasProof = APPROVED_CLIENT_LOGOS.length > 0 || APPROVED_CASE_STUDIES.length > 0;
+  const featuredIndustries = industries.slice(0, 6);
 
   return (
     <div ref={pageRef}>
-      {/* 01 HERO — Editorial Two-Column Hero with Persistent 3D Brand Centerpiece */}
+      {/* 01 HERO — Asymmetric Editorial Studio Stage */}
       <Section
         id="home-hero"
         surface="hero-adaptive"
-        className="pt-6 pb-8 sm:pt-14 sm:pb-20 lg:min-h-[calc(100svh-var(--header-height,72px))] flex items-center"
+        className="min-h-[calc(100svh-var(--header-height,76px))] flex items-center py-12 sm:py-16 lg:py-20"
       >
         <Container>
-          <div className="grid gap-6 sm:gap-10 lg:grid-cols-12 lg:items-center">
-            <div
-              className={`lg:col-span-6 space-y-4 sm:space-y-6 transition-[opacity,transform] duration-[var(--dur-hero)] ease-[var(--ease-out)] ${
-                showHeroContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-              }`}
-            >
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-7 space-y-6 sm:space-y-7">
+              <SectionHeading as="p" size="subheading" tone="auto">
+                {isAr ? 'الأداء في سياقه الكامل' : 'Performance in Context'}
+              </SectionHeading>
+
               <SectionHeading as="h1" size="display" tone="auto">
-                SEE THE <GradientText>WHOLE FIELD.</GradientText>
+                {isAr ? (
+                  <>
+                    نرى <AccentWord>المشهد كاملاً.</AccentWord>
+                  </>
+                ) : (
+                  <>
+                    See the whole <AccentWord>field.</AccentWord>
+                  </>
+                )}
               </SectionHeading>
 
               <p className="max-w-[46ch] text-[length:var(--text-body)] leading-relaxed text-[var(--text-muted)]">
-                Nothing performs in isolation. DF. is a Digital Performance &amp; Intelligence
-                Consultancy that connects the signals others report separately.
+                {isAr ? (
+                  <>
+                    Digital Field. شركة {positioningLine} توحّد الإشارات التي تقيسها الجهات الأخرى
+                    بشكل منفصل في منظومة نمو تجاري واحدة.
+                  </>
+                ) : (
+                  <>
+                    Digital Field. is a {positioningLine} uniting signals other agencies report
+                    separately into one connected system.
+                  </>
+                )}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-1 sm:pt-3">
-                <LinkButton to="/contact" variant={theme === 'night' ? 'gradient' : 'primary'} magnetic>
-                  <span>Start a conversation</span>
-                  <ArrowRight aria-hidden="true" className="h-4 w-4 df-btn-arrow" />
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <LinkButton
+                  to="/contact"
+                  variant="primary"
+                  magnetic
+                  ctaLabel={t.actions.startTheConversation}
+                  ctaLocation="home_hero"
+                >
+                  <span>{t.actions.startTheConversation}</span>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4 df-btn-arrow rtl:rotate-180" />
                 </LinkButton>
-                <LinkButton to="/about" variant="secondary">
-                  <span>See how we think</span>
-                  <ArrowUpRight aria-hidden="true" className="h-4 w-4 df-btn-arrow" />
-                </LinkButton>
+                <Link
+                  to={localePath('/services/intelligence')}
+                  className="df-link-sweep inline-flex min-h-[44px] items-center gap-1.5 px-2 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--link-accent)]"
+                >
+                  <span>{isAr ? 'اكتشف منهجيتنا' : 'See how we think'}</span>
+                  <ArrowUpRight aria-hidden="true" className="h-4 w-4 rtl:-scale-x-100" />
+                </Link>
+                <Link
+                  to={localePath('/about')}
+                  className="df-link-sweep inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                >
+                  {t.nav.about}
+                </Link>
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              {useStaticFallback ? (
-                <div
-                  ref={heroParallaxRef}
-                  className="transition-transform duration-[var(--dur-hero)] ease-[var(--ease-out)] will-change-transform"
+            {/* Right Architectural Studio Stage: Live 3D Sculpted DF. Monolith + Crisp Intelligence Ledger */}
+            <div className="lg:col-span-5">
+              <div className="relative overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border-strong)] bg-[var(--bg-surface)]">
+                {/* Unobstructed 3D Studio Viewport */}
+                <Suspense
+                  fallback={
+                    <div
+                      className={`flex h-[300px] sm:h-[340px] items-center justify-center ${
+                        theme === 'day' ? 'bg-[#EAE5DA]' : 'bg-[#010102]'
+                      }`}
+                    >
+                      <Logo
+                        variant="icon"
+                        theme={theme === 'day' ? 'light' : 'dark'}
+                        size="lg"
+                      />
+                    </div>
+                  }
                 >
-                  <WaterMedia
-                    imageKey="hero-interlocking-rings"
-                    priority
-                    overlayScrim="radial-edge"
-                    sizes="(min-width: 1024px) 640px, 100vw"
-                    className="mx-auto w-full max-w-[640px] aspect-[4/5] sm:aspect-square"
+                  <DfStudioStage
+                    variant="emblem"
+                    className="h-[300px] sm:h-[340px] w-full border-b border-[var(--border-subtle)]"
                   />
+                </Suspense>
+
+                {/* Crisp Solid-Surface Pipeline Ledger below 3D Stage for razor-sharp text legibility */}
+                <div className="relative z-10 p-6 sm:p-7 space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                      {isAr
+                        ? 'البيانات ← السياق ← الذكاء ← الإجراء'
+                        : 'Data → Context → Intelligence → Action'}
+                    </p>
+                    <TridiMark size={22} tone="auto" className="opacity-75 shrink-0" />
+                  </div>
+
+                  <ol className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+                    {intelligenceStages.map((stage, idx) => (
+                      <li key={stage.id}>
+                        <Link
+                          to={localePath('/services/intelligence')}
+                          className="group flex items-baseline justify-between gap-4 py-2.5 text-sm transition-colors hover:text-[var(--link-accent)]"
+                        >
+                          <div className="flex items-baseline gap-3 min-w-0">
+                            <span className="text-xs font-semibold tabular-nums text-[var(--text-subtle)]">
+                              0{idx + 1}
+                            </span>
+                            <span className="font-bold text-[var(--text-primary)] group-hover:text-[var(--link-accent)]">
+                              {stage.label}
+                            </span>
+                          </div>
+                          <span className="text-xs text-[var(--text-muted)] truncate">
+                            {stage.question}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ol>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                      {isAr ? 'دبي · الرياض' : 'Dubai · Riyadh'}
+                    </p>
+                    <Link
+                      to={localePath('/services')}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--link-accent)] df-link-sweep shrink-0"
+                    >
+                      <span>{t.common.allPractices}</span>
+                      <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 rtl:rotate-180" />
+                    </Link>
+                  </div>
                 </div>
-              ) : (
-                <div
-                  aria-hidden="true"
-                  className="mx-auto w-full min-h-[260px] sm:min-h-[340px] lg:min-h-[480px]"
-                />
-              )}
+              </div>
             </div>
           </div>
         </Container>
       </Section>
 
-      {/* 02 THE PROBLEM */}
-      <Section surface="off-white">
+      {/* 02 THE PROBLEM & REFRAME — L-Shaped Editorial Framing */}
+      <Section surface="page" className="py-20 sm:py-24">
         <Container>
-          <ArchitecturalConnector index="01" label="The Context" />
-          <div data-gsap="headline" className="border-b border-[var(--border-subtle)] pb-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-              The Fragmentation Problem
-            </p>
-            <SectionHeading as="h2" size="h1" className="mt-4 max-w-4xl">
-              Specialists optimize channels. Businesses inherit the gaps between them.
-            </SectionHeading>
-          </div>
-
-          <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-6 space-y-5">
-              <p className="text-[length:var(--text-body-lg)] leading-relaxed text-[var(--text-primary)]">
-                The industry is highly specialized: one agency manages paid media, another SEO,
-                another content, another websites, and another analytics.
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
+            {/* Vertical L-Stem Anchor: Claim-then-Reframe */}
+            <aside className="lg:col-span-4 lg:sticky lg:top-28 border-t border-[var(--border-strong)] pt-6 space-y-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+                {isAr ? 'الفجوة التجارية' : 'The Silo Gap'}
               </p>
-              <p className="text-base leading-relaxed text-[var(--text-muted)]">
-                Each produces valid insight inside its own silo, yet leadership is left with
-                fragmented data, disconnected recommendations, and no clear view of what truly
-                drives commercial performance.
-              </p>
+              <blockquote className="space-y-4">
+                <p className="text-lg font-normal leading-relaxed text-[var(--text-muted)]">
+                  {isAr
+                    ? 'معظم الوكالات تسأل: «كيف نحسّن أداء الحملة؟»'
+                    : 'Most agencies ask: “How do we improve the campaign?”'}
+                </p>
+                <p className="text-xl sm:text-2xl font-extrabold leading-snug tracking-tight text-[var(--text-primary)]">
+                  {isAr
+                    ? 'DF. تسأل: «ما الذي تسعى الأعمال إلى تحقيقه، وما العوامل المؤثرة فيه عبر كامل الميدان؟»'
+                    : 'DF. asks: “What is the business trying to achieve, and what across the field is influencing it?”'}
+                </p>
+              </blockquote>
+            </aside>
 
-              <div className="pt-4">
+            {/* Horizontal L-Arm: Problem Thesis + Siloed Channels Visual */}
+            <div className="lg:col-span-8 space-y-8">
+              <div data-gsap="headline" className="space-y-4">
+                <SectionHeading as="h2" size="h2">
+                  {isAr ? (
+                    <>
+                      المختصون يطوّرون القنوات. والأعمال تتحمل{' '}
+                      <AccentWord>الفجوات.</AccentWord>
+                    </>
+                  ) : (
+                    <>
+                      Specialists optimise channels. Businesses inherit the{' '}
+                      <AccentWord>gaps.</AccentWord>
+                    </>
+                  )}
+                </SectionHeading>
+                <div className="grid gap-6 sm:grid-cols-2 pt-2">
+                  <p className="text-[length:var(--text-body)] leading-relaxed text-[var(--text-primary)]">
+                    {isAr
+                      ? 'أخصائي يدير الوسائط المدفوعة، وآخر يدير SEO، وثالث المحتوى، ورابع الموقع الإلكتروني، وخامس التحليلات.'
+                      : 'One specialist runs paid media, another SEO, another content, another websites, and another analytics.'}
+                  </p>
+                  <p className="text-[length:var(--text-body)] leading-relaxed text-[var(--text-muted)]">
+                    {isAr
+                      ? 'كل جهة تقدّم تقاريرها داخل جزيرتها المنفصلة، لتترك الإدارة أمام نصائح متباينة دون رؤية موحدة لما يحرك النمو التجاري.'
+                      : 'Each reports inside its own silo, leaving leadership with disconnected advice and no single view of what drives commercial growth.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="pt-2">
                 <SiloedChannelsDiagram />
               </div>
             </div>
-
-            <div className="lg:col-span-6 border-l-2 border-[var(--border-strong)] pl-5 sm:pl-8 pb-4 space-y-6">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                Claim, Then Reframe
-              </p>
-              <blockquote className="space-y-4">
-                <p className="text-xl font-normal text-[var(--text-muted)]">
-                  Most agencies ask: &ldquo;How do we improve the campaign?&rdquo;
-                </p>
-                <p className="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-[var(--text-primary)]">
-                  DF. asks: &ldquo;What is the business trying to achieve, and what across the
-                  digital field is influencing it?&rdquo;
-                </p>
-              </blockquote>
-            </div>
           </div>
         </Container>
       </Section>
 
-      {/* 03 NOTHING PERFORMS IN ISOLATION */}
-      <Section surface="tint">
-        <Container>
-          <ArchitecturalConnector index="02" label="Alignment" />
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-            <TextReveal className="lg:col-span-6 space-y-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                The Alternative
+      <MarqueeDivider />
+
+      {/* 03 ECOSYSTEM FRAMEWORK & SIGNAL ALIGNMENT — T-Shaped Editorial Chapter */}
+      <Section id="ecosystem-chapter" surface="tint" className="py-20 sm:py-24">
+        <Container className="space-y-12">
+          {/* Top T-Bar */}
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-end border-b border-[var(--border-strong)] pb-10">
+            <TextReveal className="lg:col-span-7 space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-subtle)]">
+                {isAr ? 'إطار المنظومة الرقمية' : 'The Ecosystem Framework'}
               </p>
               <SectionHeading as="h2" size="h2">
-                Nothing Performs in Isolation.
+                {isAr ? (
+                  <>
+                    لا شيء يؤدي بمعزل عن <AccentWord>البقية.</AccentWord>
+                  </>
+                ) : (
+                  <>
+                    Nothing performs in <AccentWord>isolation.</AccentWord>
+                  </>
+                )}
               </SectionHeading>
-              <p className="text-base leading-relaxed text-[var(--text-primary)]">
-                Marketing, sales, brand, ecommerce, technology, customer experience, and analytics
-                teams each see part of the picture. DF. connects the signals across the business
-                ecosystem — aligning digital strategy with brand positioning, content, media, PR,
-                customer insights, offline activities, and commercial goals.
-              </p>
-              <p className="text-base font-semibold text-[var(--text-primary)]">
-                Outcome: understand not only what is performing, but why, what is influencing it,
-                and what should happen next.
-              </p>
             </TextReveal>
 
-            <Suspense
-              fallback={
-                <div
-                  aria-hidden="true"
-                  className="lg:col-span-6 df-card-surface df-ambient df-panel-hairline p-4 sm:p-7 space-y-4 animate-pulse"
-                >
-                  <div className="h-11 w-full bg-[var(--border-subtle)]/60" />
-                  <div className="w-full aspect-[400/260] min-h-[230px] border border-[var(--border-subtle)] bg-[var(--bg-page)]" />
-                </div>
-              }
-            >
-              <SignalAlignmentModel />
-            </Suspense>
-          </div>
-        </Container>
-      </Section>
-
-      {/* 04 DIGITAL ECOSYSTEM FRAMEWORK */}
-      <Section id="ecosystem-framework" surface="off-white">
-        <Container className="space-y-10">
-          <ArchitecturalConnector index="03" label="Architecture" />
-          <div data-gsap="headline" className="max-w-3xl space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-              {ECOSYSTEM_INTRO.eyebrow}
-            </p>
-            <SectionHeading as="h2" size="h1">
-              {ECOSYSTEM_INTRO.headline}
-            </SectionHeading>
-            <p className="text-lg leading-relaxed text-[var(--text-muted)]">
-              {ECOSYSTEM_INTRO.description}
-            </p>
-          </div>
-
-          <Suspense
-            fallback={
-              <div aria-hidden="true" className="space-y-6 animate-pulse">
-                <div className="h-11 w-full bg-[var(--border-subtle)]/60" />
-                <div className="min-h-[540px] md:min-h-[380px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]" />
-              </div>
-            }
-          >
-            <EcosystemDiagram />
-          </Suspense>
-        </Container>
-      </Section>
-
-      {/* 05 THE DF. INTELLIGENCE FRAMEWORK™ */}
-      <Section surface="dark-mesh">
-        <Container className="space-y-8">
-          <Suspense
-            fallback={
-              <div aria-hidden="true" className="lg:min-h-[240vh] relative animate-pulse">
-                <div className="lg:sticky lg:top-[84px] space-y-6">
-                  <div className="h-14 w-2/3 bg-[var(--border-dark-strong)]/40" />
-                  <div className="h-[240px] sm:h-[260px] xl:h-[280px] border border-[var(--border-dark-strong)] bg-[var(--near-black)]/50" />
-                  <div className="grid gap-3 md:grid-cols-4">
-                    {[0, 1, 2, 3].map((slot) => (
-                      <div
-                        key={slot}
-                        className="h-28 border border-[var(--border-dark)] bg-[var(--near-black)]/50"
-                      />
-                    ))}
-                  </div>
-                  <div className="h-36 border border-[var(--border-dark)] bg-[var(--near-black)]/50" />
-                </div>
-              </div>
-            }
-          >
-            <IntelligenceFramework />
-          </Suspense>
-          <div className="pt-2">
-            <Link
-              to="/services/intelligence"
-              className="inline-flex min-h-[44px] py-2 items-center gap-2 text-sm font-bold text-[var(--off-white)] df-link-sweep"
-            >
-              <span>Explore the Intelligence Practice</span>
-              <ArrowRight aria-hidden="true" className="h-4 w-4" />
-            </Link>
-          </div>
-        </Container>
-      </Section>
-
-      {/* 06 FIVE PRACTICE AREAS — Interactive Index & Editorial Plate */}
-      <Section surface="off-white">
-        <Container className="space-y-10">
-          <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                Five Practice Areas
+            <div className="lg:col-span-5 space-y-4">
+              <p className="text-[length:var(--text-body)] leading-relaxed text-[var(--text-primary)]">
+                {isAr
+                  ? 'يمتلك كل من التسويق والمبيعات والعلامة والتجارة الإلكترونية والتقنية وتجربة العملاء والتحليلات جزءاً من الحقيقة.'
+                  : 'Marketing, sales, brand, e-commerce, technology, CX, and analytics departments each hold part of the truth.'}
               </p>
-              <SectionHeading as="h2" size="h1">
-                Intelligence at the centre. Four practices in motion.
+              <Link
+                to={localePath('/about')}
+                className="df-link-sweep inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--link-accent)]"
+              >
+                <span>{isAr ? 'استكشف عقد المنظومة العشر' : 'Explore the 10 Ecosystem Nodes'}</span>
+                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 rtl:rotate-180" />
+              </Link>
+            </div>
+          </div>
+
+          {/* T-Stem Split: Interactive Signal Model + Clean Unboxed 10-Node Chain Index */}
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-7">
+              <Suspense
+                fallback={
+                  <div
+                    aria-hidden="true"
+                    className="df-card-surface df-panel-hairline p-4 sm:p-7 space-y-4"
+                  >
+                    <div className="h-11 w-full bg-[var(--border-subtle)]/60" />
+                    <div className="w-full aspect-[400/260] min-h-[230px] border border-[var(--border-subtle)] bg-[var(--bg-page)]" />
+                  </div>
+                }
+              >
+                <SignalAlignmentModel />
+              </Suspense>
+            </div>
+
+            <div className="lg:col-span-5 space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-subtle)]">
+                  {isAr ? 'مسار الأثر من الهدف إلى الإيرادات' : 'Connected Signal Chain · 01 to 10'}
+                </p>
+                <span className="text-xs font-bold tabular-nums text-[var(--link-accent)]">
+                  {String(activeEcoNode.order).padStart(2, '0')} / {String(ecosystemNodes.length).padStart(2, '0')}
+                </span>
+              </div>
+
+              <ol
+                className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]"
+                role="listbox"
+                aria-label={isAr ? 'عقد المنظومة الرقمية' : 'Connected Ecosystem Nodes'}
+              >
+                {ecosystemNodes.map((node) => {
+                  const isNodeActive = node.id === activeEcoNode.id;
+                  return (
+                    <li key={node.id}>
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={isNodeActive}
+                        onMouseEnter={() => selectHomeEcoNode(node.id)}
+                        onFocus={() => selectHomeEcoNode(node.id)}
+                        onClick={() => selectHomeEcoNode(node.id)}
+                        className={`w-full flex items-baseline justify-between gap-4 py-2.5 px-2 text-start text-sm transition-[color,background-color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] cursor-pointer ${
+                          isNodeActive
+                            ? 'bg-[var(--bg-elevated)] text-[var(--link-accent)] translate-x-1 rtl:-translate-x-1'
+                            : 'text-[var(--text-primary)] hover:text-[var(--link-accent)]'
+                        }`}
+                      >
+                        <span className="font-bold">{node.shortTitle}</span>
+                        <span
+                          className={`text-xs font-semibold tabular-nums ${
+                            isNodeActive ? 'text-[var(--link-accent)]' : 'text-[var(--text-subtle)]'
+                          }`}
+                        >
+                          {String(node.order).padStart(2, '0')}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+
+              {/* Contextual Node Intelligence Readout */}
+              <div
+                aria-live="polite"
+                className="df-card-surface df-panel-hairline p-4 sm:p-5 space-y-2.5 transition-[border-color] duration-[var(--dur-fast)] ease-[var(--ease-out)]"
+              >
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-sm font-extrabold text-[var(--text-primary)]">
+                    {activeEcoNode.title}
+                  </p>
+                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--pink)] tabular-nums shrink-0">
+                    #{String(activeEcoNode.order).padStart(2, '0')}
+                  </span>
+                </div>
+                <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                  {activeEcoNode.summary}
+                </p>
+                <p className="text-[11px] font-semibold text-[var(--text-subtle)] leading-relaxed">
+                  {activeEcoNode.items.slice(0, 6).join(' · ')}
+                </p>
+              </div>
+            </div>
+          </div>
+        </Container>
+      </Section>
+
+      {/* 04 THE DF. INTELLIGENCE FRAMEWORK™ — Dedicated Dark Chapter */}
+      <Section surface="dark-mesh" className="relative overflow-hidden py-20 sm:py-24">
+        <DfPattern tone="dark" opacity={0.04} />
+        <Container className="relative z-10 space-y-12">
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-end border-b border-[var(--border-dark)] pb-10">
+            <div className="lg:col-span-8 space-y-3">
+              <div className="flex items-center gap-3">
+                <TridiMark size={24} tone="dark" className="opacity-80 shrink-0" />
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+                  {isAr
+                    ? 'إطار الذكاء التجاري من DF.'
+                    : SHOW_TM
+                      ? 'The DF. Intelligence Framework™'
+                      : 'The DF. Intelligence Framework'}
+                </p>
+              </div>
+              <SectionHeading as="h2" size="h2" tone="dark">
+                {isAr ? (
+                  <>
+                    معظم الوكالات تقدم تقارير. DF. تقدم{' '}
+                    <AccentWord>ذكاءً تجارياً.</AccentWord>
+                  </>
+                ) : (
+                  <>
+                    Most agencies provide reporting. DF. provides{' '}
+                    <AccentWord>intelligence.</AccentWord>
+                  </>
+                )}
               </SectionHeading>
             </div>
-            <div className="lg:col-span-5">
-              <p className="text-base font-semibold text-[var(--text-primary)]">
-                Every other practice produces activity. Intelligence is what turns that activity
-                into decisions.
-              </p>
+
+            <div className="lg:col-span-4 lg:flex lg:justify-end">
+              <LinkButton to="/services/intelligence" variant="secondary">
+                <span>{isAr ? 'استكشف الإطار الكامل' : 'Explore Intelligence'}</span>
+                <ArrowRight aria-hidden="true" className="h-4 w-4 df-btn-arrow rtl:rotate-180" />
+              </LinkButton>
             </div>
           </div>
 
-          {/* Desktop 2-Column Interactive Practice Index + Smooth Switching Photo Plate */}
-          <div className="hidden lg:grid lg:grid-cols-12 lg:gap-10 lg:items-start">
-            <div className="lg:col-span-6 space-y-6">
+          <div className="space-y-6">
+            {/* Progression Hairline Rail across DATA -> CONTEXT -> INTELLIGENCE -> ACTION */}
+            <div className="hidden md:block relative h-px bg-[var(--border-dark)]" aria-hidden="true">
+              <div
+                className="h-[2px] -mt-px df-gradient-accent transition-[width] duration-[var(--dur-base)] ease-[var(--ease-out)]"
+                style={{ width: `${((activeIntelIdx + 1) / Math.max(1, intelligenceStages.length)) * 100}%` }}
+              />
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-4 [perspective:1200px]">
+              {intelligenceStages.map((stage, idx) => {
+                const isSelected = idx === activeIntelIdx;
+                return (
+                  <button
+                    key={stage.id}
+                    type="button"
+                    onMouseEnter={() => setActiveIntelIdx(idx)}
+                    onFocus={() => setActiveIntelIdx(idx)}
+                    onClick={() => setActiveIntelIdx(idx)}
+                    aria-pressed={isSelected}
+                    className={`group text-start border-t pt-5 pb-4 px-3.5 rounded-[10px] space-y-3 transition-[transform,border-color,background-color,opacity] duration-[var(--dur-base)] ease-[var(--ease-out)] cursor-pointer ${
+                      isSelected
+                        ? 'border-[var(--purple)] bg-[rgba(179,79,255,0.08)] opacity-100 -translate-y-1'
+                        : 'border-[var(--border-dark-strong)] bg-transparent opacity-68 hover:opacity-95 hover:border-[var(--purple)]/60'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)] tabular-nums">
+                        0{idx + 1} · {stage.label}
+                      </p>
+                      <span
+                        aria-hidden="true"
+                        className={`h-1.5 w-3 transition-colors duration-[var(--dur-fast)] ${
+                          isSelected ? 'bg-[var(--pink)]' : 'bg-[var(--border-dark-strong)]'
+                        }`}
+                      />
+                    </div>
+                    <h3 className="text-xl font-extrabold text-[var(--white)]">
+                      {stage.question}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-[var(--on-dark-muted)]">
+                      {stage.explanation}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </Container>
+      </Section>
+
+      {/* 05 CORE PRACTICES + DF. STUDIO — L-Shaped Architectural Chapter */}
+      <Section surface="page" className="py-20 sm:py-24">
+        <Container className="space-y-16">
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
+            {/* Sticky Left Anchor: Thesis + Live Practice Context */}
+            <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+              <div className="space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-subtle)]">
+                  {isAr ? 'الممارسات الخمس' : 'Core Practices'}
+                </p>
+                <SectionHeading as="h2" size="h2">
+                  {isAr ? (
+                    <>
+                      الذكاء التجاري في المركز. وأربع ممارسات في{' '}
+                      <AccentWord>حركة متكاملة.</AccentWord>
+                    </>
+                  ) : (
+                    <>
+                      Intelligence at the centre. Four practices in{' '}
+                      <AccentWord>motion.</AccentWord>
+                    </>
+                  )}
+                </SectionHeading>
+                <p className="text-[length:var(--text-body)] font-semibold text-[var(--text-primary)]">
+                  {isAr
+                    ? 'كل ممارسة أخرى تنتج نشاطاً. والذكاء التجاري يحوله إلى قرارات.'
+                    : 'Every other practice produces activity. Intelligence turns it into decisions.'}
+                </p>
+              </div>
+
+              {/* Active Practice Detail Plate (Single elevated slate block) */}
+              <div
+                ref={practicePlateRef}
+                style={practicePlateStyle}
+                {...(practicePlateCanTrack ? practicePlateHandlers : {})}
+                className="df-project-plate df-mesh relative min-h-[280px] w-full overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border-dark)] p-6 sm:p-7 flex flex-col justify-between"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+                      {activePractice.roleLabel}
+                    </p>
+                    <Logo variant="icon" theme="dark" size="sm" />
+                  </div>
+                  <p className="text-2xl font-extrabold tracking-tight text-[var(--white)]">
+                    {activePractice.name}
+                  </p>
+                  <p className="text-sm leading-relaxed text-[var(--on-dark-muted)]">
+                    {activePractice.summary}
+                  </p>
+                </div>
+
+                <div className="pt-5 border-t border-[var(--border-dark)] flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-xs text-[var(--on-dark-muted)]">
+                    {activePractice.keyServices.slice(0, 3).join(' · ')}
+                  </p>
+                  <Link
+                    to={localePath(activePractice.path)}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--pink)] df-link-sweep shrink-0"
+                  >
+                    <span>
+                      {t.common.explorePrefix} {activePractice.name}
+                    </span>
+                    <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 rtl:rotate-180" />
+                  </Link>
+                </div>
+                <div aria-hidden="true" className="df-project-plate-sheen" />
+              </div>
+            </div>
+
+            {/* Right Interactive Practice Index */}
+            <div className="lg:col-span-7 space-y-6">
               <ul
                 data-gsap="stagger"
                 className="divide-y divide-[var(--border-strong)] border-y border-[var(--border-strong)]"
               >
-                {PRACTICES.map((practice) => {
+                {practices.map((practice, idx) => {
                   const isActive = practice.id === activePractice.id;
                   return (
                     <li
@@ -370,20 +589,20 @@ export default function HomePage() {
                       data-active={isActive ? 'true' : undefined}
                     >
                       <Link
-                        to={practice.path}
+                        to={localePath(practice.path)}
                         onMouseEnter={() => setActivePracticeId(practice.id)}
                         onFocus={() => setActivePracticeId(practice.id)}
-                        className={`relative z-10 flex items-center justify-between gap-4 py-5 px-3 transition-colors ${
+                        className={`relative z-10 flex items-center justify-between gap-4 py-6 px-3 transition-colors ${
                           isActive
                             ? 'text-[var(--text-primary)]'
                             : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                         }`}
                       >
-                        <div className="space-y-1 min-w-0">
-                          <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-subtle)]">
-                            {practice.roleLabel}
+                        <div className="space-y-1.5 min-w-0">
+                          <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-subtle)] tabular-nums">
+                            0{idx + 1} · {practice.roleLabel}
                           </span>
-                          <span className="df-row-title block text-2xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                          <span className="df-row-title block text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
                             {practice.name}
                           </span>
                           <span className="block text-sm text-[var(--text-muted)]">
@@ -392,7 +611,7 @@ export default function HomePage() {
                         </div>
                         <ArrowUpRight
                           aria-hidden="true"
-                          className={`df-row-arrow h-5 w-5 shrink-0 transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+                          className={`df-row-arrow h-5 w-5 shrink-0 rtl:-scale-x-100 transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${
                             isActive ? 'opacity-100 translate-x-0.5 -translate-y-0.5' : 'opacity-60'
                           }`}
                         />
@@ -401,353 +620,173 @@ export default function HomePage() {
                   );
                 })}
               </ul>
-
-              <Link
-                to={STUDIO_PRACTICE_SUMMARY.path}
-                className="df-card-surface df-interactive flex items-center justify-between gap-4 p-5"
-              >
-                <div className="space-y-1">
-                  <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-subtle)]">
-                    Outer Creative Arm · Brought to life by DF. Studio
-                  </span>
-                  <span className="block text-lg font-extrabold text-[var(--text-primary)]">
-                    {STUDIO_PRACTICE_SUMMARY.name} — {STUDIO_PRACTICE_SUMMARY.tagline}
-                  </span>
-                </div>
-                <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--text-primary)]" />
-              </Link>
-            </div>
-
-            <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-5">
-              <div
-                ref={practicePlateRef}
-                style={practicePlateStyle}
-                {...(practicePlateCanTrack ? practicePlateHandlers : {})}
-                className="df-project-plate relative aspect-square w-full overflow-hidden bg-[var(--charcoal)]"
-              >
-                <div className="df-project-plate-inner relative h-full w-full">
-                  {PRACTICES.map((practice) => {
-                    const isActive = practice.id === activePractice.id;
-                    const imageKey = PRACTICE_IMAGE_MAP[practice.id];
-                    return (
-                      <div
-                        key={practice.id}
-                        aria-hidden={!isActive}
-                        className={`df-project-plate-img absolute inset-0 transition-opacity duration-[var(--dur-slow)] ease-[var(--ease-out)] ${
-                          isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-                        }`}
-                      >
-                        <ResponsiveImage
-                          imageKey={imageKey}
-                          sizes="(min-width: 1024px) 44vw, 100vw"
-                          overlayScrim="bottom"
-                          interactive={false}
-                          className="h-full w-full"
-                        />
-                      </div>
-                    );
-                  })}
-
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-7 text-[var(--off-white)] space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
-                      {activePractice.roleLabel}
-                    </p>
-                    <p className="text-2xl font-extrabold tracking-tight">{activePractice.name}</p>
-                    <p className="text-sm leading-relaxed text-[var(--on-dark-muted)] max-w-[46ch]">
-                      {activePractice.summary}
-                    </p>
-                  </div>
-                  <div aria-hidden="true" className="df-project-plate-sheen" />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
-                <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs font-medium text-[var(--text-muted)]">
-                  {activePractice.keyServices.map((svc) => (
-                    <li key={svc}>{svc}</li>
-                  ))}
-                </ul>
-                <Link
-                  to={activePractice.path}
-                  className="inline-flex min-h-[44px] py-2 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--link-accent)] df-link-sweep shrink-0"
-                >
-                  <span>Explore {activePractice.name}</span>
-                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-                </Link>
-              </div>
             </div>
           </div>
 
-          {/* Mobile Stacked 16:9 Practice Cards */}
-          <div className="lg:hidden space-y-5">
-            {PRACTICES.map((practice) => (
-              <Link
-                key={practice.id}
-                to={practice.path}
-                className="block df-card-surface df-interactive overflow-hidden"
-              >
-                <ResponsiveImage
-                  imageKey={PRACTICE_IMAGE_MAP[practice.id]}
-                  sizes="100vw"
-                  overlayScrim="bottom"
-                  className="aspect-video w-full"
-                />
-                <div className="p-4 sm:p-5 space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
-                    {practice.roleLabel}
-                  </p>
-                  <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-xl font-extrabold text-[var(--text-primary)]">
-                      {practice.name}
-                    </h3>
-                    <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--link-accent)]" />
-                  </div>
-                  <p className="text-sm text-[var(--text-muted)]">{practice.summary}</p>
-                </div>
-              </Link>
-            ))}
-
-            <Link
-              to={STUDIO_PRACTICE_SUMMARY.path}
-              className="block df-card-surface df-interactive p-4 sm:p-5"
-            >
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
-                Brought to life by DF. Studio
-              </p>
-              <p className="mt-1 flex items-center justify-between text-lg font-bold text-[var(--text-primary)]">
-                <span>
-                  {STUDIO_PRACTICE_SUMMARY.name} — {STUDIO_PRACTICE_SUMMARY.tagline}
-                </span>
-                <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-[var(--link-accent)]" />
-              </p>
-            </Link>
-          </div>
-        </Container>
-      </Section>
-
-      {/* 07 DF. STUDIO TEASER */}
-      <Section surface="tint">
-        <Container>
-          <ArchitecturalConnector index="06" label="Creative Execution" />
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                DF. Studio
-              </p>
-              <SectionHeading as="h2" size="h1">
-                Content in Context.
-              </SectionHeading>
-              <div className="space-y-3">
-                <p className="text-base text-[var(--text-muted)]">
-                  Most studios ask what will look good.
-                </p>
-                <p className="text-xl font-bold text-[var(--text-primary)]">
-                  DF. Studio asks what the content needs to achieve.
-                </p>
-              </div>
-
-              <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-[var(--border-subtle)] py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                {studioDisciplines.map((disc, idx) => (
-                  <li key={disc.id} className="inline-flex items-center gap-4">
-                    <span>{disc.title}</span>
-                    {idx < studioDisciplines.length - 1 && (
-                      <span aria-hidden="true" className="text-[var(--text-subtle)]">/</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-
-              <div className="pt-2">
-                <LinkButton to="/studio" variant="primary">
-                  <span>Explore DF. Studio</span>
-                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                </LinkButton>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6 grid grid-cols-12 gap-4 items-end">
-              <div data-gsap="clip" className="col-span-12 sm:col-span-8">
-                <ResponsiveImage
-                  imageKey="studio-fine-dining"
-                  sizes="(min-width: 1024px) 34vw, 100vw"
-                  overlayScrim="bottom"
-                  className="aspect-[4/3]"
-                />
-              </div>
-              <div
-                data-gsap="parallax"
-                data-parallax-y="24"
-                className="col-span-12 max-w-[260px] sm:max-w-none sm:col-span-4 space-y-2"
-              >
-                <ResponsiveImage
-                  imageKey="studio-chrome-product-ai"
-                  sizes="(min-width: 1024px) 18vw, 66vw"
-                  overlayScrim="subtle"
-                  className="aspect-[3/4]"
-                />
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
-                  AI-generated sample
-                </p>
-              </div>
-            </div>
-          </div>
-        </Container>
-      </Section>
-
-      {/* 08 INDUSTRIES AND HOSPITALITY */}
-      <Section surface="off-white">
-        <Container className="space-y-12">
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+          {/* Integrated DF. Studio Ledger Band (Clean hairline index, zero repetitive card rows) */}
+          <div className="border-t border-[var(--border-strong)] pt-14 grid gap-10 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-5 space-y-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                Nine Industries
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+                {isAr ? 'الذراع الإبداعي · DF. Studio' : 'Creative Arm · DF. Studio'}
               </p>
               <SectionHeading as="h2" size="h2">
-                Built for complex commercial ecosystems.
+                {isAr ? (
+                  <>
+                    المحتوى في <AccentWord>سياقه.</AccentWord>
+                  </>
+                ) : (
+                  <>
+                    Content in <AccentWord>Context.</AccentWord>
+                  </>
+                )}
               </SectionHeading>
-              <p className="text-base leading-relaxed text-[var(--text-muted)]">
-                Digital marketing is our expertise. The entire digital field is our perspective.
-              </p>
-              <div className="pt-1">
-                <Link
-                  to="/industries"
-                  className="inline-flex min-h-[44px] py-2 items-center gap-2 text-sm font-bold text-[var(--link-accent)] df-link-sweep"
-                >
-                  <span>Explore all nine industries</span>
-                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                </Link>
+              <div className="space-y-2">
+                <p className="text-[length:var(--text-body)] text-[var(--text-muted)]">
+                  {isAr
+                    ? 'معظم الاستوديوهات تسأل عمّا يبدو جميلاً.'
+                    : 'Most studios ask what looks good.'}
+                </p>
+                <p className="text-[length:var(--text-body-lg)] font-bold text-[var(--text-primary)]">
+                  {isAr
+                    ? 'DF. Studio يسأل عمّا يجب أن يحققه المحتوى تجارياً.'
+                    : 'DF. Studio asks what the content needs to achieve.'}
+                </p>
               </div>
-
-              {activeIndustryMedia && activeIndustryObj && (
-                <div className="hidden lg:block pt-4 space-y-2">
-                  <ResponsiveImage
-                    imageKey={activeIndustryMedia.imageKey}
-                    sizes="(min-width: 1024px) 34vw, 100vw"
-                    overlayScrim="bottom"
-                    className="aspect-[4/3]"
-                  />
-                  <div className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
-                    <span>{activeIndustryObj.name}</span>
-                    {activeIndustryMedia.aiGenerated && <span>AI-generated sample</span>}
-                  </div>
-                </div>
-              )}
+              <div className="pt-2">
+                <LinkButton to={studioPracticeSummary.path} variant="primary">
+                  <span>{t.nav.exploreDfStudio}</span>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
+                </LinkButton>
+              </div>
             </div>
 
             <div className="lg:col-span-7">
-              <ul className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
-                {industries.map((ind) => {
-                  const media = INDUSTRY_IMAGE_MAP[ind.id];
-                  const isActive = hoveredIndustryId === ind.id;
-                  return (
-                    <li
-                      key={ind.id}
-                      className="df-row"
-                      data-active={isActive ? 'true' : undefined}
-                    >
-                      <Link
-                        to={ind.path}
-                        onMouseEnter={() => setHoveredIndustryId(ind.id)}
-                        onFocus={() => setHoveredIndustryId(ind.id)}
-                        className="relative z-10 flex min-h-[48px] items-center justify-between gap-4 py-3.5 px-3 text-base font-bold text-[var(--text-primary)] hover:text-[var(--link-accent)]"
-                      >
-                        <span className="df-row-title">{ind.name}</span>
-                        <ArrowUpRight aria-hidden="true" className="df-row-arrow h-4 w-4 shrink-0" />
-                      </Link>
-
-                      {media && (
-                        <div className="px-3 pb-4 lg:hidden space-y-1.5">
-                          <ResponsiveImage
-                            imageKey={media.imageKey}
-                            sizes="100vw"
-                            overlayScrim="subtle"
-                            className="aspect-video"
-                          />
-                          {media.aiGenerated && (
-                            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
-                              AI-generated sample
-                            </p>
-                          )}
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-subtle)] pb-4">
+                {isAr ? 'ستة تخصصات إنتاجية' : 'Six Production Disciplines'}
+              </p>
+              <ol className="grid sm:grid-cols-2 border-t border-[var(--border-subtle)]">
+                {studioDisciplines.map((disc, idx) => (
+                  <li
+                    key={disc.id}
+                    className="border-b border-[var(--border-subtle)] py-4 sm:pe-6 flex items-baseline gap-3"
+                  >
+                    <span className="text-xs font-bold tabular-nums text-[var(--text-subtle)]">
+                      0{idx + 1}
+                    </span>
+                    <div>
+                      <p className="text-base font-extrabold text-[var(--text-primary)]">
+                        {disc.title}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[var(--text-muted)]">{disc.tagline}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
+        </Container>
+      </Section>
 
-          {/* Hospitality Dark Scrim Feature Band */}
-          <div className="df-mesh-hospitality rounded-[12px] overflow-hidden border border-[var(--border-dark)] p-5 sm:p-12 grid gap-8 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
-                Core Sector Expertise
-              </p>
-              <SectionHeading as="h2" size="h1" tone="dark">
-                Built for hospitality performance.
-              </SectionHeading>
-              <p className="text-base sm:text-lg leading-relaxed text-[var(--on-dark-muted)]">
-                Hospitality is one of the most complex digital ecosystems. Pricing, demand trends,
-                distribution channels, search visibility, guest experience, review sentiment, and
-                seasonality all shape commercial performance. It is one of our core areas of
-                expertise.
-              </p>
-              <div className="flex flex-wrap gap-4 pt-2">
-                <LinkButton to="/hospitality" variant="gradient">
-                  <span>Explore Hospitality</span>
-                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+      {/* 06 HOSPITALITY & INDUSTRIES — Asymmetric Contrast Split */}
+      <Section surface="tint" className="py-20 sm:py-24">
+        <Container>
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-stretch">
+            {/* Dark Hospitality Anchor */}
+            <div className="lg:col-span-7 relative overflow-hidden df-mesh rounded-[var(--radius-panel)] border border-[var(--border-dark)] p-7 sm:p-10 flex flex-col justify-between gap-8">
+              <DfPattern tone="dark" opacity={0.04} />
+              <div className="relative z-10 space-y-5">
+                <div className="flex items-center justify-between gap-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+                    {isAr ? 'تخصص الضيافة' : 'Hospitality Practice'}
+                  </p>
+                  <TridiMark size={26} tone="dark" className="opacity-75 shrink-0" />
+                </div>
+
+                <SectionHeading as="h2" size="h2" tone="dark">
+                  {isAr ? (
+                    <>
+                      مصمم لأداء قطاع <AccentWord>الضيافة.</AccentWord>
+                    </>
+                  ) : (
+                    <>
+                      Built for hospitality <AccentWord>performance.</AccentWord>
+                    </>
+                  )}
+                </SectionHeading>
+
+                <p className="text-[length:var(--text-body)] leading-relaxed text-[var(--on-dark-muted)] max-w-[48ch]">
+                  {isAr
+                    ? 'التسعير، والطلب البحثي، وتوزيع OTAs، وتقييمات الضيوف، والموسمية كلها تحرّك الحجوزات. نربط جميع نقاط اتصال الضيافة الـ 14 في محرك تجاري واحد.'
+                    : 'Pricing, search demand, OTA distribution, guest reviews, and seasonality all move bookings. We connect all 14 hospitality touchpoints into one commercial engine.'}
+                </p>
+              </div>
+
+              <div className="relative z-10 space-y-6">
+                <div className="grid grid-cols-3 gap-4 border-y border-[var(--border-dark)] py-4 text-xs sm:text-sm font-bold text-[var(--white)]">
+                  <span>{isAr ? 'الحجوزات المباشرة وADR' : 'Direct Bookings & ADR'}</span>
+                  <span>{isAr ? 'العائد RevPAR' : 'RevPAR & Yield'}</span>
+                  <span>{isAr ? 'قابلية حجز وكلاء AI' : 'AXO Agent Bookability'}</span>
+                </div>
+
+                <LinkButton to="/hospitality" variant="primary">
+                  <span>
+                    {t.common.explorePrefix} {t.nav.hospitality}
+                  </span>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
                 </LinkButton>
-                <Link
-                  to="/industries"
-                  className="inline-flex min-h-[44px] items-center px-3 py-2 text-sm font-semibold text-[var(--off-white)] df-link-sweep"
-                >
-                  All Industries
-                </Link>
               </div>
             </div>
 
-            <div data-gsap="clip" className="hidden lg:block lg:col-span-5">
-              <ResponsiveImage
-                imageKey="hospitality-tower-pool"
-                sizes="(min-width: 1024px) 38vw, 100vw"
-                overlayScrim="subtle"
-                className="aspect-[4/3]"
-              />
+            {/* Clean Neutral Industries Ledger */}
+            <div className="lg:col-span-5 flex flex-col justify-between gap-6 border-t border-[var(--border-strong)] lg:border-t-0 lg:border-s lg:ps-10 pt-6 lg:pt-0">
+              <div className="space-y-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-subtle)]">
+                  {isAr ? 'القطاعات' : 'Industries'}
+                </p>
+                <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                  {isAr ? 'تسعة قطاعات. منظور مترابط واحد.' : 'Nine sectors. One connected perspective.'}
+                </h3>
+
+                <ul className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+                  {featuredIndustries.map((sector) => (
+                    <li key={sector.id}>
+                      <Link
+                        to={localePath(sector.path)}
+                        className="group flex min-h-[44px] items-center justify-between gap-3 py-2.5 text-sm font-bold text-[var(--text-primary)] hover:text-[var(--link-accent)]"
+                      >
+                        <span>{sector.name}</span>
+                        <ArrowUpRight
+                          aria-hidden="true"
+                          className="h-4 w-4 shrink-0 opacity-60 transition-transform group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100"
+                        />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <Link
+                to={localePath('/industries')}
+                className="df-link-sweep inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--link-accent)] self-start"
+              >
+                <span>{t.common.allIndustries}</span>
+                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 rtl:rotate-180" />
+              </Link>
             </div>
           </div>
         </Container>
       </Section>
 
-      {/* 09 WHY DIGITAL FIELD + THE DF. VALUE */}
-      <Section surface="tint">
-        <Container className="space-y-12">
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-5 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                Why Digital Field.
-              </p>
-              <SectionHeading as="h2" size="h2">
-                One master proposition. One philosophy.
-              </SectionHeading>
-            </div>
-            <div className="lg:col-span-7 space-y-4">
-              <p className="text-lg leading-relaxed text-[var(--text-primary)]">
-                Strategy, technology, data, content, customer experience, and marketing working
-                toward one business goal. DF. goes beyond managing channels to explain the broader
-                factors influencing visibility, customer acquisition, revenue, and long-term growth.
-              </p>
-              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                Performance in Context.
-              </p>
-            </div>
-          </div>
+      {/* 07 PROOF — Renders only when real approved logos/case studies exist */}
+      {hasProof && (
+        <>
+          <ProofStrip />
+          <CaseStudyCards />
+        </>
+      )}
 
-          <ValueList />
-        </Container>
-      </Section>
-
-      {/* 10 CONTACT / CONVERSION BAND */}
-      <CtaBand imageKey="cta-network-graph" />
+      {/* 08 CTA — Closing Question */}
+      <CtaBand />
     </div>
   );
 }

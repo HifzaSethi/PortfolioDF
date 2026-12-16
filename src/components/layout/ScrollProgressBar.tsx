@@ -57,13 +57,13 @@ export function ScrollProgressBar() {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none fixed left-0 right-0 top-0 z-[var(--z-skip)] h-[3px] transition-opacity duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+      className={`pointer-events-none fixed inset-x-0 top-0 z-[var(--z-skip)] h-[3px] transition-opacity duration-[var(--dur-base)] ease-[var(--ease-out)] ${
         visible ? 'opacity-100' : 'opacity-0'
       }`}
     >
       <div
         ref={barRef}
-        className="h-full w-full origin-left df-gradient-accent"
+        className="h-full w-full origin-left rtl:origin-right df-gradient-accent"
         style={{ transform: 'scaleX(0)', willChange: 'transform' }}
       />
     </div>

@@ -1,54 +1,57 @@
 import { useState } from 'react';
-import {
-  HOSPITALITY_DIMENSIONS,
-  HOSPITALITY_TOUCHPOINTS,
-} from '../../data/hospitality';
-import type { HospitalityDimensionId, HospitalityTouchpoint } from '../../types/content';
+import { useLocalizedData } from '../../i18n/data.ar';
+import { useT } from '../../i18n/useLanguage';
+import type { HospitalityDimensionId } from '../../types/content';
 import { Accordion } from '../ui/Accordion';
 
 export function HospitalityEcosystem() {
+  const { hospitalityDimensions, hospitalityTouchpoints, isAr } = useLocalizedData();
+  const t = useT();
   const [selectedDimension, setSelectedDimension] = useState<HospitalityDimensionId | 'all'>('all');
-  const [selectedTouchpoint, setSelectedTouchpoint] = useState<HospitalityTouchpoint>(
-    HOSPITALITY_TOUCHPOINTS[0]
+  const [selectedTouchpointId, setSelectedTouchpointId] = useState<string>(
+    hospitalityTouchpoints[0].id
   );
 
-  const dimensionTitleMap: Record<HospitalityDimensionId, string> = {
-    demand: 'Demand',
-    distribution: 'Distribution',
-    commercial: 'Commercial',
-    experience: 'Customer Experience',
-  };
+  const selectedTouchpoint =
+    hospitalityTouchpoints.find((tp) => tp.id === selectedTouchpointId) ??
+    hospitalityTouchpoints[0];
+
+  const dimensionTitleMap = t.diagrams.hospitalityDimensions;
 
   return (
     <div className="space-y-8">
       {/* Dimension Filter Controls */}
-      <div className="flex flex-wrap items-center gap-2.5" role="group" aria-label="Filter hospitality dimensions">
+      <div
+        className="flex flex-wrap items-center gap-2.5"
+        role="group"
+        aria-label={t.diagrams.hospitalityFilterAria}
+      >
         <button
           type="button"
           aria-pressed={selectedDimension === 'all'}
           onClick={() => setSelectedDimension('all')}
           className={`min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] border df-interactive cursor-pointer ${
             selectedDimension === 'all'
-              ? 'df-gradient-accent text-[var(--off-white)] border-transparent'
-              : 'border-[var(--border-dark-strong)] text-[var(--off-white)]/85 hover:border-[var(--violet)]'
+              ? 'df-gradient-accent text-[var(--white)] border-transparent'
+              : 'border-[var(--border-dark-strong)] text-[var(--white)]/85 hover:border-[var(--purple-soft)]'
           }`}
         >
-          <span>All 14 Touchpoints</span>
+          <span>{t.diagrams.hospitalityAll14}</span>
         </button>
-        {HOSPITALITY_DIMENSIONS.map((dim) => (
+        {hospitalityDimensions.map((dim) => (
           <button
             key={dim.id}
             type="button"
             aria-pressed={selectedDimension === dim.id}
             onClick={() => {
               setSelectedDimension(dim.id);
-              const firstMatch = HOSPITALITY_TOUCHPOINTS.find((tp) => tp.dimension === dim.id);
-              if (firstMatch) setSelectedTouchpoint(firstMatch);
+              const firstMatch = hospitalityTouchpoints.find((tp) => tp.dimension === dim.id);
+              if (firstMatch) setSelectedTouchpointId(firstMatch.id);
             }}
             className={`min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] border df-interactive cursor-pointer ${
               selectedDimension === dim.id
-                ? 'df-gradient-accent text-[var(--off-white)] border-transparent'
-                : 'border-[var(--border-dark-strong)] text-[var(--off-white)]/85 hover:border-[var(--violet)]'
+                ? 'df-gradient-accent text-[var(--white)] border-transparent'
+                : 'border-[var(--border-dark-strong)] text-[var(--white)]/85 hover:border-[var(--purple-soft)]'
             }`}
           >
             <span>{dim.title}</span>
@@ -63,20 +66,20 @@ export function HospitalityEcosystem() {
           <div className="flex items-center justify-between border-b border-[var(--border-dark)] pb-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
-                Central Core
+                {t.diagrams.hospitalityCentralCore}
               </p>
-              <p className="text-lg font-extrabold text-[var(--off-white)]">
-                Commercial Performance
+              <p className="text-lg font-extrabold text-[var(--white)]">
+                {t.diagrams.hospitalityCommercialPerformance}
               </p>
             </div>
             <p className="text-xs text-[var(--on-dark-muted)]">
-              Occupancy · ADR · RevPAR · Direct Bookings · Profitability
+              {t.diagrams.hospitalityCoreKpisLine}
             </p>
           </div>
 
           {/* 14 Touchpoints */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            {HOSPITALITY_TOUCHPOINTS.map((tp) => {
+            {hospitalityTouchpoints.map((tp) => {
               const isSelected = tp.id === selectedTouchpoint.id;
               const matchesDimension =
                 selectedDimension === 'all' || tp.dimension === selectedDimension;
@@ -84,16 +87,16 @@ export function HospitalityEcosystem() {
                 <button
                   key={tp.id}
                   type="button"
-                  onClick={() => setSelectedTouchpoint(tp)}
-                  onMouseEnter={() => setSelectedTouchpoint(tp)}
-                  onFocus={() => setSelectedTouchpoint(tp)}
+                  onClick={() => setSelectedTouchpointId(tp.id)}
+                  onMouseEnter={() => setSelectedTouchpointId(tp.id)}
+                  onFocus={() => setSelectedTouchpointId(tp.id)}
                   data-spotlight=""
-                  className={`p-3.5 text-left border min-h-[76px] flex flex-col justify-between df-interactive ${
+                  className={`p-3.5 text-start border min-h-[76px] flex flex-col justify-between df-interactive ${
                     isSelected
-                      ? 'border-[var(--violet)] bg-[rgba(179,79,255,0.12)] text-[var(--off-white)] shadow-[0_0_20px_rgba(179,79,255,0.22)]'
+                      ? 'border-[var(--purple)] bg-[rgba(179,79,255,0.14)] text-[var(--white)]'
                       : matchesDimension
-                        ? 'border-[var(--border-dark-strong)] bg-[var(--near-black)]/65 text-[var(--off-white)] hover:border-[var(--violet)]'
-                        : 'border-[var(--border-dark)] bg-[var(--near-black)]/35 text-[var(--off-white)]/40'
+                        ? 'border-[var(--border-dark-strong)] bg-[var(--black)]/65 text-[var(--white)] hover:border-[var(--purple-soft)]'
+                        : 'border-[var(--border-dark)] bg-[var(--black)]/35 text-[var(--white)]/40'
                   }`}
                 >
                   <span
@@ -116,17 +119,19 @@ export function HospitalityEcosystem() {
           className="lg:col-span-4 df-glass-dark p-6 sm:p-7 space-y-4"
         >
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
-            {dimensionTitleMap[selectedTouchpoint.dimension]} Dimension
+            {isAr
+              ? `${t.diagrams.hospitalityDimensionSuffix} ${dimensionTitleMap[selectedTouchpoint.dimension]}`
+              : `${dimensionTitleMap[selectedTouchpoint.dimension]} ${t.diagrams.hospitalityDimensionSuffix}`}
           </p>
-          <h3 className="text-2xl font-extrabold text-[var(--off-white)]">
+          <h3 className="text-2xl font-extrabold text-[var(--white)]">
             {selectedTouchpoint.name}
           </h3>
           <p className="text-sm leading-relaxed text-[var(--on-dark-muted)]">
             {selectedTouchpoint.contribution}
           </p>
           <div className="border-t border-[var(--border-dark)] pt-4">
-            <p className="text-xs font-semibold text-[var(--off-white)]">
-              Feeds directly into Commercial Performance
+            <p className="text-xs font-semibold text-[var(--white)]">
+              {t.diagrams.hospitalityFeedsInto}
             </p>
           </div>
         </div>
@@ -137,21 +142,23 @@ export function HospitalityEcosystem() {
         <Accordion
           tone="dark"
           defaultOpenIds={['demand']}
-          items={HOSPITALITY_DIMENSIONS.map((dim) => ({
+          items={hospitalityDimensions.map((dim) => ({
             id: dim.id,
             title: dim.title,
             subtitle: dim.summary,
             content: (
               <ul className="space-y-3">
-                {HOSPITALITY_TOUCHPOINTS.filter((tp) => tp.dimension === dim.id).map((tp) => (
-                  <li
-                    key={tp.id}
-                    className="border border-[var(--border-dark)] bg-[var(--near-black)]/60 p-3.5"
-                  >
-                    <p className="text-sm font-bold text-[var(--off-white)]">{tp.name}</p>
-                    <p className="mt-1 text-xs text-[var(--on-dark-muted)]">{tp.contribution}</p>
-                  </li>
-                ))}
+                {hospitalityTouchpoints
+                  .filter((tp) => tp.dimension === dim.id)
+                  .map((tp) => (
+                    <li
+                      key={tp.id}
+                      className="border border-[var(--border-dark)] bg-[var(--black)]/60 p-3.5"
+                    >
+                      <p className="text-sm font-bold text-[var(--white)]">{tp.name}</p>
+                      <p className="mt-1 text-xs text-[var(--on-dark-muted)]">{tp.contribution}</p>
+                    </li>
+                  ))}
               </ul>
             ),
           }))}

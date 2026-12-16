@@ -2,62 +2,63 @@
 [data-theme="day"] {
   color-scheme: light;
 
-  /* Official Digital Field Brand Palette (Purple + Electric Blue + Off-White + Near-Black) */
-  --off-white: #F4F1EA;
-  --near-black: #010102;
-  --charcoal: #0B0D14;
-  --silver: #D8DCE3;
-  --silver-bright: #F4F1EA;
-  --slate-accent: #5D6675;
-  --violet: #B34FFF;
-  --brand-purple: #B34FFF;
-  --electric-blue: #0057FF;
-  --magenta-spark: #E23389;
+  /* Digital Field. Phase-1 Locked Palette */
+  --black: #010102;
+  --white: #F4F1EA;
+  --gray: #A8A39A;
+  --blue: #0057FF;
+  --blue-hi: #2970FF;
+  --purple: #B34FFF;
+  --purple-soft: #C478FF;
+  --pink: #E23389;
+  --pink-hi: #EC56A0;
 
-  /* Day Mode Semantic Surfaces: clean, bright, minimal Off-White ground with deep ink */
+  /* Day Mode Semantic Surfaces (#F4F1EA Off-white canvas + #010102 Near-black ink) */
   --bg-page: #F4F1EA;
-  --bg-tint: #EAE6DE;
-  --bg-elevated: #FAF8F4;
-  --bg-card-active: #050609;
+  --bg-tint: #EAE5DA;
+  --bg-elevated: #FAF8F3;
+  --bg-card-active: #010102;
   --text-on-card-active: #F4F1EA;
 
-  --text-primary: #0B0C0F;
-  --text-muted: rgba(11, 12, 15, 0.74);
-  --text-subtle: rgba(11, 12, 15, 0.56);
+  --text-primary: #010102;
+  --text-muted: rgba(1, 1, 2, 0.74);
+  --text-subtle: rgba(1, 1, 2, 0.58);
 
-  --border-subtle: rgba(11, 12, 15, 0.13);
-  --border-strong: rgba(11, 12, 15, 0.34);
+  --border-subtle: rgba(1, 1, 2, 0.12);
+  --border-strong: rgba(1, 1, 2, 0.36);
 
   /* Accessible Accent Tokens on Day Surface (WCAG AA >= 4.5:1) */
-  --accent: #892CE0;
+  --accent: #7D2AE8;
   --accent-secondary: #0057FF;
-  --accent-soft: rgba(179, 79, 255, 0.10);
+  --accent-soft: rgba(179, 79, 255, 0.1);
   --link-accent: #0057FF;
-  --eyebrow-accent: #892CE0;
+  --eyebrow-accent: #7D2AE8;
   --eyebrow-blue: #0057FF;
-  --blue-soft: rgba(0, 87, 255, 0.09);
-  --silver-soft: rgba(11, 12, 15, 0.06);
+  --blue-soft: rgba(0, 87, 255, 0.08);
 
   /* Functional States */
   --status-error: #B42318;
   --status-success: #0057FF;
+  --status-success-bg: #0057FF;
+  --status-success-ink: #F4F1EA;
 
   /* Header & Controls */
-  --header-bg: rgba(244, 241, 234, 0.90);
-  --input-bg: #FAF8F4;
-  --input-text: #0B0C0F;
-  --pattern-opacity-surface: 0.04;
-  --pattern-opacity-mesh: 0.085;
+  --header-bg: rgba(244, 241, 234, 0.92);
+  --input-bg: #FFFFFF;
+  --input-text: #010102;
+  --pattern-opacity-surface: 0.03;
+  --pattern-opacity-mesh: 0.065;
 
-  /* Always-Dark Mesh Constants (Hero banners, CtaBand, Intelligence Framework, Footer) */
-  --dark-surface: #050609;
-  --dark-glass: rgba(11, 13, 20, 0.84);
-  --border-dark: rgba(244, 241, 234, 0.16);
-  --border-dark-strong: rgba(216, 220, 227, 0.36);
-  --on-dark-muted: rgba(244, 241, 234, 0.80);
-  --on-dark-subtle: rgba(216, 220, 227, 0.62);
+  /* Dark Anchor Surfaces (Hero centerpiece, CtaBand, Intelligence Framework, Footer) */
+  --dark-surface: #010102;
+  --dark-card: #0B0B10;
+  --dark-glass: #0B0B10;
+  --border-dark: rgba(244, 241, 234, 0.14);
+  --border-dark-strong: rgba(244, 241, 234, 0.38);
+  --on-dark-muted: rgba(244, 241, 234, 0.78);
+  --on-dark-subtle: rgba(244, 241, 234, 0.58);
 
-  /* Brand Semantic Aliases */
+  /* Semantic Aliases */
   --ink: var(--text-primary);
   --ink-muted: var(--text-muted);
   --ink-subtle: var(--text-subtle);
@@ -67,67 +68,69 @@
   --border-light: var(--border-subtle);
   --border-light-strong: var(--border-strong);
 
-  /* Typography */
-  --font-sans: 'Sora', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Typography Stacks — Sora (EN) & IBM Plex Sans Arabic (AR) */
+  --font-display: 'Sora', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-body: 'Sora', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-body);
+  --font-accent: 'Sora', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
 
-  /* Brand Type Scale */
-  --text-display: clamp(2.5rem, 5.5vw, 5rem);        /* 40px -> 80px */
-  --text-h1-sub: clamp(2rem, 3.8vw, 3.75rem);       /* 32px -> 60px */
-  --text-h2: clamp(1.625rem, 2.8vw, 2.75rem);       /* 26px -> 44px */
-  --text-subheading: clamp(1.25rem, 2vw, 1.875rem); /* 20px -> 30px */
-  --text-h3: clamp(1.25rem, 1.6vw, 1.625rem);       /* 20px -> 26px */
-  --text-body-lg: clamp(1.0625rem, 1.3vw, 1.25rem); /* 17px -> 20px */
-  --text-body: clamp(1.0625rem, 1.15vw, 1.25rem);   /* 17px -> 20px */
+  /* Phase-1 Brand Type Scale (80px Display, 30px Uppercase SemiBold Subheading, 20px Body) */
+  --text-display: clamp(2.5rem, 5.5556vw, 5rem);         /* 40px -> 80px desktop */
+  --text-h1-sub: clamp(2.125rem, 3.8vw, 3.5rem);         /* 34px -> 56px */
+  --text-h2: clamp(1.75rem, 3vw, 2.75rem);               /* 28px -> 44px */
+  --text-subheading: clamp(1.25rem, 2.0833vw, 1.875rem); /* 20px -> 30px desktop */
+  --text-h3: clamp(1.25rem, 1.6vw, 1.5rem);
+  --text-body-lg: clamp(1.125rem, 1.4vw, 1.375rem);
+  --text-body: clamp(1rem, 1.3889vw, 1.25rem);           /* 16px -> 20px desktop */
   --text-sm: 0.9375rem;
-  --text-xs: 0.8125rem;                             /* 13px minimum general UI size */
+  --text-xs: 0.8125rem;
 
-  /* Brand Forward-Leaning Axis (-12deg) */
-  --slant: -12deg;
-  --slant-unskew: 12deg;
-
-  /* 8px Architectural Spacing Grid & Layout */
+  /* Architectural Spacing Grid & Layout */
   --container-max: 82rem;
-  --section-py: clamp(4.5rem, 8vw, 7.5rem);
-  --section-py-compact: clamp(3rem, 5vw, 4.5rem);
+  --section-py: clamp(3.5rem, 5.5vw, 5rem);
+  --section-py-compact: clamp(2.5rem, 4vw, 3.5rem);
 
   /* Architectural Geometry */
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
+  --radius-lg: 0.875rem;
+  --radius-panel: 1.5rem;
 
   /* Interaction & Motion Tokens */
-  --dur-fast: 160ms;
-  --dur-base: 280ms;
-  --dur-slow: 520ms;
-  --dur-hero: 900ms;
-  --dur-micro: 140ms;
+  --dur-fast: 180ms;
+  --dur-base: 320ms;
+  --dur-slow: 600ms;
+  --dur-hero: 750ms;
+  --dur-micro: 180ms;
   --dur-hover-in: 220ms;
-  --dur-hover-out: 340ms;
+  --dur-hover-out: 320ms;
   --dur-in: var(--dur-hover-in);
   --dur-out: var(--dur-hover-out);
-  --dur-reveal: 720ms;
-  --dur-scene: 1100ms;
-  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --dur-reveal: 750ms;
+  --dur-scene: 900ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-cinematic: cubic-bezier(0.77, 0, 0.18, 1);
-  --tilt-max: 5deg;
-  --stagger: 60ms;
-  --lift: -4px;
-  --ring-ambient-opacity: 0.42;
+  --tilt-max: 4deg;
+  --stagger: 50ms;
+  --lift: -2px;
+  --ring-ambient-opacity: 0.32;
 
-  /* Elevation & Specular Shadows */
-  --glow-accent: rgba(179, 79, 255, 0.18);
-  --glow-silver: rgba(0, 87, 255, 0.12);
-  --shadow-lift: 0 14px 32px rgba(11, 12, 15, 0.09),
-                 0 0 0 1px rgba(137, 44, 224, 0.28);
-  --shadow-subtle: 0 2px 6px rgba(11, 12, 15, 0.04),
-                   0 12px 28px rgba(11, 12, 15, 0.05);
+  /* Clean Architectural Elevation (no neon drop-shadow halos) */
+  --glow-accent: rgba(179, 79, 255, 0.14);
+  --glow-silver: rgba(0, 87, 255, 0.1);
+  --shadow-lift: 0 12px 28px rgba(1, 1, 2, 0.08),
+                 0 0 0 1px rgba(179, 79, 255, 0.32);
+  --shadow-subtle: 0 1px 2px rgba(1, 1, 2, 0.04),
+                   0 0 0 1px rgba(1, 1, 2, 0.08);
 
   /* Accessible Focus */
   --focus-color: #0057FF;
   --focus-ring: 0 0 0 2px #0057FF;
 
-  /* View Transition Radial Origin Defaults */
+  /* Header & View Transition Origins */
+  --header-height: 76px;
   --theme-vt-x: 86vw;
   --theme-vt-y: 36px;
   --theme-vt-r: 150vmax;
@@ -145,51 +148,50 @@
 [data-theme="night"] {
   color-scheme: dark;
 
-  /* Night Mode Semantic Surfaces: deep charcoal/near-black with authentic Violet + Electric Blue glow */
-  --bg-page: #050609;
-  --bg-tint: #0C0E15;
-  --bg-elevated: #11141E;
-  --bg-card-active: #161A28;
+  /* Night Mode Semantic Surfaces (Default): near-black #010102 + disciplined depth steps */
+  --bg-page: #010102;
+  --bg-tint: #09090D;
+  --bg-elevated: #0E0E14;
+  --bg-card-active: #16161F;
   --text-on-card-active: #F4F1EA;
 
   --text-primary: #F4F1EA;
   --text-muted: rgba(244, 241, 234, 0.78);
-  --text-subtle: rgba(216, 220, 227, 0.62);
+  --text-subtle: rgba(244, 241, 234, 0.58);
 
-  --border-subtle: rgba(216, 220, 227, 0.14);
-  --border-strong: rgba(216, 220, 227, 0.34);
+  --border-subtle: rgba(244, 241, 234, 0.13);
+  --border-strong: rgba(244, 241, 234, 0.36);
 
-  /* Accessible Accent Tokens on Night Surface */
+  /* Accessible Accent Tokens on Night Surface (WCAG AA >= 4.5:1) */
   --accent: #B34FFF;
-  --accent-secondary: #5C92FF;
+  --accent-secondary: #4D8BFF;
   --accent-soft: rgba(179, 79, 255, 0.16);
-  --link-accent: #C992FF;
-  --eyebrow-accent: #CC98FF;
-  --eyebrow-blue: #7CA7FF;
+  --link-accent: #4D8BFF;
+  --eyebrow-accent: #B34FFF;
+  --eyebrow-blue: #4D8BFF;
   --blue-soft: rgba(0, 87, 255, 0.16);
-  --silver-soft: rgba(179, 79, 255, 0.14);
 
   /* Functional States */
-  --status-error: #F06565;
-  --status-success: #7CA7FF;
+  --status-error: #FF6B8A;
+  --status-success: #4D8BFF;
+  --status-success-bg: #0057FF;
+  --status-success-ink: #F4F1EA;
 
   /* Header & Controls */
-  --header-bg: rgba(5, 6, 9, 0.88);
-  --input-bg: #11141E;
+  --header-bg: rgba(1, 1, 2, 0.88);
+  --input-bg: #0B0B10;
   --input-text: #F4F1EA;
-  --pattern-opacity-surface: 0.065;
-  --pattern-opacity-mesh: 0.11;
+  --pattern-opacity-surface: 0.045;
+  --pattern-opacity-mesh: 0.08;
 
-  --ring-ambient-opacity: 0.56;
-  --glow-accent: rgba(179, 79, 255, 0.24);
-  --glow-silver: rgba(0, 87, 255, 0.22);
-  --shadow-lift: 0 18px 40px rgba(0, 0, 0, 0.72),
-                 0 0 0 1px rgba(179, 79, 255, 0.36),
-                 0 0 28px rgba(0, 87, 255, 0.14);
+  --ring-ambient-opacity: 0.42;
+  --glow-accent: rgba(179, 79, 255, 0.18);
+  --glow-silver: rgba(0, 87, 255, 0.14);
+  --shadow-lift: 0 16px 32px rgba(0, 0, 0, 0.6),
+                 0 0 0 1px rgba(179, 79, 255, 0.42);
+  --shadow-subtle: 0 2px 6px rgba(0, 0, 0, 0.42),
+                   0 0 0 1px rgba(244, 241, 234, 0.1);
 
-  --shadow-subtle: 0 4px 20px rgba(0, 0, 0, 0.62),
-                   0 0 0 1px rgba(216, 220, 227, 0.09);
-
-  --focus-color: #C992FF;
-  --focus-ring: 0 0 0 2px #C992FF;
+  --focus-color: #2970FF;
+  --focus-ring: 0 0 0 2px #2970FF;
 }

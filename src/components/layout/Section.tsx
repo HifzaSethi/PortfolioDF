@@ -3,10 +3,9 @@ import { useTheme } from '../../hooks/useTheme';
 import { useInView } from '../../hooks/useInView';
 
 export type SectionSurface =
-  | 'off-white'
+  | 'page'
   | 'tint'
   | 'dark-mesh'
-  | 'hospitality-mesh'
   | 'near-black'
   | 'hero-adaptive';
 
@@ -15,46 +14,49 @@ interface SectionProps {
   surface?: SectionSurface;
   compact?: boolean;
   reveal?: boolean | 'rise' | 'slant-wipe' | 'fade';
+  backdrop?: ReactNode;
   className?: string;
   children: ReactNode;
 }
 
 const SURFACE_CLASSES: Record<Exclude<SectionSurface, 'hero-adaptive'>, string> = {
-  'off-white': 'df-surface-page text-[var(--text-primary)]',
+  page: 'df-surface-page text-[var(--text-primary)]',
   tint: 'bg-[var(--bg-tint)] df-night-mesh-subtle text-[var(--text-primary)]',
-  'dark-mesh': 'df-mesh-dark df-mesh-animate text-[var(--off-white)]',
-  'hospitality-mesh': 'df-mesh-hospitality df-mesh-animate text-[var(--off-white)]',
-  'near-black': 'bg-[var(--near-black)] text-[var(--off-white)]',
+  'dark-mesh': 'df-mesh text-[var(--white)]',
+  'near-black': 'bg-[var(--black)] text-[var(--white)]',
 };
 
 export function Section({
   id,
-  surface = 'off-white',
+  surface = 'page',
   compact = false,
   reveal = false,
+  backdrop,
   className = '',
   children,
 }: SectionProps) {
-  const { ref, isInView } = useInView<HTMLElement>({ threshold: 0.08, once: true });
+  const { ref: revealRef, isInView } = useInView<HTMLElement>({ threshold: 0.08, once: true });
   const { theme } = useTheme();
+
   const revealVariant = reveal === true ? 'rise' : reveal || undefined;
 
   const surfaceClass =
     surface === 'hero-adaptive'
       ? theme === 'night'
-        ? 'df-mesh-dark df-mesh-animate text-[var(--off-white)]'
+        ? 'df-mesh text-[var(--white)]'
         : 'df-mesh-day text-[var(--text-primary)]'
       : SURFACE_CLASSES[surface];
 
   return (
     <section
       id={id}
-      ref={revealVariant ? ref : undefined}
+      ref={revealVariant ? revealRef : undefined}
       data-reveal={revealVariant}
       className={`relative overflow-x-clip ${surfaceClass} ${
         compact ? 'py-[var(--section-py-compact)]' : 'py-[var(--section-py)]'
       } ${revealVariant ? `df-reveal ${isInView ? 'is-visible' : ''}` : ''} ${className}`}
     >
+      {backdrop}
       <div className="relative z-20 w-full">{children}</div>
     </section>
   );

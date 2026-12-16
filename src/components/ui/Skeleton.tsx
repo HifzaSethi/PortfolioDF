@@ -5,7 +5,7 @@ export function Skeleton() {
       aria-busy="true"
       aria-label="Loading page content"
     >
-      <div className="mx-auto max-w-[var(--container-max)] space-y-8 animate-pulse">
+      <div className="mx-auto max-w-[var(--container-max)] space-y-8">
         <div className="h-3 w-36 bg-[var(--border-strong)]" />
         <div className="h-14 w-3/4 max-w-2xl bg-[var(--border-strong)]" />
         <div className="h-6 w-2/3 max-w-xl bg-[var(--border-subtle)]" />

@@ -1,8 +1,8 @@
 import type { GrowthStage } from '../types/content';
 
 export const GROWTH_MARKETING_COPY = {
-  lead: 'Accelerate customer acquisition, engagement, retention, and lifetime value through continuous experimentation, automation, and customer-centric growth strategies.',
-  cxConnection: 'Customer experience influences acquisition efficiency and lifetime value.',
+  lead: 'Accelerate acquisition, engagement, retention, and lifetime value through continuous experimentation, automation, and customer-centric growth.',
+  cxConnection: 'Customer experience drives acquisition efficiency and lifetime value.',
 };
 
 export const GROWTH_STAGES: GrowthStage[] = [
@@ -14,7 +14,7 @@ export const GROWTH_STAGES: GrowthStage[] = [
         title: 'Strategy and acquisition',
         services: [
           'Growth Strategy & Go-to-Market Planning',
-          'Customer Acquisition Programs',
+          'Customer Acquisition Programmes',
           'Audience Segmentation & Personas',
         ],
       },
@@ -35,9 +35,9 @@ export const GROWTH_STAGES: GrowthStage[] = [
       {
         title: 'Funnel and conversion',
         services: [
-          'Funnel Design & Optimization',
+          'Funnel Design & Optimisation',
           'Customer Journey Mapping',
-          'Landing Page & CRO Optimization',
+          'Landing Page & CRO Optimisation',
           'Lead Generation & Nurturing',
         ],
       },
@@ -65,9 +65,9 @@ export const GROWTH_STAGES: GrowthStage[] = [
       {
         title: 'Retention and loyalty',
         services: [
-          'Retention & Win-Back Programs',
+          'Retention & Win-Back Programmes',
           'Churn Reduction Strategies',
-          'Loyalty & Referral Programs',
+          'Loyalty & Referral Programmes',
           'Community Building',
         ],
       },
@@ -81,7 +81,7 @@ export const GROWTH_STAGES: GrowthStage[] = [
         title: 'Learning and value',
         services: [
           'Growth Experimentation & A/B Testing',
-          'Customer Lifetime Value Optimization',
+          'Customer Lifetime Value Optimisation',
           'Analytics & Growth Reporting',
         ],
       },

@@ -59,9 +59,9 @@ const HEIGHT_CLASSES: Record<LogoVariant, Record<'sm' | 'md' | 'lg', string>> = 
 };
 
 const CLEAR_SPACE_CLASSES: Record<'sm' | 'md' | 'lg', string> = {
-  sm: 'p-[6px]',
-  md: 'p-[8px]',
-  lg: 'p-[10px]',
+  sm: 'p-2',
+  md: 'p-2.5',
+  lg: 'p-3',
 };
 
 export function Logo({
@@ -91,12 +91,12 @@ export function Logo({
     });
   }, [interactive, reducedMotion]);
 
-  // Run one clean entrance sheen once the intro curtain clears
+  // Run one clean entrance sheen ~600ms after load / intro clear
   useEffect(() => {
     if (!interactive || reducedMotion || !contentRevealAllowed) return;
     const timer = window.setTimeout(() => {
       setShining(true);
-    }, 180);
+    }, 600);
     return () => window.clearTimeout(timer);
   }, [interactive, reducedMotion, contentRevealAllowed]);
 

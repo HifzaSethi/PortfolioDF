@@ -13,6 +13,8 @@ interface AccordionProps {
   tone?: 'light' | 'dark' | 'auto';
   allowMultiple?: boolean;
   defaultOpenIds?: string[];
+  openIds?: string[];
+  onToggleId?: (id: string) => void;
   className?: string;
 }
 
@@ -21,14 +23,21 @@ export function Accordion({
   tone = 'auto',
   allowMultiple = false,
   defaultOpenIds = [],
+  openIds: controlledOpenIds,
+  onToggleId,
   className = '',
 }: AccordionProps) {
-  const [openIds, setOpenIds] = useState<string[]>(defaultOpenIds);
+  const [internalOpenIds, setInternalOpenIds] = useState<string[]>(defaultOpenIds);
+  const openIds = controlledOpenIds ?? internalOpenIds;
   const baseId = useId();
   const isDark = tone === 'dark';
 
   const toggle = (id: string) => {
-    setOpenIds((prev) => {
+    if (onToggleId) {
+      onToggleId(id);
+      return;
+    }
+    setInternalOpenIds((prev) => {
       const exists = prev.includes(id);
       if (exists) return prev.filter((item) => item !== id);
       return allowMultiple ? [...prev, id] : [id];
@@ -56,9 +65,9 @@ export function Accordion({
               aria-expanded={isOpen}
               aria-controls={panelId}
               onClick={() => toggle(item.id)}
-              className={`flex w-full min-h-[52px] items-center justify-between gap-4 py-4 px-2 text-left df-interactive ${
+              className={`flex w-full min-h-[52px] items-center justify-between gap-4 py-4 px-2 text-start df-interactive ${
                 isDark
-                  ? 'text-[var(--off-white)] hover:text-[var(--silver-bright)]'
+                  ? 'text-[var(--white)] hover:text-[var(--blue-hi)]'
                   : 'text-[var(--text-primary)] hover:text-[var(--link-accent)]'
               }`}
             >

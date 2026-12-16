@@ -9,7 +9,7 @@ export const PRACTICES: PracticeSummary[] = [
     roleLabel: 'The Core',
     tagline: 'Data becomes intelligence only when it drives action.',
     summary:
-      'The core of everything DF. does. Intelligence connects signals across media, search, brand, technology, and revenue into one connected decision-making system.',
+      'The core of DF. Connects signals across media, search, brand, technology, and revenue into one commercial decision system.',
     keyServices: [
       'Business Intelligence & Dashboards',
       'Cross-Channel Performance Intelligence',
@@ -17,6 +17,7 @@ export const PRACTICES: PracticeSummary[] = [
       'Customer & Revenue Intelligence',
     ],
     isCore: true,
+    ar: undefined,
   },
   {
     id: 'performance-marketing',
@@ -26,12 +27,12 @@ export const PRACTICES: PracticeSummary[] = [
     roleLabel: 'How DF. Acts · Paid Activation',
     tagline: 'Channels are activation tools, not the strategy itself.',
     summary:
-      'Media strategies that start with the business objective to maximize visibility, acquisitions, leads, bookings, and revenue across paid digital channels.',
+      'Objective-led paid media across search, social, programmatic, and hospitality distribution to maximise leads, bookings, and revenue.',
     keyServices: [
       'Paid Media Management',
       'Google Ads & Paid Social',
       'Hospitality Metasearch, OTAs & GDS',
-      'Conversion & ROAS Optimization',
+      'Conversion & ROAS Optimisation',
     ],
   },
   {
@@ -42,9 +43,9 @@ export const PRACTICES: PracticeSummary[] = [
     roleLabel: 'How DF. Acts · Discoverability',
     tagline: 'From ranking to recommendation to reservation.',
     summary:
-      'Increase discoverability across search engines, AI assistants, and AI booking agents by combining SEO, AEO, AIO, GEO, GAIO, and AXO.',
+      'Be found in search, cited by AI assistants, and bookable by AI agents through SEO, AEO, AIO, GEO, GAIO, and AXO.',
     keyServices: [
-      'SEO & AEO Answer Optimization',
+      'SEO & AEO Answer Optimisation',
       'AIO & GEO AI Citations',
       'GAIO Brand Perception',
       'AXO Agent Readiness',
@@ -56,11 +57,11 @@ export const PRACTICES: PracticeSummary[] = [
     path: '/services/growth-marketing',
     name: 'Growth Marketing',
     roleLabel: 'How DF. Acts · Lifecycle & LTV',
-    tagline: 'Continuous experimentation across the full customer journey.',
+    tagline: 'Continuous experimentation across the customer journey.',
     summary:
-      'Accelerate acquisition, funnel conversion, lifecycle engagement, retention, and customer lifetime value through experimentation and automation.',
+      'Accelerate acquisition, funnel conversion, lifecycle engagement, retention, and lifetime value through structured experimentation.',
     keyServices: [
-      'Go-to-Market & Acquisition Programs',
+      'Go-to-Market & Acquisition Programmes',
       'Funnel Design & CRO',
       'CRM, Email, SMS & WhatsApp Lifecycle',
       'Retention, Loyalty & Experimentation',
@@ -74,10 +75,10 @@ export const PRACTICES: PracticeSummary[] = [
     roleLabel: 'How DF. Acts · Connected Systems',
     tagline: 'Technology that connects the field.',
     summary:
-      'Modernize operations, customer experiences, and MarTech infrastructure so every platform, data source, and team works toward the same objective.',
+      'Modernise operations, customer journeys, and MarTech infrastructure so every platform, data source, and department pulls toward one objective.',
     keyServices: [
       'Digital Strategy & Roadmaps',
-      'CX, Web & E-Commerce Modernization',
+      'CX, Web & E-Commerce Modernisation',
       'CRM, CDP & MarTech Integration',
       'AI Adoption & Workflow Automation',
     ],
@@ -92,9 +93,9 @@ export const STUDIO_PRACTICE_SUMMARY: PracticeSummary = {
   roleLabel: 'How DF. Shows Up · Creative & Production',
   tagline: 'Content in Context.',
   summary:
-    'The creative and production arm of DF. Briefed from business objectives and intelligence signals, and measured by bookings, leads, and revenue.',
+    'The creative and production arm of DF. Briefed from business objectives and intelligence signals, and judged on bookings, leads, and revenue.',
   keyServices: [
-    'Copywriting (EN & AR)',
+    'Copywriting & Brand Messaging',
     'Photography & Videography',
     'Graphic Design & Motion Graphics',
     'Governed AI Content Production',

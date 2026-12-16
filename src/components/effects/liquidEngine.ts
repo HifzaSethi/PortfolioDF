@@ -1,3 +1,5 @@
+import { IDENTITY_PALETTE, getCssToken } from '../../config/brand';
+
 export type LiquidTheme = 'night' | 'day';
 
 export interface LiquidEngineOptions {
@@ -83,6 +85,65 @@ function clampAlpha(v: number): number {
   return v < 0 ? 0 : v > 1 ? 1 : v;
 }
 
+function hexToRgbTuple(hex: string, fallback: string): string {
+  const clean = hex.trim().replace('#', '');
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return fallback;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `${r}, ${g}, ${b}`;
+}
+
+function buildAuraSprite(
+  specularRgb: string,
+  accentRgb: string,
+  ringRgb: string
+): HTMLCanvasElement {
+  const off = document.createElement('canvas');
+  off.width = 256;
+  off.height = 256;
+  const octx = off.getContext('2d');
+  if (octx) {
+    const grad = octx.createRadialGradient(128, 128, 2, 128, 128, 126);
+    grad.addColorStop(0, `rgba(${specularRgb}, 0.85)`);
+    grad.addColorStop(0.45, `rgba(${accentRgb}, 0.55)`);
+    grad.addColorStop(0.75, `rgba(${ringRgb}, 0.35)`);
+    grad.addColorStop(1, `rgba(${accentRgb}, 0)`);
+    octx.fillStyle = grad;
+    octx.beginPath();
+    octx.arc(128, 128, 126, 0, Math.PI * 2);
+    octx.fill();
+  }
+  return off;
+}
+
+function buildBubbleSprite(
+  specularRgb: string,
+  ringRgb: string,
+  accentRgb: string,
+  isNight: boolean
+): HTMLCanvasElement {
+  const off = document.createElement('canvas');
+  off.width = 64;
+  off.height = 64;
+  const octx = off.getContext('2d');
+  if (octx) {
+    const grad = octx.createRadialGradient(23, 23, 3, 32, 32, 30);
+    grad.addColorStop(0, `rgba(${specularRgb}, ${isNight ? 0.22 : 0.16})`);
+    grad.addColorStop(0.72, `rgba(${ringRgb}, ${isNight ? 0.14 : 0.1})`);
+    grad.addColorStop(1, `rgba(${ringRgb}, 0)`);
+    octx.fillStyle = grad;
+    octx.beginPath();
+    octx.arc(32, 32, 30, 0, Math.PI * 2);
+    octx.fill();
+
+    octx.strokeStyle = `rgba(${accentRgb}, ${isNight ? 0.26 : 0.18})`;
+    octx.lineWidth = 1.6;
+    octx.stroke();
+  }
+  return off;
+}
+
 export function createLiquidEngine(
   canvas: HTMLCanvasElement,
   options: LiquidEngineOptions = {}
@@ -99,16 +160,16 @@ export function createLiquidEngine(
   const mode = options.mode ?? 'window';
   const targetElement = options.targetElement ?? null;
   let currentTheme: LiquidTheme = options.theme ?? 'night';
-  let maxRipples = options.maxRipples ?? 6;
-  let maxBubbles = options.maxBubbles ?? 14;
-  let maxParticles = options.maxParticles ?? 24;
-  let ambientDustCount = options.ambientDustCount ?? (mode === 'window' ? 24 : 0);
-  const spawnDistancePx = options.spawnDistancePx ?? 28;
+  let maxRipples = options.maxRipples ?? 5;
+  let maxBubbles = options.maxBubbles ?? 10;
+  let maxParticles = options.maxParticles ?? 18;
+  let ambientDustCount = options.ambientDustCount ?? (mode === 'window' ? 20 : 0);
+  const spawnDistancePx = options.spawnDistancePx ?? 32;
   const rippleStartRadius = options.rippleStartRadius ?? 8;
-  const rippleEndRadius = options.rippleEndRadius ?? 70;
-  const rippleDurationMs = options.rippleDurationMs ?? 900;
-  const rippleBaseAlpha = options.rippleAlpha ?? 0.18;
-  const dprCap = options.dprCap ?? 1.5;
+  const rippleEndRadius = options.rippleEndRadius ?? 68;
+  const rippleDurationMs = options.rippleDurationMs ?? 820;
+  const rippleBaseAlpha = options.rippleAlpha ?? 0.15;
+  const dprCap = options.dprCap ?? 1.25;
   const idleStopMs = options.idleStopMs ?? 1200;
 
   const ripples: Ripple[] = [];
@@ -133,9 +194,36 @@ export function createLiquidEngine(
   let targetIntensity = 1;
   let currentIntensity = 1;
   let halvedPerformance = false;
-  let disabledByPerf = false;
   let destroyed = false;
   const frameSamples: number[] = [];
+
+  // Cached per-theme RGB strings & pre-rendered offscreen gradient sprites (0 getComputedStyle / 0 createRadialGradient per frame)
+  let ringRgb = '168, 85, 247';
+  let accentRgb = '26, 115, 255';
+  let specularRgb = '244, 244, 244';
+  let auraSprite: HTMLCanvasElement | null = null;
+  let bubbleSprite: HTMLCanvasElement | null = null;
+
+  const refreshThemePalette = (theme: LiquidTheme) => {
+    currentTheme = theme;
+    const isNight = theme === 'night';
+    ringRgb = hexToRgbTuple(
+      getCssToken(isNight ? '--purple-soft' : '--purple', IDENTITY_PALETTE.purple),
+      '157, 0, 255'
+    );
+    accentRgb = hexToRgbTuple(
+      getCssToken(isNight ? '--blue-hi' : '--blue', IDENTITY_PALETTE.blue),
+      '0, 87, 255'
+    );
+    specularRgb = hexToRgbTuple(
+      getCssToken(isNight ? '--white' : '--black', IDENTITY_PALETTE.white),
+      '244, 244, 244'
+    );
+    auraSprite = buildAuraSprite(specularRgb, accentRgb, ringRgb);
+    bubbleSprite = buildBubbleSprite(specularRgb, ringRgb, accentRgb, isNight);
+  };
+
+  refreshThemePalette(currentTheme);
 
   const seedAmbientDust = () => {
     dust.length = 0;
@@ -147,7 +235,7 @@ export function createLiquidEngine(
         vx: (Math.random() - 0.5) * 14,
         vy: -5 - Math.random() * 12,
         r: 0.9 + Math.random() * 1.45,
-        alpha: 0.14 + Math.random() * 0.24,
+        alpha: 0.1 + Math.random() * 0.16,
         phase: Math.random() * Math.PI * 2,
         isAccent: i % 4 === 0,
       });
@@ -199,7 +287,7 @@ export function createLiquidEngine(
     }
 
     if (maxBubbles > 0) {
-      const bubbleCount = mode === 'element' ? 1 : Math.random() > 0.4 ? 2 : 1;
+      const bubbleCount = mode === 'element' ? 1 : Math.random() > 0.45 ? 2 : 1;
       for (let i = 0; i < bubbleCount; i++) {
         if (bubbles.length >= maxBubbles) bubbles.shift();
         const angle = Math.random() * Math.PI * 2;
@@ -207,9 +295,9 @@ export function createLiquidEngine(
         bubbles.push({
           x: x + Math.cos(angle) * offset,
           y: y + Math.sin(angle) * offset,
-          r: 1.8 + Math.random() * 4.2,
+          r: 2 + Math.random() * 4,
           born: now,
-          duration: 860 + Math.random() * 180,
+          duration: 840 + Math.random() * 160,
           vy: 12 + Math.random() * 14,
           driftX: (Math.random() - 0.5) * 8,
           phase: Math.random() * Math.PI * 2,
@@ -222,7 +310,7 @@ export function createLiquidEngine(
       for (let i = 0; i < particleCount; i++) {
         if (particles.length >= maxParticles) particles.shift();
         const angle = Math.random() * Math.PI * 2;
-        const speed = 10 + Math.random() * 20;
+        const speed = 10 + Math.random() * 18;
         particles.push({
           x: x + (Math.random() - 0.5) * 10,
           y: y + (Math.random() - 0.5) * 10,
@@ -230,7 +318,7 @@ export function createLiquidEngine(
           vx: Math.cos(angle) * speed + vxBias * 0.25,
           vy: Math.sin(angle) * speed - 6 + vyBias * 0.25,
           born: now,
-          duration: 640 + Math.random() * 140,
+          duration: 620 + Math.random() * 140,
           tint: i % 2 === 0 ? 'ring' : Math.random() > 0.5 ? 'accent' : 'spec',
         });
       }
@@ -239,7 +327,7 @@ export function createLiquidEngine(
 
   const step = () => {
     rafId = 0;
-    if (destroyed || disabledByPerf || document.hidden) return;
+    if (destroyed || document.hidden) return;
     const now = performance.now();
 
     let dtMs = 16.6;
@@ -255,8 +343,8 @@ export function createLiquidEngine(
             halvedPerformance = true;
             maxRipples = Math.max(2, Math.floor(maxRipples / 2));
             maxBubbles = Math.max(2, Math.floor(maxBubbles / 2));
-            maxParticles = Math.max(6, Math.floor(maxParticles / 2));
-            ambientDustCount = Math.max(8, Math.floor(ambientDustCount / 2));
+            maxParticles = Math.max(4, Math.floor(maxParticles / 2));
+            ambientDustCount = Math.max(6, Math.floor(ambientDustCount / 2));
             if (dust.length > ambientDustCount) dust.length = ambientDustCount;
           }
         }
@@ -281,16 +369,10 @@ export function createLiquidEngine(
     clearCanvas();
 
     const isNight = currentTheme === 'night';
-    // Day: accessible Violet (#892CE0) + Electric Blue (#0057FF) + Magenta spark (#E23389)
-    // Night: vibrant Digital Field Violet (#B34FFF) + Electric Blue (#4084FF) + Magenta spark (#E23389)
-    const ringRgb = isNight ? '179, 79, 255' : '137, 44, 224';
-    const accentRgb = isNight ? '64, 132, 255' : '0, 87, 255';
-    const specularRgb = isNight ? '238, 232, 255' : '255, 255, 255';
-    const rimRgb = '226, 51, 137';
 
-    // 0A. Subtle soft cursor aura & velocity fluid sheen (window mode behind all content)
     if (
       mode === 'window' &&
+      auraSprite &&
       Number.isFinite(smoothX) &&
       Number.isFinite(smoothY) &&
       now - lastActivityTime < idleStopMs * 1.4
@@ -298,51 +380,40 @@ export function createLiquidEngine(
       const auraFade = clampAlpha(
         1 - Math.max(0, (now - lastActivityTime - idleStopMs * 0.5) / (idleStopMs * 0.9))
       );
-      const auraR = 148 + Math.min(54, pointerSpeed * 0.7);
-      const auraAlpha = clampAlpha((isNight ? 0.13 : 0.1) * auraFade * currentIntensity);
+      const auraR = 128 + Math.min(40, pointerSpeed * 0.5);
+      const auraAlpha = clampAlpha((isNight ? 0.06 : 0.045) * auraFade * currentIntensity);
 
       if (auraAlpha > 0.003 && Number.isFinite(auraR) && auraR > 8) {
-        const auraGrad = ctx.createRadialGradient(smoothX, smoothY, 2, smoothX, smoothY, auraR);
-        auraGrad.addColorStop(0, `rgba(${ringRgb}, ${auraAlpha.toFixed(3)})`);
-        auraGrad.addColorStop(0.45, `rgba(${accentRgb}, ${(auraAlpha * 0.58).toFixed(3)})`);
-        auraGrad.addColorStop(1, `rgba(${accentRgb}, 0)`);
-        ctx.fillStyle = auraGrad;
-        ctx.beginPath();
-        ctx.arc(smoothX, smoothY, auraR, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = auraAlpha;
+        ctx.drawImage(auraSprite, smoothX - auraR, smoothY - auraR, auraR * 2, auraR * 2);
+        ctx.globalAlpha = 1;
       }
     }
 
-    // 0B. Soft light trail following recent cursor samples
     if (mode === 'window' && trail.length > 1) {
-      for (let i = trail.length - 1; i >= 0; i--) {
-        if (now - trail[i].born > 420) {
-          trail.splice(i, 1);
-        }
+      while (trail.length > 0 && now - trail[0].born > 380) {
+        trail.shift();
       }
       if (trail.length > 1) {
-        ctx.save();
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         for (let i = 1; i < trail.length; i++) {
           const p0 = trail[i - 1];
           const p1 = trail[i];
-          const ageNorm = 1 - Math.max(0, Math.min(1, (now - p1.born) / 420));
+          const ageNorm = 1 - Math.max(0, Math.min(1, (now - p1.born) / 380));
           const progress = i / trail.length;
-          const alpha = clampAlpha(ageNorm * progress * (isNight ? 0.24 : 0.18) * currentIntensity);
+          const alpha = clampAlpha(ageNorm * progress * (isNight ? 0.11 : 0.08) * currentIntensity);
           if (alpha <= 0.004) continue;
           ctx.beginPath();
           ctx.moveTo(p0.x, p0.y);
           ctx.lineTo(p1.x, p1.y);
-          ctx.strokeStyle = `rgba(${i % 2 === 0 ? ringRgb : accentRgb}, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = Math.max(0.75, progress * 3.4);
+          ctx.strokeStyle = `rgba(${i % 3 === 0 ? specularRgb : i % 2 === 0 ? ringRgb : accentRgb}, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = Math.max(0.65, progress * 2);
           ctx.stroke();
         }
-        ctx.restore();
       }
     }
 
-    // 0C. Floating ambient dust particles reacting organically to cursor proximity
     if (dust.length > 0) {
       const hasCursor =
         Number.isFinite(smoothX) &&
@@ -366,24 +437,23 @@ export function createLiquidEngine(
           const dy = d.y - smoothY;
           const dist = Math.hypot(dx, dy);
           if (dist > 1 && dist < 130) {
-            const influence = (1 - dist / 130) * 44;
+            const influence = (1 - dist / 130) * 40;
             d.x += (dx / dist) * influence * dtSec * 3;
             d.y += (dy / dist) * influence * dtSec * 3;
-            glowMult = 1 + (1 - dist / 130) * 1.1;
+            glowMult = 1 + (1 - dist / 130) * 1.05;
           }
         }
 
-        const alpha = clampAlpha(d.alpha * glowMult * (isNight ? 1 : 0.88));
+        const alpha = clampAlpha(d.alpha * glowMult * (isNight ? 0.62 : 0.48));
         if (alpha <= 0.01) continue;
 
         ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r * (glowMult > 1.25 ? 1.2 : 1), 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${d.isAccent ? accentRgb : ringRgb}, ${alpha.toFixed(3)})`;
+        ctx.arc(d.x, d.y, d.r * (glowMult > 1.25 ? 1.14 : 1), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${d.isAccent ? accentRgb : i % 3 === 0 ? ringRgb : specularRgb}, ${alpha.toFixed(3)})`;
         ctx.fill();
       }
     }
 
-    // 1. Liquid Ripples (concentric rings + top-left specular arc)
     for (let i = ripples.length - 1; i >= 0; i--) {
       const r = ripples[i];
       const age = Math.max(0, now - r.born);
@@ -399,76 +469,45 @@ export function createLiquidEngine(
 
       ctx.beginPath();
       ctx.arc(r.x, r.y, radius, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(${ringRgb}, ${alpha.toFixed(3)})`;
-      ctx.lineWidth = 1.05;
+      ctx.strokeStyle = `rgba(${ringRgb}, ${(alpha * 0.75).toFixed(3)})`;
+      ctx.lineWidth = 1;
       ctx.stroke();
 
       const innerRadius = radius * 0.7;
       if (innerRadius > 2.5) {
         ctx.beginPath();
         ctx.arc(r.x, r.y, innerRadius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${accentRgb}, ${clampAlpha(alpha * 0.56).toFixed(3)})`;
-        ctx.lineWidth = 0.8;
+        ctx.strokeStyle = `rgba(${accentRgb}, ${clampAlpha(alpha * 0.45).toFixed(3)})`;
+        ctx.lineWidth = 0.75;
         ctx.stroke();
       }
-
-      ctx.beginPath();
-      ctx.arc(r.x, r.y, radius, Math.PI * 1.04, Math.PI * 1.5);
-      ctx.strokeStyle = `rgba(${specularRgb}, ${clampAlpha(alpha * (isNight ? 0.85 : 0.7)).toFixed(3)})`;
-      ctx.lineWidth = 1.25;
-      ctx.stroke();
     }
 
-    // 2. Translucent liquid droplets / bubbles (for element hover or gentle wakes)
-    for (let i = bubbles.length - 1; i >= 0; i--) {
-      const b = bubbles[i];
-      const age = Math.max(0, now - b.born);
-      if (age >= b.duration) {
-        bubbles.splice(i, 1);
-        continue;
+    if (bubbleSprite && bubbles.length > 0) {
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i];
+        const age = Math.max(0, now - b.born);
+        if (age >= b.duration) {
+          bubbles.splice(i, 1);
+          continue;
+        }
+        const progress = Math.max(0, Math.min(1, age / b.duration));
+        const fadeIn = Math.min(1, age / 120);
+        const fadeOut = 1 - Math.pow(progress, 1.35);
+        const alpha = clampAlpha(fadeIn * fadeOut * currentIntensity * 0.85);
+        if (alpha <= 0.005) continue;
+
+        const sec = age / 1000;
+        const bx = b.x + Math.sin(sec * 3.2 + b.phase) * b.driftX * sec;
+        const by = b.y - b.vy * sec;
+        if (!Number.isFinite(bx) || !Number.isFinite(by) || b.r <= 0.2) continue;
+
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(bubbleSprite, bx - b.r, by - b.r, b.r * 2, b.r * 2);
       }
-      const progress = Math.max(0, Math.min(1, age / b.duration));
-      const fadeIn = Math.min(1, age / 120);
-      const fadeOut = 1 - Math.pow(progress, 1.35);
-      const alpha = clampAlpha(fadeIn * fadeOut * currentIntensity);
-      if (alpha <= 0.005) continue;
-
-      const sec = age / 1000;
-      const bx = b.x + Math.sin(sec * 3.2 + b.phase) * b.driftX * sec;
-      const by = b.y - b.vy * sec;
-      if (!Number.isFinite(bx) || !Number.isFinite(by) || !Number.isFinite(b.r) || b.r <= 0.2) continue;
-
-      const grad = ctx.createRadialGradient(
-        bx - b.r * 0.28,
-        by - b.r * 0.28,
-        b.r * 0.1,
-        bx,
-        by,
-        b.r
-      );
-      const stop0 = clampAlpha(alpha * (isNight ? 0.24 : 0.18)).toFixed(3);
-      const stop1 = clampAlpha(alpha * (isNight ? 0.14 : 0.10)).toFixed(3);
-      grad.addColorStop(0, `rgba(${specularRgb}, ${stop0})`);
-      grad.addColorStop(0.75, `rgba(${ringRgb}, ${stop1})`);
-      grad.addColorStop(1, `rgba(${ringRgb}, 0)`);
-
-      ctx.beginPath();
-      ctx.arc(bx, by, b.r, 0, Math.PI * 2);
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      ctx.strokeStyle = `rgba(${rimRgb}, ${clampAlpha(alpha * (isNight ? 0.26 : 0.16)).toFixed(3)})`;
-      ctx.lineWidth = 0.7;
-      ctx.stroke();
-
-      const dotR = Math.max(0.65, b.r * 0.22);
-      ctx.beginPath();
-      ctx.arc(bx - b.r * 0.34, by - b.r * 0.34, dotR, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${specularRgb}, ${clampAlpha(alpha * (isNight ? 0.62 : 0.5)).toFixed(3)})`;
-      ctx.fill();
+      ctx.globalAlpha = 1;
     }
 
-    // 3. Reactive glowing micro-particles spawned by pointer velocity
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       const age = Math.max(0, now - p.born);
@@ -477,7 +516,7 @@ export function createLiquidEngine(
         continue;
       }
       const t = Math.max(0, Math.min(1, age / p.duration));
-      const alpha = clampAlpha((1 - t) * (isNight ? 0.56 : 0.44) * currentIntensity);
+      const alpha = clampAlpha((1 - t) * (isNight ? 0.36 : 0.28) * currentIntensity);
       if (alpha <= 0.005) continue;
 
       const sec = age / 1000;
@@ -508,12 +547,12 @@ export function createLiquidEngine(
   };
 
   const ensureLoop = () => {
-    if (destroyed || disabledByPerf || document.hidden || rafId) return;
+    if (destroyed || document.hidden || rafId) return;
     rafId = window.requestAnimationFrame(step);
   };
 
   const onPointerMove = (e: PointerEvent) => {
-    if (destroyed || disabledByPerf || document.hidden) return;
+    if (destroyed || document.hidden) return;
     if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
 
     let x = e.clientX;
@@ -539,10 +578,10 @@ export function createLiquidEngine(
 
     if (mode === 'window') {
       trail.push({ x, y, born: now });
-      if (trail.length > 14) trail.shift();
+      if (trail.length > 12) trail.shift();
 
-      const under = document.elementFromPoint(e.clientX, e.clientY);
-      const overInteractive = Boolean(under && under.closest(INTERACTIVE_DAMP_SELECTOR));
+      const overInteractive =
+        e.target instanceof Element && Boolean(e.target.closest(INTERACTIVE_DAMP_SELECTOR));
       targetIntensity = overInteractive ? 0.65 : 1;
     } else {
       targetIntensity = 1;
@@ -604,14 +643,22 @@ export function createLiquidEngine(
   document.addEventListener('visibilitychange', onVisibilityChange);
 
   let ro: ResizeObserver | null = null;
+  let roRafId = 0;
   if (mode === 'element' && typeof ResizeObserver !== 'undefined') {
-    ro = new ResizeObserver(resize);
+    ro = new ResizeObserver(() => {
+      if (roRafId) window.cancelAnimationFrame(roRafId);
+      roRafId = window.requestAnimationFrame(() => {
+        roRafId = 0;
+        if (!destroyed) resize();
+      });
+    });
     ro.observe(canvas);
   }
 
   return {
     setTheme: (nextTheme: LiquidTheme) => {
-      currentTheme = nextTheme;
+      if (nextTheme === currentTheme) return;
+      refreshThemePalette(nextTheme);
     },
     resize,
     destroy: () => {
@@ -625,6 +672,7 @@ export function createLiquidEngine(
       }
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (roRafId) window.cancelAnimationFrame(roRafId);
       ro?.disconnect();
     },
   };

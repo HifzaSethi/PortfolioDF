@@ -1,24 +1,30 @@
-import { MotionConfig } from 'motion/react';
-import { HashRouter } from 'react-router-dom';
-import { IntroProvider, useIntro } from '../components/intro/IntroContext';
-import { IntroGate } from '../components/intro/IntroGate';
+import { useEffect } from 'react';
+import { BrowserRouter } from 'react-router-dom';
+import { ConsentBanner } from '../components/consent/ConsentBanner';
+import { IntroProvider } from '../components/intro/IntroContext';
+import { ConsentProvider } from '../context/ConsentContext';
 import { ContentProvider } from '../context/ContentContext';
 import { ThemeProvider } from '../hooks/useTheme';
+import { LanguageProvider } from '../i18n/useLanguage';
+import { applyInternalTrafficParam, initAnalyticsListeners } from '../lib/analytics';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Layout } from './Layout';
 import { AppRoutes } from './routes';
 
 function AppShell() {
-  const { isActive } = useIntro();
+  useEffect(() => {
+    applyInternalTrafficParam();
+    return initAnalyticsListeners();
+  }, []);
 
   return (
     <>
-      <div id="app-shell" inert={isActive ? true : undefined}>
+      <div id="app-shell">
         <Layout>
           <AppRoutes />
         </Layout>
       </div>
-      <IntroGate />
+      <ConsentBanner />
     </>
   );
 }
@@ -27,17 +33,18 @@ export default function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider>
-        <MotionConfig reducedMotion="user">
+        <ConsentProvider>
           <ContentProvider>
             <IntroProvider>
-              <HashRouter>
-                <AppShell />
-              </HashRouter>
+              <BrowserRouter>
+                <LanguageProvider>
+                  <AppShell />
+                </LanguageProvider>
+              </BrowserRouter>
             </IntroProvider>
           </ContentProvider>
-        </MotionConfig>
+        </ConsentProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );
 }
-

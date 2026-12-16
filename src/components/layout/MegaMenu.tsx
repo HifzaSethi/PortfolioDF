@@ -1,6 +1,9 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { PRACTICES, STUDIO_PRACTICE_SUMMARY } from '../../data/practices';
+import { useLocalizedData } from '../../i18n/data.ar';
+import { useLanguage, useT } from '../../i18n/useLanguage';
+import { DfPattern } from '../brand/DfPattern';
+import { TridiMark } from '../brand/TridiMark';
 
 interface MegaMenuProps {
   isOpen: boolean;
@@ -8,95 +11,110 @@ interface MegaMenuProps {
 }
 
 export function MegaMenu({ isOpen, onClose }: MegaMenuProps) {
+  const { localePath } = useLanguage();
+  const { practices, studioSummary } = useLocalizedData();
+  const t = useT();
+
   if (!isOpen) return null;
 
-  const core = PRACTICES.find((p) => p.isCore);
-  const actions = PRACTICES.filter((p) => !p.isCore);
+  const core = practices.find((p) => p.isCore);
+  const actions = practices.filter((p) => !p.isCore);
 
   return (
     <div
       id="services-megamenu"
       role="region"
-      aria-label="Services submenu"
-      className="absolute left-0 right-0 top-full z-[var(--z-megamenu)] border-b border-[var(--border-strong)] bg-[var(--bg-page)] text-[var(--text-primary)] shadow-2xl"
+      aria-label={t.nav.servicesSubmenuAriaLabel}
+      className="absolute top-full start-1/2 ltr:-translate-x-1/2 rtl:translate-x-1/2 z-[var(--z-megamenu)] w-[min(calc(100vw-2rem),1160px)] pt-3"
     >
-      <div className="mx-auto grid max-w-[var(--container-max)] gap-8 px-5 py-8 sm:px-8 lg:grid-cols-12 lg:px-10">
-        {/* Core Practice */}
-        {core && (
-          <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[var(--border-subtle)] pb-6 lg:pb-0 lg:pr-8 flex flex-col justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                {core.roleLabel}
-              </p>
+      <div
+        data-lenis-prevent
+        className="max-h-[calc(100dvh-110px)] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--border-strong)] bg-[var(--bg-page)] text-[var(--text-primary)] shadow-[0_28px_72px_rgba(1,1,2,0.52)]"
+      >
+        <div className="grid gap-8 px-6 py-7 lg:grid-cols-12 lg:px-8">
+          {/* Core Practice */}
+          {core && (
+            <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-e border-[var(--border-subtle)] pb-6 lg:pb-0 lg:pe-8 flex flex-col justify-between">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+                  {core.roleLabel}
+                </p>
+                <Link
+                  to={localePath(core.path)}
+                  onClick={onClose}
+                  className="mt-2 inline-flex min-h-[44px] items-center gap-2 text-2xl font-extrabold tracking-tight hover:text-[var(--link-accent)] transition-colors"
+                >
+                  <span>{core.name}</span>
+                  <ArrowUpRight aria-hidden="true" className="h-5 w-5 rtl:-scale-x-100" />
+                </Link>
+                <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
+                  {core.summary}
+                </p>
+              </div>
+              <div className="mt-6 pt-4 border-t border-[var(--border-subtle)]">
+                <Link
+                  to={localePath('/services')}
+                  onClick={onClose}
+                  className="df-link-sweep inline-flex min-h-[44px] items-center text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-primary)] hover:text-[var(--link-accent)]"
+                >
+                  {t.nav.viewAllPractices}
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {/* Four Action Practices — Clean hairline editorial grid */}
+          <div className="lg:col-span-5 grid gap-x-6 gap-y-5 sm:grid-cols-2 content-start">
+            {actions.map((practice, idx) => (
               <Link
-                to={core.path}
+                key={practice.id}
+                to={localePath(practice.path)}
                 onClick={onClose}
-                className="mt-2 inline-flex min-h-[44px] items-center gap-2 text-2xl font-extrabold tracking-tight hover:text-[var(--link-accent)] transition-colors"
+                className="group block border-t border-[var(--border-strong)] pt-3.5 transition-colors hover:border-[var(--link-accent)]"
               >
-                <span>{core.name}</span>
-                <ArrowUpRight aria-hidden="true" className="h-5 w-5" />
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
+                  <span className="tabular-nums">0{idx + 2} · {practice.roleLabel}</span>
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 opacity-60 transition-transform group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--link-accent)] rtl:-scale-x-100"
+                  />
+                </div>
+                <p className="mt-1.5 text-base font-extrabold text-[var(--text-primary)] group-hover:text-[var(--link-accent)]">
+                  {practice.name}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+                  {practice.tagline}
+                </p>
               </Link>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
-                {core.summary}
+            ))}
+          </div>
+
+          {/* DF. Studio Creative Arm — Structured Dark Anchor */}
+          <div className="lg:col-span-3 relative overflow-hidden df-mesh rounded-[var(--radius-lg)] border border-[var(--border-dark)] p-5 flex flex-col justify-between text-[var(--white)]">
+            <DfPattern tone="dark" opacity={0.055} />
+            <div className="relative z-10 space-y-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+                  {studioSummary.roleLabel}
+                </p>
+                <TridiMark size={22} tone="dark" className="opacity-80 shrink-0" />
+              </div>
+              <Link
+                to={localePath(studioSummary.path)}
+                onClick={onClose}
+                className="inline-flex min-h-[44px] items-center gap-2 text-xl font-extrabold text-[var(--white)] hover:text-[var(--pink)] transition-colors"
+              >
+                <span>{studioSummary.name}</span>
+                <ArrowUpRight aria-hidden="true" className="h-4 w-4 rtl:-scale-x-100" />
+              </Link>
+              <p className="text-xs leading-relaxed text-[var(--on-dark-muted)]">
+                {studioSummary.summary}
               </p>
             </div>
-            <div className="mt-6 pt-4 border-t border-[var(--border-subtle)]">
-              <Link
-                to="/services"
-                onClick={onClose}
-                className="df-link-sweep inline-flex min-h-[44px] items-center text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-primary)] hover:text-[var(--link-accent)]"
-              >
-                View All Practices Overview
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* Four Action Practices */}
-        <div className="lg:col-span-5 grid gap-4 sm:grid-cols-2">
-          {actions.map((practice) => (
-            <Link
-              key={practice.id}
-              to={practice.path}
-              onClick={onClose}
-              data-spotlight=""
-              className="group block df-card-surface df-interactive p-4 hover:border-[var(--link-accent)]"
-            >
-              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                {practice.roleLabel}
-              </p>
-              <p className="mt-1 flex items-center justify-between text-base font-bold group-hover:text-[var(--link-accent)]">
-                <span>{practice.name}</span>
-                <ArrowUpRight aria-hidden="true" className="h-4 w-4 opacity-60 group-hover:opacity-100 group-focus-visible:opacity-100" />
-              </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-                {practice.tagline}
-              </p>
-            </Link>
-          ))}
-        </div>
-
-        {/* DF. Studio Creative Arm */}
-        <div className="lg:col-span-3 df-card-surface df-panel-hairline df-accent-top-rim p-5 flex flex-col justify-between">
-          <div className="relative z-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-              {STUDIO_PRACTICE_SUMMARY.roleLabel}
-            </p>
-            <Link
-              to={STUDIO_PRACTICE_SUMMARY.path}
-              onClick={onClose}
-              className="mt-2 inline-flex min-h-[44px] items-center gap-2 text-xl font-extrabold text-[var(--text-primary)] hover:text-[var(--link-accent)] transition-colors"
-            >
-              <span>{STUDIO_PRACTICE_SUMMARY.name}</span>
-              <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-            </Link>
-            <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">
-              {STUDIO_PRACTICE_SUMMARY.summary}
+            <p className="relative z-10 mt-5 border-t border-[var(--border-dark)] pt-3 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--white)]">
+              {studioSummary.tagline}
             </p>
           </div>
-          <p className="relative z-10 mt-5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
-            {STUDIO_PRACTICE_SUMMARY.tagline}
-          </p>
         </div>
       </div>
     </div>

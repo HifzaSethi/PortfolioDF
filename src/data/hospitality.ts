@@ -2,7 +2,7 @@ import type { HospitalityDimension, HospitalityTouchpoint } from '../types/conte
 
 export const HOSPITALITY_COPY = {
   tagline: 'Built for hospitality performance.',
-  lead: 'Hospitality is one of the most complex digital ecosystems. Performance is influenced by far more than media spend alone: pricing, demand trends, distribution channels, search visibility, guest experience, review sentiment, seasonality, market conditions, brand strength, and competitive activity all shape commercial performance. DF. understands how these elements work together because hospitality is not just another industry vertical. It is one of our core areas of expertise.',
+  lead: 'Hospitality performance depends on more than media spend: pricing, demand, distribution, search visibility, guest sentiment, and seasonality all interact. Hospitality is not another vertical for DF. — it is one of our core areas of expertise.',
   whoWeServe: [
     'Hotels',
     'Resorts',
@@ -12,12 +12,12 @@ export const HOSPITALITY_COPY = {
     'Travel brands',
   ],
   ecosystemMessage:
-    'Each channel generates valuable data and contributes to commercial performance. DF. connects these signals into a single performance framework.',
+    'Every channel generates commercial signal. DF. connects them into one decision framework.',
   dimensionsCaption:
-    'Because bookings are not driven by a single channel. They are influenced by the entire hospitality ecosystem.',
-  whyChooseLead: 'DF. combines digital performance expertise with hospitality commercial understanding.',
+    'Bookings are rarely driven by a single channel. They reflect the entire hospitality ecosystem.',
+  whyChooseLead: 'DF. pairs digital performance mastery with commercial hospitality acumen.',
   whyChooseClosing:
-    'This allows us to move beyond channel management and help hospitality brands make smarter commercial decisions.',
+    'Moving beyond channel management so hospitality brands make sharper commercial decisions.',
   equationParts: [
     'Demand',
     'Visibility',
@@ -32,19 +32,19 @@ export const HOSPITALITY_DIMENSIONS: HospitalityDimension[] = [
   {
     id: 'demand',
     title: 'DEMAND',
-    summary: 'Understanding traveler intent and market shifts before setting media bids.',
+    summary: 'Reading traveller intent and market shifts before setting media bids.',
     metrics: [
       'Destination search demand',
       'Market trends',
-      'Traveler intent',
-      'Source market behavior',
+      'Traveller intent',
+      'Source market behaviour',
       'Competitor activity',
     ],
   },
   {
     id: 'distribution',
     title: 'DISTRIBUTION',
-    summary: 'Balancing direct booking growth against third-party reach and acquisition cost.',
+    summary: 'Balancing direct booking share against third-party reach and cost of sale.',
     metrics: [
       'Direct bookings',
       'OTA contribution',
@@ -56,7 +56,7 @@ export const HOSPITALITY_DIMENSIONS: HospitalityDimension[] = [
   {
     id: 'commercial',
     title: 'COMMERCIAL',
-    summary: 'Measuring every digital action by the property commercial metrics that matter.',
+    summary: 'Measuring every digital lever against core property commercial KPIs.',
     metrics: [
       'Occupancy',
       'ADR',
@@ -69,7 +69,7 @@ export const HOSPITALITY_DIMENSIONS: HospitalityDimension[] = [
   {
     id: 'experience',
     title: 'CUSTOMER EXPERIENCE',
-    summary: 'Turning pre-stay impression, booking ease, and post-stay sentiment into repeat demand.',
+    summary: 'Turning pre-stay impression, booking ease, and guest reviews into repeat demand.',
     metrics: [
       'Guest reviews',
       'Reputation signals',
@@ -97,7 +97,7 @@ export const HOSPITALITY_TOUCHPOINTS: HospitalityTouchpoint[] = [
     id: 'crm-loyalty',
     name: 'CRM & Loyalty Platforms',
     dimension: 'experience',
-    contribution: 'Guest segmentation, repeat stays, retention programs, and lifetime value growth.',
+    contribution: 'Guest segmentation, repeat stays, retention programmes, and lifetime value growth.',
   },
   {
     id: 'google-hotel-ads',
@@ -121,13 +121,13 @@ export const HOSPITALITY_TOUCHPOINTS: HospitalityTouchpoint[] = [
     id: 'metasearch',
     name: 'Metasearch Platforms',
     dimension: 'distribution',
-    contribution: 'Competitive rate visibility at the booking decision stage while lowering distribution costs.',
+    contribution: 'Competitive rate visibility at the booking stage while lowering distribution costs.',
   },
   {
     id: 'search-engines',
     name: 'Search Engines',
     dimension: 'demand',
-    contribution: 'Destination search demand, organic visibility, and traveler intent capture.',
+    contribution: 'Destination search demand, organic visibility, and traveller intent capture.',
   },
   {
     id: 'ai-assistants-agents',
@@ -145,7 +145,7 @@ export const HOSPITALITY_TOUCHPOINTS: HospitalityTouchpoint[] = [
     id: 'content-visual-assets',
     name: 'Content & Visual Assets',
     dimension: 'experience',
-    contribution: 'Property, room, and F&B imagery plus listing copy that shapes conversion before arrival.',
+    contribution: 'Property, room, and F&B imagery plus listing copy shaping pre-arrival conversion.',
   },
   {
     id: 'email-marketing',
@@ -177,6 +177,6 @@ export const HOSPITALITY_OUTCOMES: string[] = [
   'Strengthen Brand Visibility',
   'Increase Guest Acquisition',
   'Improve Marketing Efficiency',
-  'Maximize Revenue Contribution',
+  'Maximise Revenue Contribution',
   'Be Found and Booked Through AI',
 ];

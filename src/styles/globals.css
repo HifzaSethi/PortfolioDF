@@ -8,7 +8,15 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+  }
+
+  html[dir='rtl'] {
+    font-family: var(--font-arabic);
+  }
+
+  html[dir='rtl'] :is(h1, h2, h3, h4, p, span, a, button, label, dt, dd, li, input, textarea, select) {
+    letter-spacing: 0 !important;
+    text-transform: none !important;
   }
 
   body {
@@ -19,10 +27,8 @@
     font-weight: 400;
     line-height: 1.65;
     overflow-x: clip;
-    transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
   }
 
-  /* Smooth theme transition across surfaces and interactive controls */
   header,
   footer,
   section,
@@ -38,7 +44,6 @@
     transition-timing-function: var(--ease-out);
   }
 
-  /* Accessible focus ring (Day #0057FF / Night #C992FF) */
   :focus-visible {
     outline: 2px solid var(--focus-color);
     outline-offset: 3px;
@@ -49,8 +54,8 @@
   }
 
   ::selection {
-    background-color: var(--text-primary);
-    color: var(--bg-page);
+    background-color: var(--pink);
+    color: var(--black);
   }
 
   a:not([class]) {
@@ -71,6 +76,20 @@
   h1, h2, h3, h4 {
     text-wrap: balance;
   }
+
+  .df-accent-serif {
+    font-family: var(--font-display);
+    font-style: normal;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  html[dir='rtl'] .df-accent-serif {
+    font-family: var(--font-arabic);
+    font-style: normal;
+    font-weight: 800;
+    letter-spacing: 0 !important;
+  }
 }
 
 /* Smooth circular View Transition sweep from the theme toggle origin */
@@ -82,7 +101,7 @@
 
 ::view-transition-new(root) {
   z-index: 9999;
-  animation: df-theme-reveal 560ms var(--ease-cinematic) both;
+  animation: df-theme-reveal 580ms var(--ease-cinematic) both;
 }
 
 @keyframes df-theme-reveal {
@@ -92,6 +111,28 @@
   to {
     clip-path: circle(var(--theme-vt-r, 150vmax) at var(--theme-vt-x, 86vw) var(--theme-vt-y, 36px));
   }
+}
+
+.df-theme-crossfade,
+.df-theme-crossfade body,
+.df-theme-crossfade * {
+  transition-property: background-color, border-color, color !important;
+  transition-duration: 250ms !important;
+  transition-timing-function: ease-out !important;
+}
+
+.df-theme-icon-wrap {
+  display: inline-flex;
+  perspective: 320px;
+}
+
+.df-theme-icon {
+  transform-style: preserve-3d;
+  transition: transform 420ms var(--ease-out);
+}
+
+.df-theme-icon-wrap[data-flipped='true'] .df-theme-icon {
+  transform: rotateY(180deg) scale(0.9);
 }
 
 @property --angle {
@@ -106,126 +147,70 @@
     z-index: 1;
   }
 
-  /* Pre-paint intro cover tracks active theme so Day mode never flashes black */
-  html[data-intro='pending'] body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: var(--bg-page);
-    z-index: 190;
-  }
-
-  /* Transparent page wrapper allows background ambient & cursor effects to breathe behind content */
   .df-surface-page {
     background-color: transparent;
   }
 
-  /* Fixed architectural ambient lighting behind page sections */
-  [data-theme="day"] body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-image:
-      radial-gradient(ellipse 68% 54% at 12% 0%, rgba(255, 255, 255, 0.72) 0%, transparent 62%),
-      radial-gradient(ellipse 60% 50% at 88% 96%, rgba(0, 87, 255, 0.055) 0%, transparent 64%),
-      radial-gradient(ellipse 52% 44% at 10% 92%, rgba(179, 79, 255, 0.05) 0%, transparent 64%);
-  }
-
-  [data-theme="night"] body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-image:
-      radial-gradient(ellipse 66% 54% at 12% 96%, rgba(179, 79, 255, 0.11) 0%, transparent 62%),
-      radial-gradient(ellipse 64% 52% at 90% 94%, rgba(0, 87, 255, 0.12) 0%, transparent 62%),
-      radial-gradient(ellipse 54% 40% at 50% 0%, rgba(179, 79, 255, 0.05) 0%, transparent 64%);
-  }
-
-  /* Dark-centre architectural mesh (Near-Black #010102 with subtle Purple & Electric Blue rim light) */
-  .df-mesh-dark {
+  /* Intentional Dark-Centre Gradient Focal Mesh: #010102 base with Violet #B34FFF -> Magenta #E23389 focal accents */
+  .df-mesh {
     position: relative;
-    background-color: var(--near-black);
+    background-color: var(--black);
     background-image:
-      radial-gradient(ellipse 66% 52% at 10% 98%, rgba(179, 79, 255, 0.14) 0%, transparent 62%),
-      radial-gradient(ellipse 62% 50% at 90% 96%, rgba(0, 87, 255, 0.15) 0%, transparent 62%),
-      radial-gradient(ellipse 52% 38% at 50% 42%, rgba(5, 6, 9, 0.78) 0%, transparent 74%);
+      radial-gradient(ellipse 56% 50% at 50% 48%, rgba(1, 1, 2, 0.96) 0%, rgba(1, 1, 2, 0.72) 56%, transparent 82%),
+      radial-gradient(ellipse 58% 48% at 10% 96%, rgba(179, 79, 255, 0.2) 0%, transparent 62%),
+      radial-gradient(ellipse 54% 46% at 92% 94%, rgba(226, 51, 137, 0.17) 0%, transparent 62%),
+      radial-gradient(ellipse 46% 40% at 90% 6%, rgba(0, 87, 255, 0.14) 0%, transparent 58%);
     border-top: 1px solid var(--border-dark);
-    color: var(--off-white);
+    color: var(--white);
   }
 
-  .df-mesh-dark::after {
+  .df-mesh::after {
     content: '';
     position: absolute;
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    opacity: 0.035;
+    opacity: 0.024;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  /* Day Hero Ambient Mesh (Off-White #F4F1EA with subtle Electric Blue & Purple horizon mist) */
+  /* Day Variant Architectural Mesh (#F4F1EA Off-white base with subtle focal balance) */
   .df-mesh-day {
     position: relative;
-    background-color: var(--bg-page);
+    background-color: var(--white);
     background-image:
-      radial-gradient(ellipse 60% 52% at 82% 20%, rgba(255, 255, 255, 0.85) 0%, transparent 68%),
-      radial-gradient(ellipse 54% 48% at 88% 92%, rgba(0, 87, 255, 0.06) 0%, transparent 68%),
-      radial-gradient(ellipse 50% 44% at 10% 94%, rgba(179, 79, 255, 0.055) 0%, transparent 68%);
+      radial-gradient(ellipse 58% 50% at 50% 48%, rgba(244, 241, 234, 0.94) 0%, transparent 74%),
+      radial-gradient(ellipse 52% 44% at 8% 96%, rgba(179, 79, 255, 0.07) 0%, transparent 64%),
+      radial-gradient(ellipse 48% 42% at 92% 94%, rgba(226, 51, 137, 0.055) 0%, transparent 64%),
+      radial-gradient(ellipse 46% 40% at 90% 6%, rgba(0, 87, 255, 0.055) 0%, transparent 64%);
     border-bottom: 1px solid var(--border-subtle);
-    color: var(--text-primary);
+    color: var(--black);
   }
 
-  /* Night Surface Elevated Band */
   [data-theme="night"] .df-night-mesh-subtle {
     background-image:
-      radial-gradient(ellipse 60% 50% at 8% 100%, rgba(179, 79, 255, 0.08) 0%, transparent 66%),
-      radial-gradient(ellipse 58% 50% at 92% 100%, rgba(0, 87, 255, 0.085) 0%, transparent 66%);
+      radial-gradient(ellipse 54% 46% at 8% 100%, rgba(179, 79, 255, 0.08) 0%, transparent 64%),
+      radial-gradient(ellipse 50% 44% at 92% 100%, rgba(0, 87, 255, 0.07) 0%, transparent 64%);
   }
 
-  /* Deeper architectural mesh for Hospitality */
-  .df-mesh-hospitality {
-    position: relative;
-    background-color: var(--near-black);
-    background-image:
-      radial-gradient(ellipse 68% 56% at 10% 100%, rgba(179, 79, 255, 0.15) 0%, transparent 64%),
-      radial-gradient(ellipse 66% 54% at 92% 96%, rgba(0, 87, 255, 0.16) 0%, transparent 62%),
-      radial-gradient(ellipse 48% 36% at 50% 42%, rgba(5, 6, 9, 0.8) 0%, transparent 72%);
-    border-top: 1px solid var(--border-dark);
-    color: var(--off-white);
-  }
-
-  .df-mesh-hospitality::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    opacity: 0.04;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  /* Official Digital Field Purple-to-Blue Gradient Surface (always pairs with Off-White #F4F1EA ink) */
+  /* Intentional Accent Surface (Violet #B34FFF to Magenta #E23389, paired with #F4F1EA ink) */
   .df-gradient-accent {
-    background-image: linear-gradient(122deg, #9634EB 0%, #4E49FA 52%, #0057FF 100%);
+    background-image: linear-gradient(122deg, #7D2AE8 0%, var(--purple) 48%, var(--pink) 100%);
   }
 
-  /* Headline accent gradient text — calibrated per theme for >4.5:1 contrast */
+  /* Headline accent gradient text — calibrated per theme */
   .df-gradient-text {
-    background-image: linear-gradient(112deg, #892CE0 0%, #4E49FA 50%, #0057FF 100%);
+    background-image: linear-gradient(112deg, var(--purple) 0%, var(--pink) 56%, var(--blue) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   [data-theme="night"] .df-gradient-text {
-    background-image: linear-gradient(112deg, #D598FF 0%, #8FA8FF 52%, #3D8BFF 100%);
+    background-image: linear-gradient(112deg, var(--purple) 0%, var(--pink) 56%, var(--blue-hi) 100%);
   }
 
-  /* Forward-leaning display slant */
+  /* Forward-leaning display slant — Latin only */
   .df-slant-display {
     display: inline-block;
     transform: skewX(var(--slant));
@@ -240,95 +225,73 @@
     transform: skewX(var(--slant-unskew));
   }
 
-  /* Glassmorphism on dark bands & Night cards */
+  html[dir='rtl'] .df-slant-display,
+  html[dir='rtl'] .df-slant-block,
+  html[dir='rtl'] .df-unslant,
+  html[dir='rtl'] .df-silo-tile {
+    transform: none !important;
+  }
+
+  /* Crisp Solid Elevated Surfaces with 1px Hairline Borders (Zero uniform frosted glass clutter) */
   .df-glass-dark {
-    background-color: var(--dark-glass);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background-color: var(--dark-card);
     border: 1px solid var(--border-dark);
-    border-radius: 12px;
+    border-radius: var(--radius-panel);
   }
 
   [data-theme="night"] .df-card-surface {
-    background-color: color-mix(in srgb, var(--bg-elevated) 86%, transparent);
-    background-image: linear-gradient(180deg, rgba(243, 244, 246, 0.055), rgba(11, 13, 18, 0.45));
-    box-shadow: inset 0 1px 0 rgba(243, 244, 246, 0.08), var(--shadow-subtle);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--border-strong);
-    border-radius: 12px;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-panel);
   }
 
   [data-theme="day"] .df-card-surface {
-    background-color: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-subtle);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background-color: var(--bg-elevated);
     border: 1px solid var(--border-subtle);
-    border-radius: 12px;
+    border-radius: var(--radius-panel);
   }
 
-  /* Crisp hairline option on major feature panels */
   [data-theme="night"] .df-panel-hairline {
-    border-color: rgba(226, 231, 239, 0.28);
+    border-color: rgba(244, 241, 234, 0.16);
   }
 
-  /* Architectural L-Shape, T-Shape, and Top-Rim Emphasis Framing */
+  /* Architectural Hairline Framing */
   .df-frame-l {
     position: relative;
-    border-left: 3px solid var(--accent);
-    border-bottom: 3px solid var(--border-strong);
+    border: 1px solid var(--border-subtle);
   }
 
   .df-frame-t {
     position: relative;
-    border-top: 2px solid var(--border-strong);
+    border-top: 1px solid var(--border-strong);
   }
 
   .df-frame-t:not(.df-ambient):not(.df-interactive):not(.df-tilt-border)::before {
     content: '';
     position: absolute;
-    top: -2px;
-    left: 0;
-    width: 72px;
-    height: 3px;
-    background-image: linear-gradient(90deg, var(--text-primary), var(--accent));
+    top: -1px;
+    inset-inline-start: 0;
+    width: 64px;
+    height: 2px;
+    background-image: linear-gradient(90deg, var(--purple), var(--pink));
   }
 
-  [data-theme="day"] .df-card-surface.df-frame-t {
-    background-image: linear-gradient(90deg, #892CE0, #0057FF);
-    background-size: 72px 3px;
+  [data-theme="day"] .df-card-surface.df-frame-t,
+  [data-theme="night"] .df-card-surface.df-frame-t {
+    background-image: linear-gradient(90deg, var(--purple), var(--pink));
+    background-size: 64px 2px;
     background-position: 0 0;
     background-repeat: no-repeat;
   }
 
-  [data-theme="night"] .df-card-surface.df-frame-t {
-    background-image:
-      linear-gradient(90deg, #B34FFF, #0057FF),
-      linear-gradient(180deg, rgba(244, 241, 234, 0.055), rgba(5, 6, 9, 0.45));
-    background-size: 72px 3px, 100% 100%;
-    background-position: 0 0, 0 0;
-    background-repeat: no-repeat, no-repeat;
-  }
-
-  /* 2px top accent rim */
-  [data-theme="day"] .df-accent-top-rim {
-    background-image: linear-gradient(90deg, #892CE0, #0057FF 68%, rgba(11, 12, 15, 0.24));
+  [data-theme="day"] .df-accent-top-rim,
+  [data-theme="night"] .df-accent-top-rim {
+    background-image: linear-gradient(90deg, var(--purple), var(--pink) 68%, var(--blue));
     background-size: 100% 2px;
     background-position: 0 0;
     background-repeat: no-repeat;
   }
 
-  [data-theme="night"] .df-accent-top-rim {
-    background-image:
-      linear-gradient(90deg, #B34FFF, #0057FF 68%, rgba(179, 79, 255, 0.35)),
-      linear-gradient(180deg, rgba(244, 241, 234, 0.06), rgba(5, 6, 9, 0.45));
-    background-size: 100% 2px, 100% 100%;
-    background-position: 0 0, 0 0;
-    background-repeat: no-repeat, no-repeat;
-  }
-
-  /* Stretched link utility */
   .df-stretched-link {
     position: static;
   }
@@ -340,7 +303,6 @@
     z-index: 3;
   }
 
-  /* Slanted link underline sweep */
   .df-link-sweep {
     position: relative;
     display: inline-block;
@@ -361,8 +323,7 @@
   .df-link-sweep::after {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
+    inset-inline: 0;
     bottom: -2px;
     height: 2px;
     background-color: var(--link-accent);
@@ -376,9 +337,18 @@
     transform: scaleX(1) skewX(var(--slant));
   }
 
+  html[dir='rtl'] .df-link-sweep::after {
+    transform: scaleX(0);
+    transform-origin: right center;
+  }
+
+  html[dir='rtl'] .df-link-sweep:hover::after,
+  html[dir='rtl'] .df-link-sweep:focus-visible::after {
+    transform: scaleX(1);
+  }
+
   /* ============================================================================
-     LOGO METALLIC LIGHT SHINE (Initial mount + pointer hover/focus re-trigger)
-     Uses CSS mask clipped strictly to official SVG artwork silhouettes
+     LOGO LIGHT SHINE (Initial load + hover/focus; CSS mask clipped to logo SVG)
      ============================================================================ */
   @keyframes df-logo-shine-sweep {
     0% {
@@ -408,12 +378,12 @@
     inset: 0;
     pointer-events: none;
     background-image: linear-gradient(
-      110deg,
-      transparent 24%,
-      rgba(179, 79, 255, 0.45) 38%,
+      112deg,
+      transparent 26%,
+      rgba(255, 255, 255, 0.35) 39%,
       rgba(255, 255, 255, 0.96) 50%,
-      rgba(0, 87, 255, 0.48) 62%,
-      transparent 76%
+      rgba(255, 255, 255, 0.35) 61%,
+      transparent 74%
     );
     background-size: 240% 100%;
     background-repeat: no-repeat;
@@ -429,18 +399,10 @@
   }
 
   .df-logo-shine.is-shining {
-    animation: df-logo-shine-sweep 1.25s var(--ease-out) 1;
+    animation: df-logo-shine-sweep 900ms var(--ease-out) 1;
   }
 
   [data-theme="night"] .df-logo-shine {
-    background-image: linear-gradient(
-      110deg,
-      transparent 24%,
-      rgba(179, 79, 255, 0.56) 38%,
-      rgba(255, 255, 255, 0.96) 50%,
-      rgba(0, 87, 255, 0.56) 62%,
-      transparent 76%
-    );
     mix-blend-mode: normal;
   }
 
@@ -476,10 +438,10 @@
   }
 
   [data-theme="night"] .df-interactive::before {
-    background: linear-gradient(125deg, #B34FFF, #5C92FF, #B34FFF);
+    background: linear-gradient(125deg, var(--purple-soft), var(--blue-hi), var(--purple));
   }
 
-  .df-interactive[data-spotlight]:not(.df-mesh-dark):not(.df-mesh-hospitality)::after {
+  .df-interactive[data-spotlight]:not(.df-mesh)::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -489,18 +451,18 @@
     opacity: 0;
     background: radial-gradient(
       260px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(179, 79, 255, 0.085),
-      rgba(0, 87, 255, 0.05) 48%,
+      rgba(179, 79, 255, 0.075),
+      rgba(0, 87, 255, 0.045) 48%,
       transparent 74%
     );
     transition: opacity var(--dur-out) var(--ease-out);
   }
 
-  [data-theme="night"] .df-interactive[data-spotlight]:not(.df-mesh-dark):not(.df-mesh-hospitality)::after {
+  [data-theme="night"] .df-interactive[data-spotlight]:not(.df-mesh)::after {
     background: radial-gradient(
       260px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(179, 79, 255, 0.14),
-      rgba(0, 87, 255, 0.09) 48%,
+      rgba(179, 79, 255, 0.12),
+      rgba(0, 87, 255, 0.08) 48%,
       transparent 74%
     );
   }
@@ -552,8 +514,8 @@
     opacity: 0;
     background: radial-gradient(
       260px circle at var(--gx, 50%) var(--gy, 50%),
-      rgba(179, 79, 255, 0.12),
-      rgba(0, 87, 255, 0.08) 45%,
+      rgba(179, 79, 255, 0.1),
+      rgba(0, 87, 255, 0.07) 45%,
       transparent 72%
     );
     transition: opacity var(--dur-out) var(--ease-out);
@@ -562,8 +524,8 @@
   [data-theme="night"] .df-tilt-glare {
     background: radial-gradient(
       260px circle at var(--gx, 50%) var(--gy, 50%),
-      rgba(179, 79, 255, 0.18),
-      rgba(0, 87, 255, 0.11) 45%,
+      rgba(179, 79, 255, 0.14),
+      rgba(0, 87, 255, 0.09) 45%,
       transparent 72%
     );
   }
@@ -576,10 +538,10 @@
     border-radius: inherit;
     background: conic-gradient(
       from var(--angle, 0deg),
-      rgba(137, 44, 224, 0.72),
-      rgba(11, 12, 15, 0.3),
-      rgba(0, 87, 255, 0.72),
-      rgba(137, 44, 224, 0.72)
+      rgba(179, 79, 255, 0.68),
+      rgba(1, 1, 2, 0.25),
+      rgba(0, 87, 255, 0.68),
+      rgba(179, 79, 255, 0.68)
     );
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -594,10 +556,10 @@
   [data-theme="night"] .df-tilt-border::before {
     background: conic-gradient(
       from var(--angle, 0deg),
-      rgba(179, 79, 255, 0.85),
+      rgba(179, 79, 255, 0.78),
       rgba(226, 51, 137, 0.35),
-      rgba(0, 87, 255, 0.82),
-      rgba(179, 79, 255, 0.85)
+      rgba(0, 87, 255, 0.75),
+      rgba(179, 79, 255, 0.78)
     );
   }
 
@@ -614,7 +576,7 @@
       opacity: 0.85;
     }
 
-    .df-interactive[data-spotlight]:not(.df-mesh-dark):not(.df-mesh-hospitality):hover::after {
+    .df-interactive[data-spotlight]:not(.df-mesh):hover::after {
       opacity: 1;
     }
 
@@ -672,7 +634,7 @@
     }
   }
 
-  /* Primary / Secondary Buttons & Slanted Chips — crisp tactile lift + sheen sweep */
+  /* Primary & Secondary Buttons */
   @keyframes df-sheen-once {
     from {
       translate: -150% 0;
@@ -690,6 +652,13 @@
     overflow: hidden;
   }
 
+  .df-btn-primary {
+    transform: perspective(700px) rotateX(var(--btn-rx, 0deg)) rotateY(var(--btn-ry, 0deg));
+    transition-property: transform, translate, scale, box-shadow, border-color, background-color, color;
+    transition-duration: 180ms, var(--dur-out), var(--dur-micro), var(--dur-out), var(--dur-out), 240ms, 240ms;
+    transition-timing-function: var(--ease-out);
+  }
+
   .df-btn-primary::after {
     content: '';
     position: absolute;
@@ -702,7 +671,7 @@
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(255, 255, 255, 0.34) 50%,
+      rgba(255, 255, 255, 0.42) 50%,
       transparent 100%
     );
   }
@@ -729,7 +698,7 @@
     background: linear-gradient(
       112deg,
       rgba(179, 79, 255, 0.16),
-      rgba(0, 87, 255, 0.16)
+      rgba(0, 87, 255, 0.15)
     );
   }
 
@@ -745,8 +714,9 @@
 
     .df-btn-primary:active,
     .df-btn-secondary:active {
-      translate: 0 0;
-      scale: 0.985;
+      translate: 0 2px;
+      scale: 0.99;
+      box-shadow: 0 2px 8px rgba(1, 1, 2, 0.35);
     }
 
     .df-btn-primary:hover::after {
@@ -763,6 +733,16 @@
     .df-btn-secondary:hover .df-btn-arrow {
       translate: 3px 0;
     }
+
+    html[dir='rtl'] .df-btn-primary:hover .df-btn-arrow,
+    html[dir='rtl'] .df-btn-secondary:hover .df-btn-arrow {
+      translate: -3px 0;
+    }
+  }
+
+  html[dir='rtl'] .df-btn-secondary::after,
+  html[dir='rtl'] .df-chip-wipe::after {
+    transform-origin: right center;
   }
 
   .df-chip-wipe[aria-pressed='true']::before,
@@ -810,26 +790,25 @@
   .df-row::before {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
+    inset-inline: 0;
     bottom: 0;
     height: 1px;
     pointer-events: none;
     z-index: 2;
-    background: linear-gradient(90deg, #892CE0, #0057FF);
+    background: linear-gradient(90deg, var(--purple), var(--pink));
     transform: scaleX(0);
     transform-origin: left center;
     transition: transform var(--dur-hover-out) var(--ease-out);
   }
 
   [data-theme="night"] .df-row::before {
-    background: linear-gradient(90deg, #B34FFF, #0057FF);
+    background: linear-gradient(90deg, var(--purple), var(--pink));
   }
 
   .df-row-num,
   .df-row-title,
   .df-row-arrow {
-    transition-property: color, text-shadow, translate;
+    transition-property: color, translate;
     transition-duration: var(--dur-hover-in);
     transition-timing-function: var(--ease-out);
   }
@@ -849,7 +828,6 @@
   .df-row:focus-within .df-row-num,
   .df-row[data-active='true'] .df-row-num {
     color: var(--link-accent);
-    text-shadow: 0 0 12px var(--glow-silver);
   }
 
   @media (any-hover: hover) and (any-pointer: fine) {
@@ -865,7 +843,6 @@
 
     .df-row:hover .df-row-num {
       color: var(--link-accent);
-      text-shadow: 0 0 12px var(--glow-silver);
     }
 
     .df-row:hover .df-row-title,
@@ -877,9 +854,30 @@
     .df-row:focus-within .df-row-arrow {
       translate: 4px 0;
     }
+
+    html[dir='rtl'] .df-row:hover .df-row-title,
+    html[dir='rtl'] .df-row:focus-within .df-row-title,
+    html[dir='rtl'] .df-row:hover .df-row-arrow,
+    html[dir='rtl'] .df-row:focus-within .df-row-arrow {
+      translate: -4px 0;
+    }
   }
 
-  /* Informational blocks */
+  html[dir='rtl'] .df-row::after {
+    transform: scaleX(0);
+    transform-origin: right center;
+  }
+
+  html[dir='rtl'] .df-row:focus-within::after,
+  html[dir='rtl'] .df-row[data-active='true']::after,
+  html[dir='rtl'] .df-row:hover::after {
+    transform: scaleX(1);
+  }
+
+  html[dir='rtl'] .df-row::before {
+    transform-origin: right center;
+  }
+
   .df-ambient {
     position: relative;
     cursor: default;
@@ -890,30 +888,30 @@
   .df-project-plate {
     position: relative;
     overflow: hidden;
-    border-radius: 12px;
-    box-shadow: var(--shadow-subtle);
-    transition: box-shadow var(--dur-slow) var(--ease-out);
+    border-radius: var(--radius-panel);
+    border: 1px solid var(--border-subtle);
+    transition: border-color var(--dur-slow) var(--ease-out);
   }
 
   .df-project-plate-inner {
     position: relative;
     transform: rotateX(var(--plate-rx, 0deg)) rotateY(var(--plate-ry, 0deg));
     transform-style: preserve-3d;
-    transition: transform var(--dur-slow) var(--ease-out);
+    transition: transform var(--dur-base) var(--ease-out);
   }
 
   .df-project-plate[data-plate-hover='true'] .df-project-plate-inner {
-    transition-duration: var(--dur-fast);
+    transition: none;
   }
 
   .df-project-plate-img {
     transform: translate3d(var(--plate-tx, 0px), var(--plate-ty, 0px), 0) scale(var(--plate-scale, 1));
-    transition: transform var(--dur-slow) var(--ease-out);
+    transition: transform var(--dur-base) var(--ease-out);
     will-change: transform;
   }
 
   .df-project-plate[data-plate-hover='true'] .df-project-plate-img {
-    transition-duration: var(--dur-base);
+    transition: none;
   }
 
   .df-project-plate-sheen {
@@ -924,8 +922,8 @@
     opacity: 0;
     background: radial-gradient(
       280px circle at var(--plate-gx, 50%) var(--plate-gy, 50%),
-      rgba(179, 79, 255, 0.18),
-      rgba(0, 87, 255, 0.12) 44%,
+      rgba(179, 79, 255, 0.14),
+      rgba(0, 87, 255, 0.1) 44%,
       transparent 74%
     );
     transition: opacity var(--dur-base) var(--ease-out);
@@ -933,11 +931,11 @@
 
   @media (any-hover: hover) and (any-pointer: fine) {
     .df-project-plate:hover {
-      box-shadow: 0 22px 48px rgba(5, 6, 9, 0.24);
+      border-color: var(--border-strong);
     }
 
     [data-theme="night"] .df-project-plate:hover {
-      box-shadow: 0 26px 56px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(179, 79, 255, 0.30);
+      border-color: rgba(179, 79, 255, 0.36);
     }
 
     .df-project-plate[data-plate-hover='true'] .df-project-plate-sheen {
@@ -945,7 +943,6 @@
     }
   }
 
-  /* Media hover drift */
   .df-media {
     overflow: hidden;
   }
@@ -973,7 +970,6 @@
     }
   }
 
-  /* Neutral metallic input focus */
   .df-input-focus {
     transition: box-shadow var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
   }
@@ -991,7 +987,6 @@
     transition: color var(--dur-micro) var(--ease-out), translate var(--dur-micro) var(--ease-out);
   }
 
-  /* Explore CTA automated light sweep */
   @keyframes df-btn-sweep {
     0%, 72% {
       transform: translateX(-140%) skewX(var(--slant));
@@ -1131,7 +1126,7 @@
     display: inline-block;
     width: 2px;
     height: 1em;
-    margin-left: 3px;
+    margin-inline-start: 3px;
     vertical-align: -0.15em;
     background-color: var(--accent);
     animation: df-chat-caret-blink 900ms steps(2, end) infinite;
@@ -1149,23 +1144,6 @@
     animation-delay: 360ms;
   }
 
-  /* Route transition: smooth opacity + subtle 3D perspective lift settling to transform:none */
-  @keyframes df-route-enter {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, 14px, 0);
-    }
-    100% {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
-  }
-
-  .df-route-enter {
-    animation: df-route-enter 380ms var(--ease-out);
-  }
-
-  /* Subtle GPU mesh drift */
   @keyframes df-mesh-drift {
     0%, 100% {
       background-position: 0% 0%, 100% 0%, 0% 100%, 100% 100%;
@@ -1180,7 +1158,6 @@
     animation: df-mesh-drift 22s ease-in-out infinite;
   }
 
-  /* Panel crossfade */
   @keyframes df-panel-crossfade {
     from { opacity: 0.12; }
     to { opacity: 1; }
@@ -1190,7 +1167,6 @@
     animation: df-panel-crossfade var(--dur-base) var(--ease-out) both;
   }
 
-  /* Industries & Cinema animations */
   @keyframes df-stage-wipe-in {
     from {
       clip-path: polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%);
@@ -1306,9 +1282,9 @@
   .df-cinema-lightleak {
     background: radial-gradient(
       ellipse at 72% 44%,
-      rgba(179, 79, 255, 0.62) 0%,
-      rgba(0, 87, 255, 0.34) 40%,
-      rgba(226, 51, 137, 0.16) 62%,
+      rgba(179, 79, 255, 0.45) 0%,
+      rgba(0, 87, 255, 0.28) 40%,
+      rgba(226, 51, 137, 0.18) 62%,
       transparent 82%
     );
     animation: df-cinema-lightleak 270ms var(--ease-out) both;
@@ -1329,60 +1305,10 @@
     animation: df-film-grain-flicker 3.6s steps(4, end) infinite;
   }
 
-  /* Header Logo Forward Glide */
   .df-header-logo {
-    transform: translate3d(0, 0, 0) scale(1);
-    transition: transform var(--dur-base) var(--ease-out);
-    will-change: transform;
+    transform: translate3d(0, 0, 0);
   }
 
-  @media (any-hover: hover) and (any-pointer: fine) {
-    .df-header-logo-link:hover .df-header-logo {
-      transform: translate3d(4px, -1px, 0) scale(1.045);
-    }
-  }
-
-  .df-header-logo-link:focus-visible .df-header-logo {
-    transform: translate3d(4px, -1px, 0) scale(1.045);
-  }
-
-  /* Reusable BrandLogo Square Tile */
-  .df-brand-tile {
-    border: 1px solid var(--border-strong);
-    background-color: var(--bg-page);
-    color: var(--text-primary);
-    transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
-  }
-
-  @media (any-hover: hover) and (any-pointer: fine) {
-    [data-theme="day"] .df-brand-card:hover .df-brand-tile {
-      color: var(--brand-fg-day);
-      background-color: var(--brand-bg-day);
-      border-color: var(--brand-border-day);
-    }
-
-    [data-theme="night"] .df-brand-card:hover .df-brand-tile {
-      color: var(--brand-fg-night);
-      background-color: var(--brand-bg-night);
-      border-color: var(--brand-border-night);
-    }
-  }
-
-  [data-theme="day"] .df-brand-card:focus-visible .df-brand-tile,
-  [data-theme="day"] .df-brand-card:focus-within .df-brand-tile {
-    color: var(--brand-fg-day);
-    background-color: var(--brand-bg-day);
-    border-color: var(--brand-border-day);
-  }
-
-  [data-theme="night"] .df-brand-card:focus-visible .df-brand-tile,
-  [data-theme="night"] .df-brand-card:focus-within .df-brand-tile {
-    color: var(--brand-fg-night);
-    background-color: var(--brand-bg-night);
-    border-color: var(--brand-border-night);
-  }
-
-  /* Discipline Selector Tab Hover */
   @media (any-hover: hover) and (any-pointer: fine) {
     .df-tab-hover:hover {
       border-color: var(--link-accent);
@@ -1491,6 +1417,41 @@
   [data-diagram-paused="true"] .df-silo-deadend,
   [data-diagram-paused="true"] .df-silo-ghost {
     animation-play-state: paused !important;
+  }
+
+  /* Pure CSS Marquee Divider */
+  @keyframes df-marquee-ltr {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @keyframes df-marquee-rtl {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(50%, 0, 0);
+    }
+  }
+
+  .df-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: df-marquee-ltr 34s linear infinite;
+    will-change: transform;
+  }
+
+  html[dir='rtl'] .df-marquee-track {
+    animation-name: df-marquee-rtl;
+  }
+
+  .df-marquee-wrap:hover .df-marquee-track,
+  .df-marquee-wrap:focus-within .df-marquee-track {
+    animation-play-state: paused;
   }
 }
 
@@ -1650,7 +1611,16 @@
     opacity: 0.85 !important;
   }
 
-  .df-route-enter {
+  .df-theme-icon,
+  .df-btn-primary {
+    transform: none !important;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease !important;
+  }
+
+  .df-marquee-track {
     animation: none !important;
+    transform: none !important;
+    width: 100% !important;
+    justify-content: center;
   }
 }

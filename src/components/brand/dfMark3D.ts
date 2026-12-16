@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import dfMark3dRaw from '../../assets/brand/df-mark-3d.svg?raw';
+import { BRAND_DOT, IDENTITY_PALETTE, getCssToken } from '../../config/brand';
 import type { DfTheme } from '../../hooks/useTheme';
 
 // 419 SVG units -> ~3.85 world units wide
@@ -41,7 +42,6 @@ export function flipExtrudedGeometryY(
 ): void {
   geometry.scale(scale, -scale, scale);
 
-  // Reverse triangle winding order after negative Y scale so all normals face outward cleanly
   if (geometry.index) {
     const arr = geometry.index.array;
     for (let i = 0; i < arr.length; i += 3) {
@@ -90,45 +90,45 @@ export function createDfMaterials(
   softwareGl = false
 ): DfMarkMaterials {
   const isNight = theme === 'night';
-  const dotHex = 0xe23389;
-  const dotEmissiveHex = isNight ? 0xb34fff : 0x892ce0;
+  const dotHex = BRAND_DOT;
+  const blackHex = getCssToken('--black', IDENTITY_PALETTE.black);
 
   if (softwareGl) {
     const chromeMaterial = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(isNight ? 0x262938 : 0x0e1015),
-      metalness: 0.72,
-      roughness: 0.22,
+      color: new THREE.Color(isNight ? '#1E202B' : blackHex),
+      metalness: 0.78,
+      roughness: 0.2,
     });
     const dotMaterial = new THREE.MeshStandardMaterial({
       color: new THREE.Color(dotHex),
-      emissive: new THREE.Color(dotEmissiveHex),
-      emissiveIntensity: isNight ? 0.34 : 0.16,
-      metalness: 0.45,
+      emissive: new THREE.Color(dotHex),
+      emissiveIntensity: isNight ? 0.34 : 0.14,
+      metalness: 0.38,
       roughness: 0.16,
     });
     return { chromeMaterial, dotMaterial };
   }
 
   const chromeMaterial = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(isNight ? 0x1c1e2c : 0x0b0c0f),
+    color: new THREE.Color(isNight ? '#191B26' : blackHex),
     metalness: 0.94,
-    roughness: 0.14,
+    roughness: 0.13,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.06,
+    clearcoatRoughness: 0.05,
     reflectivity: 1.0,
-    envMapIntensity: isNight ? 2.4 : 1.9,
+    envMapIntensity: isNight ? 2.45 : 1.95,
   });
 
   const dotMaterial = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(dotHex),
-    emissive: new THREE.Color(dotEmissiveHex),
-    emissiveIntensity: isNight ? 0.22 : 0.12,
-    metalness: 0.58,
+    emissive: new THREE.Color(dotHex),
+    emissiveIntensity: isNight ? 0.3 : 0.12,
+    metalness: 0.44,
     roughness: 0.12,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.05,
+    clearcoatRoughness: 0.04,
     reflectivity: 1.0,
-    envMapIntensity: 2.1,
+    envMapIntensity: 2.0,
   });
 
   return { chromeMaterial, dotMaterial };
@@ -170,7 +170,6 @@ export function buildDfMarkGroup(
     markGroup.add(mesh);
   }
 
-  // Center the assembled mark preserving exact spatial relation between DF body and platinum accent dot
   const box = new THREE.Box3().setFromObject(markGroup);
   const center = new THREE.Vector3();
   const size = new THREE.Vector3();

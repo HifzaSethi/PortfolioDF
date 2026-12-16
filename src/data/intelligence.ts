@@ -6,43 +6,43 @@ export const INTELLIGENCE_STAGES: IntelligenceStage[] = [
     label: 'DATA',
     question: 'What happened?',
     explanation:
-      'Unifying signals across analytics platforms, CRM, media channels, search intelligence, business activity, and revenue data into one reliable baseline.',
+      'Unifying signals across analytics, CRM, media, search intelligence, business activity, and revenue into one baseline.',
   },
   {
     id: 'context',
     label: 'CONTEXT',
     question: 'What influenced it?',
     explanation:
-      'Examining pricing shifts, seasonality, PR coverage, search demand trends, content changes, customer sentiment, and offline forces acting on the field.',
+      'Assessing pricing shifts, seasonality, PR, search demand, content changes, guest sentiment, and offline market forces.',
   },
   {
     id: 'intelligence',
     label: 'INTELLIGENCE',
     question: 'Why did it happen?',
     explanation:
-      'Connecting disparate metrics across teams and touchpoints to uncover the true commercial drivers behind every change in performance.',
+      'Connecting disparate metrics across departments and touchpoints to isolate the real commercial drivers behind each movement.',
   },
   {
     id: 'action',
     label: 'ACTION',
     question: 'What should happen next?',
     explanation:
-      'Translating insight into prioritized media, search, creative, technology, and commercial decisions aligned to business objectives.',
+      'Translating insight into prioritised media, search, creative, technology, and commercial decisions.',
   },
 ];
 
 export const REPORTING_VS_INTELLIGENCE = {
-  lead: 'Most agencies provide reporting. DF. provides intelligence.',
+  lead: 'Reporting shows what moved. Intelligence explains why.',
   metricsNote:
-    'Metrics like clicks, impressions, traffic, engagement, CPC, CTR, and conversions explain what happened. They rarely explain why.',
+    'Metrics like clicks, impressions, CPC, CTR, and conversions show past activity. They rarely explain commercial cause.',
   reporting: {
     title: 'Reporting',
     subtitle: 'Describes past activity',
     points: [
       'Tells you what happened',
-      'Shows which campaign generated results',
-      'Highlights which channel performed best',
-      'Tracks where budget was spent',
+      'Shows which campaign generated clicks',
+      'Ranks channels in isolation',
+      'Tracks where budget went',
     ],
   },
   intelligence: {
@@ -50,17 +50,16 @@ export const REPORTING_VS_INTELLIGENCE = {
     subtitle: 'Guides commercial decisions',
     points: [
       'Explains why performance changed',
-      'Identifies what factors influenced results',
-      'Surfaces what opportunities exist',
-      'Defines what actions should happen next',
-      'Evaluates what impact the decision will have on the business',
+      'Isolates external and brand drivers',
+      'Surfaces commercial opportunities',
+      'Defines what action follows next',
     ],
   },
 };
 
 export const MODEL_COMPARISON = {
   traditional: {
-    label: 'Traditional Agency Model',
+    label: 'Conventional Campaign Model',
     steps: ['Campaign', 'Metrics', 'Report'],
   },
   dfModel: {
@@ -84,7 +83,7 @@ export const DASHBOARD_CONTEXT_DATA = {
   metricDelta: '↑ 12%',
   caption: 'Accurate. But incomplete.',
   supportingText:
-    'A campaign may deliver strong results, but was the success driven by better targeting, stronger content, increased brand demand, pricing changes, PR coverage, seasonality, customer sentiment, market shifts, or external factors? Without context, optimization becomes guesswork.',
+    'A campaign rises, yet was it targeting, stronger creative, rising demand, pricing, PR coverage, or seasonality? Without context, optimisation is guesswork.',
   questions: [
     'What changed around the campaign?',
     'Was there PR coverage?',
@@ -92,8 +91,7 @@ export const DASHBOARD_CONTEXT_DATA = {
     'Did the content mix change?',
     'Was seasonality a factor?',
     'Did pricing change?',
-    'Was product interest affected?',
-    'Were offline activities influencing performance?',
+    'Were offline activities active?',
   ],
 };
 
@@ -101,56 +99,47 @@ export const INTELLIGENCE_SERVICES: IntelligenceServiceItem[] = [
   {
     id: 'bi-dashboards',
     title: 'Business Intelligence & Dashboards',
-    outcome:
-      'Connect commercial, media, and operational metrics into executive decision views built around business objectives.',
+    outcome: 'Executive views linking commercial, media, and operational performance.',
   },
   {
     id: 'data-strategy-governance',
     title: 'Data Strategy & Governance',
-    outcome:
-      'Establish clean taxonomy, tracking standards, and ownership across every measurement touchpoint.',
+    outcome: 'Clean taxonomy, tracking standards, and clear measurement ownership.',
   },
   {
     id: 'cross-channel-intelligence',
-    title: 'Cross-Channel Performance Intelligence',
-    outcome:
-      'Evaluate how search, paid media, content, pricing, and brand perception influence one another in market.',
+    title: 'Cross-Channel Intelligence',
+    outcome: 'See how search, paid media, pricing, and brand perception interact.',
   },
   {
     id: 'unified-reporting-attribution',
     title: 'Unified Reporting & Attribution',
-    outcome:
-      'Replace fragmented channel scorecards with connected contribution reporting tied to commercial outcomes.',
+    outcome: 'Connected contribution reporting anchored to commercial revenue.',
   },
   {
     id: 'predictive-trend-analysis',
     title: 'Predictive & Trend Analysis',
-    outcome:
-      'Spot shifts in category demand, booking windows, and consumer behavior before budget is misallocated.',
+    outcome: 'Spot demand, booking-window, and consumer behaviour shifts early.',
   },
   {
     id: 'competitive-market-intelligence',
     title: 'Competitive & Market Intelligence',
-    outcome:
-      'Track market movements, share of voice, and category positioning across search and AI surfaces.',
+    outcome: 'Track share of voice and positioning across search and AI surfaces.',
   },
   {
     id: 'customer-revenue-intelligence',
     title: 'Customer & Revenue Intelligence',
-    outcome:
-      'Link acquisition cohorts, retention patterns, and lifetime value directly back to channel investments.',
+    outcome: 'Tie acquisition cohorts, retention, and LTV directly to spend.',
   },
   {
     id: 'ai-powered-insights',
-    title: 'AI-Powered Insights & Automation',
-    outcome:
-      'Surface anomalies, emerging signal correlations, and decision prompts faster without manual reconciliation.',
+    title: 'AI Insights & Automation',
+    outcome: 'Surface anomalies and signal correlations without manual reconciliation.',
   },
   {
     id: 'recurring-intelligence-reviews',
     title: 'Recurring Intelligence Reviews',
-    outcome:
-      'Structured executive reviews focused on what changed, why it moved, and what action follows next.',
+    outcome: 'Executive reviews focused on what changed, why, and what follows next.',
   },
 ];
 

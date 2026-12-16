@@ -360,7 +360,7 @@ export function normalizeStudio(raw: unknown, fallback: StudioContent): StudioCo
         copyObj.brandDirectionNote,
         fallback.copy.brandDirectionNote
       ),
-      portfolioNotice: asNonEmptyString(copyObj.portfolioNotice, fallback.copy.portfolioNotice),
+      portfolioNotice: asStringOrEmpty(copyObj.portfolioNotice, fallback.copy.portfolioNotice),
     },
     disciplines: disciplines.length > 0 ? disciplines : fallback.disciplines,
   };
@@ -410,11 +410,11 @@ export function normalizeIndustries(raw: unknown, fallback: IndustriesContent): 
       headline: asNonEmptyString(copyObj.headline, fallback.copy.headline),
       lead: asNonEmptyString(copyObj.lead, fallback.copy.lead),
       philosophyNote: asNonEmptyString(copyObj.philosophyNote, fallback.copy.philosophyNote),
-      caseStudiesPlaceholderTitle: asNonEmptyString(
+      caseStudiesPlaceholderTitle: asStringOrEmpty(
         copyObj.caseStudiesPlaceholderTitle,
         fallback.copy.caseStudiesPlaceholderTitle
       ),
-      caseStudiesPlaceholderBody: asNonEmptyString(
+      caseStudiesPlaceholderBody: asStringOrEmpty(
         copyObj.caseStudiesPlaceholderBody,
         fallback.copy.caseStudiesPlaceholderBody
       ),

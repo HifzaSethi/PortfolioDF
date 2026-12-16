@@ -38,17 +38,17 @@ export function LiquidCursor() {
     const controller = createLiquidEngine(canvas, {
       mode: 'window',
       theme,
-      maxRipples: 5,
-      maxBubbles: 6,
-      maxParticles: 20,
-      ambientDustCount: 28,
-      spawnDistancePx: 26,
+      maxRipples: 4,
+      maxBubbles: 4,
+      maxParticles: 12,
+      ambientDustCount: 12,
+      spawnDistancePx: 30,
       rippleStartRadius: 6,
-      rippleEndRadius: 48,
-      rippleDurationMs: 760,
-      rippleAlpha: 0.15,
-      dprCap: 1.5,
-      idleStopMs: 1400,
+      rippleEndRadius: 42,
+      rippleDurationMs: 720,
+      rippleAlpha: 0.1,
+      dprCap: 1.25,
+      idleStopMs: 1200,
     });
     engineRef.current = controller;
 

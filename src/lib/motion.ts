@@ -1,18 +1,12 @@
 import { useEffect, type RefObject } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
-gsap.registerPlugin(ScrollTrigger);
-
 /**
- * Attaches art-directed GSAP & ScrollTrigger animations scoped strictly to containerRef.
- * Guarantees deterministic gsap.context + ScrollTrigger cleanup on unmount/route switch.
- * Supports:
- * - [data-gsap="headline"] : crisp vertical mask reveal on block/inner children
- * - [data-gsap="clip"]     : architectural inset/clip-path unveil for visual plates
- * - [data-gsap="stagger"]  : sequenced stagger across [data-gsap-item] children
- * - [data-gsap="parallax"] : subtle scrubbed vertical depth translation
+ * Scroll reveals scoped strictly to containerRef:
+ * - LTR headings outside `#home-hero` use GSAP SplitText masked line rise and revert cleanly
+ *   on completion/cleanup so typography, italic overhangs, and screen readers stay native.
+ * - RTL headings skip DOM splitting completely to preserve connected Arabic ligatures.
+ * - Clip targets reveal with inset clip-path + gentle 1.12 -> 1 inner image scale.
  */
 export function usePageChoreography(
   containerRef: RefObject<HTMLElement | null>,
@@ -28,162 +22,207 @@ export function usePageChoreography(
       return;
     }
 
-    const ctx = gsap.context(() => {
-      // 1. Editorial masked headline & display copy reveals
-      const headlines = gsap.utils.toArray<HTMLElement>('[data-gsap="headline"]', scope);
-      for (const el of headlines) {
-        gsap.fromTo(
-          el,
-          { yPercent: 18, opacity: 0, clipPath: 'inset(0 0 18% 0)' },
-          {
-            yPercent: 0,
-            opacity: 1,
-            clipPath: 'inset(0 0 0% 0)',
-            duration: 0.85,
-            ease: 'power3.out',
-            clearProps: 'clipPath,transform',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 86%',
-              once: true,
-            },
-          }
-        );
-      }
+    let disposed = false;
+    let rafId = 0;
+    let refreshTimer = 0;
+    let ctx: { revert: () => void } | null = null;
+    const splitInstances: Array<{ revert: () => void }> = [];
 
-      // 2. Architectural clip-path unveils for editorial plates & showcase imagery
-      const clips = gsap.utils.toArray<HTMLElement>('[data-gsap="clip"]', scope);
-      for (const el of clips) {
-        gsap.fromTo(
-          el,
-          {
-            clipPath: 'polygon(0% 10%, 100% 0%, 100% 100%, 0% 100%)',
-            opacity: 0.25,
-            scale: 1.035,
-          },
-          {
-            clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
-            opacity: 1,
-            scale: 1,
-            duration: 0.95,
-            ease: 'power3.out',
-            clearProps: 'clipPath,transform',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 84%',
-              once: true,
-            },
-          }
-        );
-      }
+    const setup = async () => {
+      try {
+        const isRtl = document.documentElement.dir === 'rtl';
+        const [gsapMod, stMod, splitMod] = await Promise.all([
+          import('gsap'),
+          import('gsap/ScrollTrigger'),
+          isRtl ? Promise.resolve(null) : import('gsap/SplitText'),
+        ]);
+        if (disposed || !containerRef.current) return;
 
-      // 3. Controlled stagger sequences (practices rows, pillar grids, value blocks)
-      const staggerGroups = gsap.utils.toArray<HTMLElement>('[data-gsap="stagger"]', scope);
-      for (const group of staggerGroups) {
-        const items = gsap.utils.toArray<HTMLElement>('[data-gsap-item]', group);
-        if (items.length === 0) continue;
-
-        gsap.fromTo(
-          items,
-          { y: 18, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.65,
-            stagger: 0.065,
-            ease: 'power2.out',
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: group,
-              start: 'top 84%',
-              once: true,
-            },
-          }
-        );
-      }
-
-      // 3.5 Architectural hairline rules
-      const lines = gsap.utils.toArray<HTMLElement>('[data-gsap="line"]', scope);
-      for (const el of lines) {
-        gsap.fromTo(
-          el,
-          { scaleX: 0, transformOrigin: 'left center' },
-          {
-            scaleX: 1,
-            duration: 0.9,
-            ease: 'power3.out',
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 90%',
-              once: true,
-            },
-          }
-        );
-      }
-
-      // 4. Desktop-only subtle parallax scrub (disabled on small screens for crisp scroll stability)
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 1024px)', () => {
-        const parallaxEls = gsap.utils.toArray<HTMLElement>('[data-gsap="parallax"]', scope);
-        for (const el of parallaxEls) {
-          const distance = Number(el.dataset.parallaxY ?? '28');
-          gsap.fromTo(
-            el,
-            { y: -distance * 0.5 },
-            {
-              y: distance * 0.5,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: el,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 0.65,
-              },
-            }
-          );
+        const gsap = gsapMod.default;
+        const { ScrollTrigger } = stMod;
+        if (splitMod?.SplitText) {
+          gsap.registerPlugin(ScrollTrigger, splitMod.SplitText);
+        } else {
+          gsap.registerPlugin(ScrollTrigger);
         }
 
-        const ticks = gsap.utils.toArray<HTMLElement>('[data-gsap="connector-tick"]', scope);
-        for (const el of ticks) {
-          gsap.fromTo(
-            el,
-            { x: -16 },
-            {
-              x: 16,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: el,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 0.65,
-              },
-            }
-          );
-        }
+        const activeScope = containerRef.current;
 
-        // Desktop-only subtle sticky reframe highlight where opted in
-        const pinSections = gsap.utils.toArray<HTMLElement>('[data-gsap="desktop-pin"]', scope);
-        for (const pinEl of pinSections) {
-          ScrollTrigger.create({
-            trigger: pinEl,
-            start: 'top top+=84',
-            end: '+=240',
-            pin: true,
-            pinSpacing: true,
-            anticipatePin: 1,
+        ctx = gsap.context(() => {
+          const headlineTargets = new Set<HTMLElement>();
+          gsap.utils.toArray<HTMLElement>('[data-gsap="headline"]', activeScope).forEach((wrap) => {
+            const innerHeadings = wrap.querySelectorAll<HTMLElement>('h1, h2');
+            if (innerHeadings.length > 0) {
+              innerHeadings.forEach((h) => headlineTargets.add(h));
+            } else if (wrap.matches('h1, h2')) {
+              headlineTargets.add(wrap);
+            }
           });
-        }
-      });
-    }, scope);
+          activeScope
+            .querySelectorAll<HTMLElement>('section:not(#home-hero) h2[data-df-heading="true"]')
+            .forEach((h) => headlineTargets.add(h));
 
-    const refreshId = window.setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 90);
+          for (const headingEl of headlineTargets) {
+            if (headingEl.closest('#home-hero')) continue;
+
+            if (!isRtl && splitMod?.SplitText) {
+              const split = splitMod.SplitText.create(headingEl, {
+                type: 'lines,words',
+                mask: 'lines',
+                aria: 'auto',
+                deepSlice: true,
+              });
+              splitInstances.push(split);
+
+              if (split.lines.length > 0) {
+                gsap.fromTo(
+                  split.lines,
+                  { yPercent: 105, opacity: 0.1 },
+                  {
+                    yPercent: 0,
+                    opacity: 1,
+                    duration: 0.62,
+                    stagger: 0.06,
+                    ease: 'power3.out',
+                    clearProps: 'transform,opacity',
+                    scrollTrigger: {
+                      trigger: headingEl,
+                      start: 'top 90%',
+                      once: true,
+                    },
+                    onComplete: () => {
+                      if (!disposed) split.revert();
+                    },
+                  }
+                );
+                continue;
+              }
+            }
+
+            gsap.fromTo(
+              headingEl,
+              { y: 14, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.5,
+                ease: 'power2.out',
+                clearProps: 'transform,opacity',
+                scrollTrigger: {
+                  trigger: headingEl,
+                  start: 'top 90%',
+                  once: true,
+                },
+              }
+            );
+          }
+
+          const clips = gsap.utils.toArray<HTMLElement>('[data-gsap="clip"]', activeScope);
+          for (const el of clips) {
+            const innerMedia = el.querySelector<HTMLElement>('img, video');
+            const tl = gsap.timeline({
+              scrollTrigger: {
+                trigger: el,
+                start: 'top 88%',
+                once: true,
+              },
+            });
+            tl.fromTo(
+              el,
+              { clipPath: 'inset(0 0 100% 0)', opacity: 0.35 },
+              {
+                clipPath: 'inset(0 0 0% 0)',
+                opacity: 1,
+                duration: 0.72,
+                ease: 'power3.out',
+                clearProps: 'clipPath,opacity',
+              },
+              0
+            );
+            if (innerMedia) {
+              tl.fromTo(
+                innerMedia,
+                { scale: 1.12 },
+                {
+                  scale: 1,
+                  duration: 0.85,
+                  ease: 'power3.out',
+                  clearProps: 'transform',
+                },
+                0
+              );
+            }
+          }
+
+          const staggerGroups = gsap.utils.toArray<HTMLElement>('[data-gsap="stagger"]', activeScope);
+          for (const group of staggerGroups) {
+            const items = gsap.utils.toArray<HTMLElement>('[data-gsap-item]', group);
+            if (items.length === 0) continue;
+
+            gsap.fromTo(
+              items,
+              { y: 14, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.45,
+                stagger: 0.045,
+                ease: 'power2.out',
+                clearProps: 'transform,opacity',
+                scrollTrigger: {
+                  trigger: group,
+                  start: 'top 88%',
+                  once: true,
+                },
+              }
+            );
+          }
+
+          const lines = gsap.utils.toArray<HTMLElement>('[data-gsap="line"]', activeScope);
+          for (const el of lines) {
+            gsap.fromTo(
+              el,
+              { scaleX: 0, transformOrigin: isRtl ? 'right center' : 'left center' },
+              {
+                scaleX: 1,
+                duration: 0.6,
+                ease: 'power2.out',
+                clearProps: 'transform',
+                scrollTrigger: {
+                  trigger: el,
+                  start: 'top 92%',
+                  once: true,
+                },
+              }
+            );
+          }
+        }, activeScope);
+
+        refreshTimer = window.setTimeout(() => {
+          if (!disposed) ScrollTrigger.refresh();
+        }, 90);
+      } catch {
+        // Fallback silently with natural CSS visibility
+      }
+    };
+
+    rafId = window.requestAnimationFrame(() => {
+      rafId = 0;
+      if (!disposed) void setup();
+    });
 
     return () => {
-      window.clearTimeout(refreshId);
-      ctx.revert();
+      disposed = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      for (const s of splitInstances) {
+        try {
+          s.revert();
+        } catch {
+          // ignore
+        }
+      }
+      ctx?.revert();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reducedMotion, ...deps]);

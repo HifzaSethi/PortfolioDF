@@ -4,7 +4,7 @@ export const ECOSYSTEM_INTRO = {
   eyebrow: 'DIGITAL ECOSYSTEM FRAMEWORK',
   headline: 'Nothing performs in isolation.',
   description:
-    'Everything starts with a business objective and extends across every digital and non-digital touchpoint that influences customer behavior and commercial outcomes.',
+    'Everything begins with a business objective and extends across every touchpoint shaping customer behaviour and commercial outcomes.',
 };
 
 export const ECOSYSTEM_NODES: EcosystemNode[] = [
@@ -13,7 +13,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     order: 1,
     title: 'Business Objectives',
     shortTitle: 'Objectives',
-    summary: 'Every strategy begins with a clear understanding of the business goals.',
+    summary: 'Every strategy begins with clear commercial goals.',
     items: [
       'Revenue Growth',
       'Market Share Expansion',
@@ -30,7 +30,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     order: 2,
     title: 'Brand Positioning',
     shortTitle: 'Brand',
-    summary: "A brand's perception directly impacts performance.",
+    summary: "A brand's perception shapes every conversion metric.",
     items: [
       'Brand Identity',
       'Value Proposition',
@@ -38,7 +38,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
       'Customer Perception',
       'Market Relevance',
     ],
-    closingLine: 'Strong brands improve every downstream performance metric.',
+    closingLine: 'Strong brands strengthen every downstream performance metric.',
   },
   {
     id: 'content-and-messaging',
@@ -54,7 +54,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
       'Customer Intent',
     ],
     closingLine:
-      'Content influences how users respond across every channel. Through DF. Studio, we also produce it, briefed from the objective and measured by the result.',
+      'DF. Studio produces content briefed from business objectives and measured by commercial results.',
     linkTo: {
       label: 'Explore DF. Studio',
       path: '/studio',
@@ -66,7 +66,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     title: 'Search Demand & Discovery',
     shortTitle: 'Search',
     summary:
-      'Customers search when intent is highest, on search engines, in AI assistants, and increasingly through AI agents that act on their behalf.',
+      'Customers search with highest intent on search engines, in AI assistants, and via AI booking agents.',
     items: [
       'Search Demand Trends',
       'Brand Search Volume',
@@ -78,7 +78,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
       'AI Agent Readiness (AXO)',
       'Competitor Share of Voice',
     ],
-    closingLine: 'Visibility wherever customers search directly affects business opportunities.',
+    closingLine: 'Visibility wherever customers decide directly affects revenue.',
     linkTo: {
       label: 'Explore Search Intelligence',
       path: '/services/search-intelligence',
@@ -98,9 +98,8 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
       'OTA Advertising',
       'GDS Advertising',
       'Marketplaces',
-      'Emerging Media',
     ],
-    closingLine: 'The right mix depends on objectives, audience, and commercial outcomes.',
+    closingLine: 'The right mix follows objectives, audience signals, and commercial returns.',
     linkTo: {
       label: 'Explore Performance Marketing',
       path: '/services/performance-marketing',
@@ -109,34 +108,34 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
   {
     id: 'website-ecommerce-booking',
     order: 6,
-    title: 'Website / Ecommerce / Booking Engine',
+    title: 'Website / E-commerce / Booking Engine',
     shortTitle: 'Experience',
-    summary: 'Traffic means little if the experience fails to convert.',
+    summary: 'Traffic means little if the destination fails to convert.',
     items: [
       'UX & UI',
       'Website Performance',
       'Booking Funnel Efficiency',
-      'Ecommerce Experience',
+      'E-commerce Experience',
       'Mobile Experience',
-      'Conversion Optimization',
+      'Conversion Optimisation',
     ],
-    closingLine: 'This is often where significant growth opportunities exist.',
+    closingLine: 'Friction here is often the fastest commercial win.',
   },
   {
     id: 'customer-experience',
     order: 7,
     title: 'Customer Experience',
     shortTitle: 'CX',
-    summary: 'Customer interactions shape performance before and after conversion.',
+    summary: 'Customer interactions shape performance before and after purchase.',
     items: [
       'Journey Mapping',
-      'Personalization',
+      'Personalisation',
       'CRM Experience',
       'Reviews & Reputation',
       'Service Quality',
-      'Retention Programs',
+      'Retention Programmes',
     ],
-    closingLine: 'Customer experience influences acquisition efficiency and lifetime value.',
+    closingLine: 'Experience lifts both acquisition efficiency and lifetime value.',
     linkTo: {
       label: 'Explore Growth Marketing',
       path: '/services/growth-marketing',
@@ -147,7 +146,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     order: 8,
     title: 'Data & Analytics',
     shortTitle: 'Data',
-    summary: 'Data provides visibility into performance.',
+    summary: 'Data provides clean visibility across the field.',
     items: [
       'Analytics Platforms',
       'CRM Data',
@@ -156,15 +155,14 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
       'Business Data',
       'Revenue Data',
     ],
-    closingLine: 'Our focus is creating a single source of truth for decision-making.',
+    closingLine: 'Our focus is one unified source of truth.',
   },
   {
     id: 'intelligence-and-insights',
     order: 9,
     title: 'Intelligence & Insights',
     shortTitle: 'Intelligence',
-    summary:
-      'This is where DF. creates differentiation. Data becomes intelligence only when it drives action.',
+    summary: 'Data becomes intelligence only when it drives commercial action.',
     items: [
       'Signal Correlation',
       'Cross-Channel Context',
@@ -182,7 +180,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     order: 10,
     title: 'Commercial Performance',
     shortTitle: 'Commercial',
-    summary: 'The ultimate measure of success is business impact.',
+    summary: 'The true measure of work is sustained business impact.',
     items: [
       'Revenue Growth',
       'Bookings / Orders',

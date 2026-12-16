@@ -1,21 +1,48 @@
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowRight, ListTree } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { ECOSYSTEM_NODES } from '../../data/ecosystem';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useLocalizedData } from '../../i18n/data.ar';
+import { useLanguage, useT } from '../../i18n/useLanguage';
 import type { EcosystemNode } from '../../types/content';
+
+const DfEcosystemStage3D = lazy(() => import('../three/DfEcosystemStage3D'));
 
 interface EcosystemDiagramProps {
   compact?: boolean;
 }
 
 export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
-  const [activeId, setActiveId] = useState<string>(ECOSYSTEM_NODES[0].id);
+  const { ecosystemNodes } = useLocalizedData();
+  const { localePath } = useLanguage();
+  const t = useT();
+
+  const [activeId, setActiveId] = useState<string>(ecosystemNodes[0].id);
   const [showListView, setShowListView] = useState(false);
+  const [isDesktopPin, setIsDesktopPin] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 && window.innerHeight >= 660 : false
+  );
+
+  const reducedMotion = useReducedMotion();
+  const pinHostRef = useRef<HTMLDivElement | null>(null);
+  const manualPauseUntilRef = useRef(0);
+  const nodesRef = useRef(ecosystemNodes);
+  nodesRef.current = ecosystemNodes;
+
+  useEffect(() => {
+    const update = () => {
+      setIsDesktopPin(window.innerWidth >= 1024 && window.innerHeight >= 660);
+    };
+    update();
+    window.addEventListener('resize', update, { passive: true });
+    return () => window.removeEventListener('resize', update);
+  }, []);
 
   useEffect(() => {
     const handleExternalSelect = (event: Event) => {
       const detail = (event as CustomEvent<{ id?: string }>).detail;
-      if (detail?.id && ECOSYSTEM_NODES.some((n) => n.id === detail.id)) {
+      if (detail?.id && nodesRef.current.some((n) => n.id === detail.id)) {
+        manualPauseUntilRef.current = performance.now() + 1400;
         setActiveId(detail.id);
         setShowListView(false);
       }
@@ -24,31 +51,105 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
     return () => window.removeEventListener('df:select-ecosystem-node', handleExternalSelect);
   }, []);
 
-  const activeIndex = ECOSYSTEM_NODES.findIndex((n) => n.id === activeId);
-  const activeNode: EcosystemNode = ECOSYSTEM_NODES[activeIndex] ?? ECOSYSTEM_NODES[0];
+  // Desktop scroll-pinned sequence: lights up nodes sequentially along the 10-node chain
+  useEffect(() => {
+    if (reducedMotion || !isDesktopPin || showListView || !pinHostRef.current || typeof window === 'undefined') {
+      return;
+    }
+
+    let disposed = false;
+    let rafId = 0;
+    let trigger: { kill: () => void } | null = null;
+
+    const mount = async () => {
+      try {
+        const [gsapMod, stMod] = await Promise.all([
+          import('gsap'),
+          import('gsap/ScrollTrigger'),
+        ]);
+        if (disposed || !pinHostRef.current) return;
+
+        const gsap = gsapMod.default;
+        const { ScrollTrigger } = stMod;
+        gsap.registerPlugin(ScrollTrigger);
+
+        trigger = ScrollTrigger.create({
+          trigger: pinHostRef.current,
+          start: 'top top+=96',
+          end: '+=1100',
+          pin: true,
+          pinSpacing: true,
+          anticipatePin: 1,
+          scrub: true,
+          onUpdate: (self) => {
+            if (performance.now() < manualPauseUntilRef.current) return;
+            const list = nodesRef.current;
+            const rawIdx = Math.min(
+              list.length - 1,
+              Math.max(0, Math.floor(self.progress * list.length))
+            );
+            const targetId = list[rawIdx]?.id;
+            if (targetId) {
+              setActiveId((prev) => (prev !== targetId ? targetId : prev));
+            }
+          },
+        });
+      } catch {
+        // Ignore if dynamic GSAP load fails; manual interactions still work
+      }
+    };
+
+    rafId = window.requestAnimationFrame(() => {
+      rafId = 0;
+      if (!disposed) void mount();
+    });
+
+    return () => {
+      disposed = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      trigger?.kill();
+    };
+  }, [isDesktopPin, reducedMotion, showListView]);
+
+  const activeIndex = ecosystemNodes.findIndex((n) => n.id === activeId);
+  const safeIndex = activeIndex >= 0 ? activeIndex : 0;
+  const activeNode: EcosystemNode = ecosystemNodes[safeIndex] ?? ecosystemNodes[0];
+
+  const selectManually = (id: string) => {
+    manualPauseUntilRef.current = performance.now() + 1400;
+    setActiveId(id);
+  };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+    const isRtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
+    const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+
+    if (event.key === nextKey || event.key === 'ArrowDown') {
       event.preventDefault();
-      const next = (index + 1) % ECOSYSTEM_NODES.length;
-      setActiveId(ECOSYSTEM_NODES[next].id);
-      document.getElementById(`eco-node-${ECOSYSTEM_NODES[next].id}`)?.focus();
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      const next = (index + 1) % ecosystemNodes.length;
+      selectManually(ecosystemNodes[next].id);
+      document.getElementById(`eco-node-${ecosystemNodes[next].id}`)?.focus();
+    } else if (event.key === prevKey || event.key === 'ArrowUp') {
       event.preventDefault();
-      const prev = (index - 1 + ECOSYSTEM_NODES.length) % ECOSYSTEM_NODES.length;
-      setActiveId(ECOSYSTEM_NODES[prev].id);
-      document.getElementById(`eco-node-${ECOSYSTEM_NODES[prev].id}`)?.focus();
+      const prev = (index - 1 + ecosystemNodes.length) % ecosystemNodes.length;
+      selectManually(ecosystemNodes[prev].id);
+      document.getElementById(`eco-node-${ecosystemNodes[prev].id}`)?.focus();
     } else if (event.key === 'Escape') {
-      setActiveId(ECOSYSTEM_NODES[0].id);
+      selectManually(ecosystemNodes[0].id);
     }
   };
 
   return (
-    <div className="space-y-6">
+    <div
+      ref={pinHostRef}
+      data-gsap-pinned={isDesktopPin && !reducedMotion && !showListView ? 'true' : undefined}
+      className="space-y-6"
+    >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-          <span className="inline-block h-2.5 w-2.5 bg-[var(--accent)] -skew-x-12" aria-hidden="true" />
-          <span>Fixed Objective Anchor: Business Objectives</span>
+          <span className="inline-block h-2.5 w-2.5 bg-[var(--accent)] ltr:-skew-x-12" aria-hidden="true" />
+          <span>{t.diagrams.ecosystemFixedAnchor}</span>
         </div>
 
         <button
@@ -57,17 +158,14 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
           className="inline-flex min-h-[44px] items-center gap-2 rounded-[11px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--link-accent)] hover:text-[var(--link-accent)] df-interactive"
         >
           <ListTree aria-hidden="true" className="h-4 w-4" />
-          <span>{showListView ? 'Interactive Chain View' : 'Accessible List View'}</span>
+          <span>{showListView ? t.diagrams.ecosystemChainView : t.diagrams.ecosystemListView}</span>
         </button>
       </div>
 
       {showListView ? (
         <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {ECOSYSTEM_NODES.map((node) => (
-            <li
-              key={node.id}
-              className="df-card-surface df-ambient p-4"
-            >
+          {ecosystemNodes.map((node) => (
+            <li key={node.id} className="df-card-surface df-ambient p-4">
               <h3 className="text-sm font-bold text-[var(--text-primary)]">{node.title}</h3>
               <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">{node.summary}</p>
             </li>
@@ -75,83 +173,99 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
         </ol>
       ) : (
         <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-          {/* Desktop Slanted SVG + Connected Chain / Mobile Vertical Stepped Path */}
+          {/* Desktop 3D Ecosystem Stage + Connected Chain / Mobile Vertical Stepped Path */}
           <div className="lg:col-span-7">
             <div
-              className="hidden md:block relative df-card-surface df-ambient p-6"
+              className="hidden md:block relative df-card-surface df-ambient p-5 sm:p-6 space-y-4"
               role="group"
-              aria-label="Digital Ecosystem Framework 10-node chain"
+              aria-label={t.diagrams.ecosystemChainAria}
             >
-              {/* Connecting SVG lines using CSS variables */}
-              <svg
-                aria-hidden="true"
-                className="w-full h-14 mb-4"
-                viewBox="0 0 800 56"
-                preserveAspectRatio="none"
-              >
-                <defs>
-                  <linearGradient id="df-eco-line-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="var(--link-accent)" />
-                    <stop offset="100%" stopColor="var(--silver)" />
-                  </linearGradient>
-                </defs>
-                <line
-                  x1="36"
-                  y1="42"
-                  x2="764"
-                  y2="14"
-                  stroke="var(--text-primary)"
-                  strokeOpacity="0.2"
-                  strokeWidth="2"
-                />
-                <line
-                  x1="36"
-                  y1="42"
-                  x2={36 + (activeIndex / 9) * 728}
-                  y2={42 - (activeIndex / 9) * 28}
-                  stroke="url(#df-eco-line-grad)"
-                  strokeWidth="3"
-                />
-                {ECOSYSTEM_NODES.map((node, idx) => {
-                  const cx = 36 + (idx / 9) * 728;
-                  const cy = 42 - (idx / 9) * 28;
-                  const isCurrent = node.id === activeNode.id;
-                  const isAnchor = idx === 0;
-                  return (
-                    <rect
-                      key={node.id}
-                      x={cx - (isCurrent ? 6 : 4)}
-                      y={cy - (isCurrent ? 6 : 4)}
-                      width={isCurrent ? 12 : 8}
-                      height={isCurrent ? 12 : 8}
-                      fill={
-                        isAnchor || isCurrent
-                          ? 'var(--link-accent)'
-                          : 'var(--text-primary)'
-                      }
-                      fillOpacity={isCurrent || isAnchor ? 1 : 0.38}
+              {(() => {
+                const svgRailFallback = (
+                  <svg
+                    aria-hidden="true"
+                    className="w-full h-14 mb-2 rtl:-scale-x-100"
+                    viewBox="0 0 800 56"
+                    preserveAspectRatio="none"
+                  >
+                    <defs>
+                      <linearGradient id="df-eco-line-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="var(--link-accent)" />
+                        <stop offset="100%" stopColor="var(--accent)" />
+                      </linearGradient>
+                    </defs>
+                    <line
+                      x1="36"
+                      y1="42"
+                      x2="764"
+                      y2="14"
+                      stroke="var(--text-primary)"
+                      strokeOpacity="0.2"
+                      strokeWidth="2"
                     />
-                  );
-                })}
-              </svg>
+                    <line
+                      x1="36"
+                      y1="42"
+                      x2={36 + (safeIndex / 9) * 728}
+                      y2={42 - (safeIndex / 9) * 28}
+                      stroke="url(#df-eco-line-grad)"
+                      strokeWidth="3"
+                    />
+                    {ecosystemNodes.map((node, idx) => {
+                      const cx = 36 + (idx / 9) * 728;
+                      const cy = 42 - (idx / 9) * 28;
+                      const isCurrent = node.id === activeNode.id;
+                      const isLit = idx <= safeIndex;
+                      const isAnchor = idx === 0;
+                      return (
+                        <rect
+                          key={node.id}
+                          x={cx - (isCurrent ? 6 : 4)}
+                          y={cy - (isCurrent ? 6 : 4)}
+                          width={isCurrent ? 12 : 8}
+                          height={isCurrent ? 12 : 8}
+                          fill={
+                            isAnchor || isLit
+                              ? 'var(--link-accent)'
+                              : 'var(--text-primary)'
+                          }
+                          fillOpacity={isCurrent ? 1 : isLit ? 0.72 : 0.34}
+                        />
+                      );
+                    })}
+                  </svg>
+                );
 
-              {/* 10 Nodes arranged in 2 slanted rows of 5 */}
+                return (
+                  <Suspense fallback={svgRailFallback}>
+                    <DfEcosystemStage3D
+                      nodes={ecosystemNodes}
+                      activeId={activeNode.id}
+                      onSelectNode={selectManually}
+                      fallback={svgRailFallback}
+                      className={compact ? 'h-[220px] lg:h-[250px] w-full' : 'h-[250px] lg:h-[280px] w-full'}
+                    />
+                  </Suspense>
+                );
+              })()}
+
+              {/* 10 Nodes arranged in 2 rows of 5 */}
               <div className="grid grid-cols-5 gap-2.5">
-                {ECOSYSTEM_NODES.map((node, index) => {
+                {ecosystemNodes.map((node, index) => {
                   const isSelected = node.id === activeNode.id;
-                  const isNeighbor = Math.abs(index - activeIndex) === 1 || index === 0;
+                  const isNeighbor = Math.abs(index - safeIndex) === 1 || index === 0;
                   return (
                     <button
                       key={node.id}
                       id={`eco-node-${node.id}`}
                       type="button"
                       data-spotlight=""
-                      onClick={() => setActiveId(node.id)}
-                      onMouseEnter={() => setActiveId(node.id)}
-                      onFocus={() => setActiveId(node.id)}
+                      onClick={() => selectManually(node.id)}
+                      onMouseEnter={() => selectManually(node.id)}
+                      onFocus={() => selectManually(node.id)}
                       onKeyDown={(e) => handleKeyDown(e, index)}
                       aria-pressed={isSelected}
-                      className={`group text-left p-3 rounded-[10px] border min-h-[84px] flex flex-col justify-between df-interactive ${
+                      className={`group text-start p-3 rounded-[10px] border min-h-[84px] flex flex-col justify-between df-interactive ${
                         isSelected
                           ? 'border-[var(--link-accent)] bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] shadow-sm'
                           : isNeighbor
@@ -162,16 +276,18 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
                       <span className="flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.1em]">
                         <span
                           className={
-                            isSelected ? 'text-[var(--off-white)]/80' : 'text-[var(--text-subtle)]'
+                            isSelected ? 'text-[var(--white)]/80' : 'text-[var(--text-subtle)]'
                           }
                         >
-                          {index === 0 ? 'Anchor' : `Step ${node.order}`}
+                          {index === 0
+                            ? t.diagrams.ecosystemAnchorLabel
+                            : `${t.diagrams.ecosystemStepPrefix} ${node.order}`}
                         </span>
                         {index === 0 && (
                           <span
                             aria-hidden="true"
-                            className="h-2 w-2 bg-[var(--accent)] -skew-x-12"
-                            title="Objective Anchor"
+                            className="h-2 w-2 bg-[var(--accent)] ltr:-skew-x-12"
+                            title={t.diagrams.ecosystemObjectiveAnchor}
                           />
                         )}
                       </span>
@@ -184,24 +300,23 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
               </div>
 
               <p className="mt-4 text-xs text-[var(--text-muted)]">
-                Use arrow keys, hover, or select any node to trace how signals move from Business
-                Objectives to Commercial Performance.
+                {t.diagrams.ecosystemHelper}
               </p>
             </div>
 
             {/* Mobile Vertical Stepped Accordion */}
             <div className="md:hidden space-y-2">
-              {ECOSYSTEM_NODES.map((node, index) => {
+              {ecosystemNodes.map((node, index) => {
                 const isSelected = node.id === activeNode.id;
                 const panelId = `eco-mobile-panel-${node.id}`;
                 return (
                   <div key={node.id} className="space-y-2">
                     <button
                       type="button"
-                      onClick={() => setActiveId(node.id)}
+                      onClick={() => selectManually(node.id)}
                       aria-expanded={isSelected}
                       aria-controls={panelId}
-                      className={`w-full flex items-center justify-between gap-3 px-4 py-3 text-left rounded-[11px] border min-h-[48px] df-interactive ${
+                      className={`w-full flex items-center justify-between gap-3 px-4 py-3 text-start rounded-[11px] border min-h-[48px] df-interactive ${
                         isSelected
                           ? 'border-[var(--text-primary)] bg-[var(--bg-card-active)] text-[var(--text-on-card-active)]'
                           : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
@@ -211,7 +326,11 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
                         <span className="text-sm font-bold">{node.title}</span>
                       </span>
                       <span className="text-xs opacity-75 shrink-0">
-                        {isSelected ? 'Active' : index === 0 ? 'Anchor' : 'Inspect'}
+                        {isSelected
+                          ? t.diagrams.ecosystemActive
+                          : index === 0
+                            ? t.diagrams.ecosystemAnchorLabel
+                            : t.diagrams.ecosystemInspect}
                       </span>
                     </button>
 
@@ -223,12 +342,12 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
                           <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-muted)] tabular-nums">
-                            Node {node.order} of 10
+                            {t.diagrams.ecosystemNodeOf.replace('{n}', String(node.order))}
                           </span>
                           <span className="text-xs font-semibold text-[var(--text-muted)]">
                             {node.order === 1
-                              ? 'Objective Anchor'
-                              : `Connected to ${ECOSYSTEM_NODES[node.order - 2]?.shortTitle}`}
+                              ? t.diagrams.ecosystemObjectiveAnchor
+                              : `${t.diagrams.ecosystemConnectedTo} ${ecosystemNodes[node.order - 2]?.shortTitle}`}
                           </span>
                         </div>
 
@@ -255,11 +374,11 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
                         {node.linkTo && (
                           <div className="pt-1">
                             <Link
-                              to={node.linkTo.path}
+                              to={localePath(node.linkTo.path)}
                               className="inline-flex min-h-[44px] py-2 items-center gap-2 text-sm font-bold text-[var(--link-accent)] df-link-sweep"
                             >
                               <span>{node.linkTo.label}</span>
-                              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                              <ArrowRight aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
                             </Link>
                           </div>
                         )}
@@ -271,7 +390,7 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
             </div>
           </div>
 
-          {/* Desktop Detail Panel with architectural L-frame */}
+          {/* Desktop Detail Panel */}
           <div
             aria-live="polite"
             className={`hidden md:block lg:col-span-5 df-card-surface df-ambient df-panel-hairline ${
@@ -280,12 +399,12 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
           >
             <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
               <span className="df-ambient-eyebrow text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-muted)] tabular-nums">
-                Node {activeNode.order} of 10
+                {t.diagrams.ecosystemNodeOf.replace('{n}', String(activeNode.order))}
               </span>
               <span className="text-xs font-semibold text-[var(--text-muted)]">
                 {activeNode.order === 1
-                  ? 'Objective Anchor'
-                  : `Connected to ${ECOSYSTEM_NODES[activeNode.order - 2]?.shortTitle}`}
+                  ? t.diagrams.ecosystemObjectiveAnchor
+                  : `${t.diagrams.ecosystemConnectedTo} ${ecosystemNodes[activeNode.order - 2]?.shortTitle}`}
               </span>
             </div>
 
@@ -315,11 +434,11 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
             {activeNode.linkTo && (
               <div className="mt-5">
                 <Link
-                  to={activeNode.linkTo.path}
+                  to={localePath(activeNode.linkTo.path)}
                   className="inline-flex min-h-[44px] py-2 items-center gap-2 text-sm font-bold text-[var(--link-accent)] df-link-sweep"
                 >
                   <span>{activeNode.linkTo.label}</span>
-                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  <ArrowRight aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
                 </Link>
               </div>
             )}

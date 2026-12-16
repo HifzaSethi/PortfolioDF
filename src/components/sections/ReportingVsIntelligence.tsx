@@ -1,7 +1,8 @@
-import { REPORTING_VS_INTELLIGENCE } from '../../data/intelligence';
+import { useLocalizedData } from '../../i18n/data.ar';
 
 export function ReportingVsIntelligence() {
-  const { lead, metricsNote, reporting, intelligence } = REPORTING_VS_INTELLIGENCE;
+  const { reportingVsIntelligence } = useLocalizedData();
+  const { lead, metricsNote, reporting, intelligence } = reportingVsIntelligence;
 
   return (
     <div className="space-y-8">

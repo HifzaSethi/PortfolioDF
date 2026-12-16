@@ -1,10 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { SITE_CONFIG } from '../../config/site';
-import type { DfImageKey } from '../../data/dfImages';
-import { ResponsiveImage } from '../ui/ResponsiveImage';
 
 export interface ImageSlotProps {
-  imageKey?: DfImageKey;
   src?: string | null;
   srcSet?: string;
   sizes?: string;
@@ -31,7 +28,6 @@ const ASPECT_CLASS_MAP: Record<NonNullable<ImageSlotProps['aspectRatio']>, strin
 };
 
 export function ImageSlot({
-  imageKey,
   src,
   srcSet,
   sizes,
@@ -58,7 +54,7 @@ export function ImageSlot({
 
   if (src && !hasError) {
     return (
-      <div className={`relative df-media bg-[var(--near-black)] ${aspectClass} ${className}`}>
+      <div className={`relative df-media df-image-distort bg-[var(--black)] ${aspectClass} ${className}`}>
         <img
           src={src}
           srcSet={srcSet}
@@ -73,24 +69,13 @@ export function ImageSlot({
     );
   }
 
-  if (imageKey) {
-    return (
-      <ResponsiveImage
-        imageKey={imageKey}
-        alt={alt}
-        sizes={sizes}
-        className={`df-media border border-[var(--border-strong)] ${aspectClass} ${className}`}
-      />
-    );
-  }
-
   return (
     <figure
       className={`relative df-media border border-[var(--border-strong)] ${aspectClass} ${
         gradientStyle
-          ? 'bg-[var(--near-black)] text-[var(--off-white)]'
+          ? 'bg-[var(--black)] text-[var(--white)]'
           : isDarkMesh
-            ? 'df-mesh-dark text-[var(--off-white)]'
+            ? 'df-mesh text-[var(--white)]'
             : 'df-card-surface text-[var(--text-primary)]'
       } ${className}`}
       style={gradientStyle ? { backgroundImage: gradientStyle } : undefined}
@@ -108,7 +93,7 @@ export function ImageSlot({
             <span
               className={`inline-block px-2.5 py-0.5 text-[12px] font-bold tracking-[0.14em] uppercase border ${
                 isDarkMesh
-                  ? 'border-[var(--border-dark-strong)] bg-[var(--charcoal)] text-[var(--off-white)]'
+                  ? 'border-[var(--border-dark-strong)] bg-[rgba(244,244,244,0.06)] text-[var(--white)]'
                   : 'border-[var(--border-strong)] bg-[var(--bg-tint)] text-[var(--text-muted)]'
               }`}
             >
@@ -122,7 +107,7 @@ export function ImageSlot({
         {showInternalLabels && !hideCaption ? (
           <figcaption
             className={`max-w-[38ch] text-xs sm:text-sm font-medium leading-relaxed ${
-              isDarkMesh ? 'text-[var(--off-white)]/92' : 'text-[var(--text-muted)]'
+              isDarkMesh ? 'text-[var(--white)]/92' : 'text-[var(--text-muted)]'
             }`}
           >
             {shotDescription}
@@ -130,7 +115,7 @@ export function ImageSlot({
         ) : overlayLabel ? (
           <figcaption
             className={`max-w-[34ch] text-xs sm:text-sm font-bold uppercase tracking-[0.12em] ${
-              isDarkMesh ? 'text-[var(--off-white)]/90' : 'text-[var(--text-primary)]'
+              isDarkMesh ? 'text-[var(--white)]/90' : 'text-[var(--text-primary)]'
             }`}
           >
             {overlayLabel}

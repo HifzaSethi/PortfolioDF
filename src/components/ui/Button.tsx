@@ -1,20 +1,23 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 import { useMagnetic } from '../../hooks/useMagnetic';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useLanguage } from '../../i18n/useLanguage';
 
 export type ButtonVariant = 'primary' | 'gradient' | 'secondary' | 'ghost' | 'on-dark';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
+  // Primary CTA: Magenta (#E23389) fill with Near-black (#010102) text
   primary:
-    'df-btn-primary bg-[var(--btn-primary-bg,var(--text-primary))] text-[var(--btn-primary-text,var(--bg-page))] border border-[var(--btn-primary-bg,var(--text-primary))] hover:border-[var(--accent)] hover:shadow-[var(--shadow-lift)]',
+    'df-btn-primary bg-[var(--pink)] text-[var(--black)] border border-[var(--pink)] hover:bg-[var(--pink-hi)] hover:border-[var(--pink-hi)] hover:shadow-[var(--shadow-lift)]',
   gradient:
-    'df-btn-primary df-gradient-accent text-[var(--off-white)] border border-[rgba(244,241,234,0.28)] hover:brightness-105 shadow-[0_10px_28px_rgba(12,6,28,0.35)]',
+    'df-btn-primary df-gradient-accent text-[var(--white)] border border-[var(--border-dark-strong)] hover:brightness-105',
   secondary:
     'df-btn-secondary bg-transparent text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-[var(--link-accent)]',
   ghost:
     'bg-transparent text-current border border-transparent hover:text-[var(--link-accent)]',
   'on-dark':
-    'df-btn-primary bg-[var(--off-white)] text-[var(--near-black)] border border-[var(--off-white)] hover:bg-[var(--violet)] hover:border-[var(--violet)] hover:text-[var(--off-white)]',
+    'df-btn-primary bg-[var(--pink)] text-[var(--black)] border border-[var(--pink)] hover:bg-[var(--pink-hi)] hover:border-[var(--pink-hi)]',
 };
 
 const BASE_CLASSES =
@@ -26,10 +29,86 @@ function resolveDisplayClass(className: string): string {
   return DISPLAY_OVERRIDE_RE.test(className) ? '' : 'inline-flex';
 }
 
+const MAX_BTN_TILT_DEG = 6;
+
+function useButtonTilt<T extends HTMLElement>(enabled: boolean) {
+  const ref = useRef<T | null>(null);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const reset = () => {
+      el.style.removeProperty('--btn-rx');
+      el.style.removeProperty('--btn-ry');
+    };
+
+    if (
+      !enabled ||
+      reducedMotion ||
+      typeof window === 'undefined' ||
+      !window.matchMedia('(any-hover: hover) and (any-pointer: fine)').matches
+    ) {
+      reset();
+      return;
+    }
+
+    let rafId = 0;
+    let lastX = 0;
+    let lastY = 0;
+
+    const apply = () => {
+      rafId = 0;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const px = Math.max(0, Math.min(1, (lastX - rect.left) / rect.width));
+      const py = Math.max(0, Math.min(1, (lastY - rect.top) / rect.height));
+      const ry = (px - 0.5) * 2 * MAX_BTN_TILT_DEG;
+      const rx = (0.5 - py) * 2 * MAX_BTN_TILT_DEG;
+      el.style.setProperty('--btn-rx', `${rx.toFixed(2)}deg`);
+      el.style.setProperty('--btn-ry', `${ry.toFixed(2)}deg`);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (!rafId) rafId = window.requestAnimationFrame(apply);
+    };
+
+    const onLeave = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      reset();
+    };
+
+    el.addEventListener('pointermove', onMove, { passive: true });
+    el.addEventListener('pointerleave', onLeave, { passive: true });
+    el.addEventListener('pointercancel', onLeave, { passive: true });
+    el.addEventListener('blur', onLeave);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
+      el.removeEventListener('pointercancel', onLeave);
+      el.removeEventListener('blur', onLeave);
+      reset();
+    };
+  }, [enabled, reducedMotion]);
+
+  return ref;
+}
+
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   skewed?: boolean;
   magnetic?: boolean;
+  ctaLabel?: string;
+  ctaLocation?: string;
   children: ReactNode;
 }
 
@@ -37,19 +116,25 @@ export function Button({
   variant = 'primary',
   skewed = false,
   magnetic = false,
+  ctaLabel,
+  ctaLocation,
   className = '',
   type = 'button',
   children,
   ...props
 }: ButtonProps) {
+  const isPrimaryVariant = variant === 'primary' || variant === 'gradient' || variant === 'on-dark';
+  const tiltRef = useButtonTilt<HTMLButtonElement>(isPrimaryVariant && !skewed);
   const magneticRef = useMagnetic<HTMLSpanElement>(magnetic);
   const displayClass = resolveDisplayClass(className);
-  const isSlanted =
-    skewed && (variant === 'primary' || variant === 'gradient' || variant === 'on-dark');
+  const isSlanted = skewed && isPrimaryVariant;
 
   const buttonEl = (
     <button
+      ref={tiltRef}
       type={type}
+      data-cta={ctaLabel ? ctaLabel : undefined}
+      data-cta-location={ctaLocation ? ctaLocation : undefined}
       className={`${BASE_CLASSES} ${displayClass} ${VARIANT_CLASSES[variant]} ${isSlanted ? 'df-slant-block' : ''} ${className}`}
       {...props}
     >
@@ -77,6 +162,8 @@ interface LinkButtonProps extends LinkProps {
   variant?: ButtonVariant;
   skewed?: boolean;
   magnetic?: boolean;
+  ctaLabel?: string;
+  ctaLocation?: string;
   children: ReactNode;
   className?: string;
 }
@@ -85,17 +172,27 @@ export function LinkButton({
   variant = 'primary',
   skewed = false,
   magnetic = false,
+  ctaLabel,
+  ctaLocation,
   className = '',
+  to,
   children,
   ...props
 }: LinkButtonProps) {
+  const { localePath } = useLanguage();
+  const isPrimaryVariant = variant === 'primary' || variant === 'gradient' || variant === 'on-dark';
+  const tiltRef = useButtonTilt<HTMLAnchorElement>(isPrimaryVariant && !skewed);
   const magneticRef = useMagnetic<HTMLSpanElement>(magnetic);
   const displayClass = resolveDisplayClass(className);
-  const isSlanted =
-    skewed && (variant === 'primary' || variant === 'gradient' || variant === 'on-dark');
+  const isSlanted = skewed && isPrimaryVariant;
+  const resolvedTo = typeof to === 'string' ? localePath(to) : to;
 
   const linkEl = (
     <Link
+      ref={tiltRef}
+      to={resolvedTo}
+      data-cta={ctaLabel ? ctaLabel : undefined}
+      data-cta-location={ctaLocation ? ctaLocation : undefined}
       className={`${BASE_CLASSES} ${displayClass} ${VARIANT_CLASSES[variant]} ${isSlanted ? 'df-slant-block' : ''} ${className}`}
       {...props}
     >

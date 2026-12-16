@@ -1,16 +1,22 @@
 @import "tailwindcss";
+@import "./styles/fonts.css";
 @import "./styles/tokens.css";
 @import "./styles/globals.css";
 
 @theme {
-  --color-silver: #D8DCE3;
-  --color-platinum: #F4F1EA;
-  --color-violet: #B34FFF;
-  --color-magenta: #E23389;
-  --color-electric-blue: #0057FF;
-  --color-off-white: #F4F1EA;
-  --color-near-black: #010102;
-  --color-charcoal: #0B0D14;
-  --font-sans: 'Sora', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --color-black: #010102;
+  --color-white: #F4F1EA;
+  --color-gray: #A8A39A;
+  --color-blue: #0057FF;
+  --color-blue-hi: #2970FF;
+  --color-purple: #B34FFF;
+  --color-purple-soft: #C478FF;
+  --color-pink: #E23389;
+  --color-pink-hi: #EC56A0;
+  --font-sans: 'Sora', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-body: 'Sora', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Sora', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-accent: 'Sora', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
   --text-xs: 0.8125rem;
 }

@@ -96,7 +96,7 @@ export function SafeMessageContent({
         const isList = lines.length > 0 && lines.every((l) => /^[-*]\s+/.test(l));
         if (isList) {
           return (
-            <ul key={`ul-${bIdx}`} className="space-y-1.5 pl-4">
+            <ul key={`ul-${bIdx}`} className="space-y-1.5 ps-4">
               {lines.map((line, lIdx) => {
                 const body = line.replace(/^[-*]\s+/, '');
                 return (

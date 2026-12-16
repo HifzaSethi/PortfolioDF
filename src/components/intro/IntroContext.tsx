@@ -6,64 +6,51 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { isInitialRootUrl, isIntroSeen } from './introStorage';
+import { markIntroSeen } from './introStorage';
 
-export type IntroPhase = 'loading' | 'ready' | 'opening' | 'done';
+export type IntroPhase = 'playing' | 'settling' | 'done';
 
 interface IntroContextValue {
   phase: IntroPhase;
+  /** True only while the homepage HeroStage convergence timeline is still running */
   isActive: boolean;
+  /** True on homepage initial visit when the convergence sequence was eligible to run */
+  shouldPlayConvergence: boolean;
   introWebGLDisposed: boolean;
   contentRevealAllowed: boolean;
   setPhase: (phase: IntroPhase | ((prev: IntroPhase) => IntroPhase)) => void;
-  setIntroWebGLDisposed: (disposed: boolean) => void;
-  setContentRevealAllowed: (allowed: boolean) => void;
+  markSettled: () => void;
+  completeIntro: () => void;
 }
 
 const IntroContext = createContext<IntroContextValue | null>(null);
 
-function computeShouldStartActive(): boolean {
-  if (typeof window === 'undefined') return false;
-  return isInitialRootUrl() && !isIntroSeen();
-}
-
 export function IntroProvider({ children }: { children: ReactNode }) {
-  const [phase, setPhase] = useState<IntroPhase>(() =>
-    computeShouldStartActive() ? 'loading' : 'done'
-  );
-  const [introWebGLDisposed, setIntroWebGLDisposed] = useState<boolean>(
-    () => !computeShouldStartActive()
-  );
-  const [contentRevealAllowed, setContentRevealAllowed] = useState<boolean>(
-    () => !computeShouldStartActive()
-  );
+  const [shouldPlayConvergence] = useState<boolean>(false);
+  const [phase, setPhase] = useState<IntroPhase>('done');
 
-  const handleSetPhase = useCallback(
-    (next: IntroPhase | ((prev: IntroPhase) => IntroPhase)) => {
-      setPhase((prev) => {
-        const resolved = typeof next === 'function' ? next(prev) : next;
-        if (resolved === 'done') {
-          setIntroWebGLDisposed(true);
-          setContentRevealAllowed(true);
-        }
-        return resolved;
-      });
-    },
-    []
-  );
+  const markSettled = useCallback(() => {
+    setPhase('done');
+  }, []);
+
+  const completeIntro = useCallback(() => {
+    markIntroSeen();
+    setPhase('done');
+  }, []);
 
   const value = useMemo<IntroContextValue>(() => {
     const isActive = phase !== 'done';
     return {
       phase,
       isActive,
-      introWebGLDisposed,
-      contentRevealAllowed,
-      setPhase: handleSetPhase,
-      setIntroWebGLDisposed,
-      setContentRevealAllowed,
+      shouldPlayConvergence,
+      introWebGLDisposed: true,
+      contentRevealAllowed: true,
+      setPhase,
+      markSettled,
+      completeIntro,
     };
-  }, [phase, introWebGLDisposed, contentRevealAllowed, handleSetPhase]);
+  }, [phase, shouldPlayConvergence, markSettled, completeIntro]);
 
   return <IntroContext.Provider value={value}>{children}</IntroContext.Provider>;
 }

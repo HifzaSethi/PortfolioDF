@@ -3,29 +3,40 @@ import { Container } from '../components/layout/Container';
 import { Section } from '../components/layout/Section';
 import { CtaBand } from '../components/sections/CtaBand';
 import { PracticeHero } from '../components/sections/PracticeHero';
+import { AccentWord } from '../components/ui/AccentWord';
 import { SectionHeading } from '../components/ui/SectionHeading';
-import {
-  DIGITAL_TRANSFORMATION_COPY,
-  TRANSFORMATION_GROUPS,
-  TRANSFORMATION_SYSTEM_NODES,
-} from '../data/digitalTransformation';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useLocalizedData } from '../i18n/data.ar';
 
 export default function DigitalTransformationPage() {
   usePageMeta('/services/digital-transformation');
-  const [activeGroupId, setActiveGroupId] = useState<string>(TRANSFORMATION_GROUPS[0].id);
+  const {
+    isAr,
+    digitalTransformationCopy: copy,
+    transformationGroups: groups,
+    transformationSystemNodes: systemNodes,
+  } = useLocalizedData();
+  const [activeGroupId, setActiveGroupId] = useState<string>(groups[0].id);
 
-  const activeGroup =
-    TRANSFORMATION_GROUPS.find((g) => g.id === activeGroupId) ?? TRANSFORMATION_GROUPS[0];
+  const activeGroup = groups.find((g) => g.id === activeGroupId) ?? groups[0];
 
   return (
     <>
       <PracticeHero
         routePath="/services/digital-transformation"
-        imageKey="transformation-glass-cubes"
-        title="Digital Transformation."
-        lead={DIGITAL_TRANSFORMATION_COPY.lead}
-        principle={DIGITAL_TRANSFORMATION_COPY.tagline}
+        title={
+          isAr ? (
+            <>
+              التحول <AccentWord>الرقمي.</AccentWord>
+            </>
+          ) : (
+            <>
+              Digital <AccentWord>Transformation.</AccentWord>
+            </>
+          )
+        }
+        lead={copy.lead}
+        principle={copy.tagline}
       />
 
       {/* Claim, Then Reframe */}
@@ -33,30 +44,35 @@ export default function DigitalTransformationPage() {
         <Container>
           <div className="grid gap-6 lg:grid-cols-12 lg:items-center border-y border-[var(--border-strong)] py-8">
             <p className="lg:col-span-5 text-xl text-[var(--text-muted)]">
-              {DIGITAL_TRANSFORMATION_COPY.contrastClaim}
+              {copy.contrastClaim}
             </p>
             <p className="lg:col-span-7 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
-              {DIGITAL_TRANSFORMATION_COPY.contrastReframe}
+              {copy.contrastReframe}
             </p>
           </div>
         </Container>
       </Section>
 
       {/* Interactive Connected Systems Map + Five Groups */}
-      <Section surface="off-white">
+      <Section surface="page">
         <Container className="space-y-12">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-            {/* Group Selector & Interactive Systems Map */}
             <div className="lg:col-span-5 space-y-4">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                Interactive Systems Map
+                {isAr ? 'خريطة الأنظمة التفاعلية' : 'Interactive Systems Map'}
               </p>
               <p className="text-sm text-[var(--text-muted)]">
-                Select a transformation pillar to see which parts of the ecosystem it connects.
+                {isAr
+                  ? 'اختر أحد محاور التحول لمعاينة أنظمة المنظومة التي يربطها معاً.'
+                  : 'Select a transformation pillar to inspect the ecosystem systems it connects.'}
               </p>
 
-              <div className="space-y-2" role="tablist" aria-label="Transformation pillars">
-                {TRANSFORMATION_GROUPS.map((group) => {
+              <div
+                className="space-y-2"
+                role="tablist"
+                aria-label={isAr ? 'محاور التحول الرقمي' : 'Transformation pillars'}
+              >
+                {groups.map((group) => {
                   const isActive = group.id === activeGroup.id;
                   return (
                     <button
@@ -66,7 +82,7 @@ export default function DigitalTransformationPage() {
                       aria-selected={isActive}
                       data-spotlight=""
                       onClick={() => setActiveGroupId(group.id)}
-                      className={`w-full min-h-[52px] rounded-[11px] flex items-center justify-between gap-3 px-4 py-3 text-left border df-interactive cursor-pointer ${
+                      className={`w-full min-h-[52px] rounded-[11px] flex items-center justify-between gap-3 px-4 py-3 text-start border df-interactive cursor-pointer ${
                         isActive
                           ? 'bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] border-[var(--link-accent)]'
                           : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-strong)] hover:border-[var(--link-accent)]'
@@ -82,14 +98,13 @@ export default function DigitalTransformationPage() {
               </div>
             </div>
 
-            {/* Connected Nodes & Active Group Deliverables */}
             <div className="lg:col-span-7 space-y-6" aria-live="polite">
               <div className="df-card-surface df-ambient df-panel-hairline p-4 sm:p-6 space-y-4">
                 <p className="df-ambient-eyebrow text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                  Connected Ecosystem Nodes · {activeGroup.title}
+                  {isAr ? 'عقد المنظومة المتصلة' : 'Connected Ecosystem Nodes'} · {activeGroup.title}
                 </p>
                 <div className="flex flex-wrap gap-2.5">
-                  {TRANSFORMATION_SYSTEM_NODES.map((node) => {
+                  {systemNodes.map((node) => {
                     const isLinked = activeGroup.connectedNodeIds.includes(node.id);
                     return (
                       <span
@@ -107,7 +122,7 @@ export default function DigitalTransformationPage() {
                 </div>
               </div>
 
-              <div className="df-card-surface df-ambient df-panel-hairline border-l-2 border-l-[var(--border-strong)] p-4 sm:p-8 space-y-4">
+              <div className="df-card-surface df-ambient df-panel-hairline p-4 sm:p-8 space-y-4">
                 <h2 className="text-2xl font-extrabold text-[var(--text-primary)]">
                   {activeGroup.title}
                 </h2>
@@ -126,13 +141,20 @@ export default function DigitalTransformationPage() {
             </div>
           </div>
 
-          {/* Complete Index of All 19 Services Across 5 Groups */}
           <div className="border-t border-[var(--border-strong)] pt-12 space-y-8">
             <SectionHeading as="h2" size="h2">
-              Complete Transformation Capabilities (5 Groups · 19 Services)
+              {isAr ? (
+                <>
+                  قدرات التحول المترابط <AccentWord>(5 مجموعات · 19 خدمة)</AccentWord>
+                </>
+              ) : (
+                <>
+                  Connected Transformation Capabilities <AccentWord>(5 Groups · 19 Services)</AccentWord>
+                </>
+              )}
             </SectionHeading>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {TRANSFORMATION_GROUPS.map((group) => (
+              {groups.map((group) => (
                 <div
                   key={group.id}
                   className="df-card-surface df-ambient p-4 sm:p-6 space-y-4"
@@ -159,7 +181,7 @@ export default function DigitalTransformationPage() {
             </div>
 
             <p className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
-              {DIGITAL_TRANSFORMATION_COPY.closing}
+              {copy.closing}
             </p>
           </div>
         </Container>

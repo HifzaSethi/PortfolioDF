@@ -44,7 +44,7 @@ const DEFAULT_PUBLIC_CONFIG: PublicChatConfig = {
     "Ask about Digital Field.'s Intelligence Framework, five practices, DF. Studio, or hospitality capabilities.",
   suggestedQuestions: [],
   disclaimer:
-    "AI assistant. Answers are based on Digital Field.'s published information. For proposals and pricing, contact the team.",
+    "AI assistant. Answers are based on Digital Field.'s published information. For proposals and pricing, contact the Squad.",
   handoffPath: '/contact',
   maxInputChars: DEFAULT_MAX_INPUT_CHARS,
   maxHistoryMessages: DEFAULT_MAX_HISTORY_MESSAGES,
@@ -132,7 +132,7 @@ export async function streamPublicChat(params: {
   const endpoint = getSupabaseFunctionUrl('chat');
   const anonKey = getSupabaseAnonKey();
   if (!endpoint || !anonKey) {
-    throw new Error('The assistant is temporarily unavailable. Please contact the team directly.');
+    throw new Error('The assistant is temporarily unavailable. Please contact the Squad directly.');
   }
 
   const bearer = await getBearerAuthToken();
@@ -154,11 +154,11 @@ export async function streamPublicChat(params: {
     if (res.status === 400) {
       throw new Error('Please check your message length and try again.');
     }
-    throw new Error('The assistant is temporarily unavailable. Please contact the team directly.');
+    throw new Error('The assistant is temporarily unavailable. Please contact the Squad directly.');
   }
 
   if (!res.body) {
-    throw new Error('The assistant is temporarily unavailable. Please contact the team directly.');
+    throw new Error('The assistant is temporarily unavailable. Please contact the Squad directly.');
   }
 
   const reader = res.body.getReader();
@@ -189,7 +189,7 @@ export async function streamPublicChat(params: {
 
         if (parsed.error) {
           throw new Error(
-            'The assistant is temporarily unavailable. Please contact the team directly.'
+            'The assistant is temporarily unavailable. Please contact the Squad directly.'
           );
         }
         if (typeof parsed.delta === 'string' && parsed.delta.length > 0) {

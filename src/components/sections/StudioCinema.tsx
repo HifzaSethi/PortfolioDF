@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Poin
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useContent } from '../../context/ContentContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useLocalizedData } from '../../i18n/data.ar';
+import { useT } from '../../i18n/useLanguage';
 import { getPortfolioImageUrl } from '../../lib/supabase';
 
 type FilmTransitionType = 'wipe' | 'push' | 'letterbox' | 'lightleak' | 'whip';
@@ -30,8 +32,10 @@ export function StudioCinema() {
   const [isOffscreen, setIsOffscreen] = useState(false);
   const [isTabHidden, setIsTabHidden] = useState(false);
 
-  const { content, portfolioItems } = useContent();
-  const disciplines = content.studio.disciplines;
+  const { portfolioItems } = useContent();
+  const { studioDisciplines } = useLocalizedData();
+  const t = useT();
+  const disciplines = studioDisciplines;
   const total = Math.max(1, disciplines.length);
   const safeIndex = activeIndex % total;
   const activeDiscipline = disciplines[safeIndex] ?? disciplines[0];
@@ -76,7 +80,6 @@ export function StudioCinema() {
     [activeIndex, total]
   );
 
-  // Track visibility off-screen and tab hidden
   useEffect(() => {
     const host = rootRef.current;
     const onVisibility = () => setIsTabHidden(document.hidden);
@@ -97,7 +100,6 @@ export function StudioCinema() {
     };
   }, []);
 
-  // 5.5s Autoplay timer
   useEffect(() => {
     if (!isPlaying) return;
     const timer = window.setTimeout(() => {
@@ -107,12 +109,13 @@ export function StudioCinema() {
   }, [activeIndex, goToIndex, isPlaying]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const isRtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      goToIndex(activeIndex + 1);
+      goToIndex(activeIndex + (isRtl ? -1 : 1));
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      goToIndex(activeIndex - 1);
+      goToIndex(activeIndex + (isRtl ? 1 : -1));
     }
   };
 
@@ -126,9 +129,10 @@ export function StudioCinema() {
     if (!start) return;
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
+    const isRtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
     if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-      if (dx < 0) goToIndex(activeIndex + 1);
-      else goToIndex(activeIndex - 1);
+      const goForward = isRtl ? dx > 0 : dx < 0;
+      goToIndex(activeIndex + (goForward ? 1 : -1));
     }
   };
 
@@ -158,7 +162,7 @@ export function StudioCinema() {
       ref={rootRef}
       role="region"
       aria-roledescription="carousel"
-      aria-label="DF. Studio Creative Disciplines Reel"
+      aria-label={t.diagrams.studioReelAria}
       tabIndex={0}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -171,15 +175,13 @@ export function StudioCinema() {
       onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className="space-y-4 focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-4"
+      className="space-y-4 [perspective:1400px] focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-4"
     >
-      {/* Cinema Stage (21:9 desktop, 16:9 mobile) */}
       <div
-        className="relative overflow-hidden rounded-[12px] border border-[var(--border-dark-strong)] bg-[var(--near-black)]"
+        className="relative overflow-hidden rounded-[12px] border border-[var(--border-dark-strong)] bg-[var(--black)] transition-[transform,border-color,box-shadow] duration-[var(--dur-slow)] ease-[var(--ease-out)] hover:border-[var(--purple)]/70 hover:shadow-[var(--shadow-lift)]"
         aria-live="off"
       >
         <div className="relative overflow-hidden aspect-video lg:aspect-[21/9]">
-          {/* Outgoing Slide Layer */}
           {prevDiscipline && prevSrc && (
             <div
               key={`out-${prevDiscipline.id}-${transitionSeed}`}
@@ -198,12 +200,11 @@ export function StudioCinema() {
             </div>
           )}
 
-          {/* Active Slide Layer */}
           <div
             key={`in-${activeDiscipline.id}-${transitionSeed}`}
             role="group"
             aria-roledescription="slide"
-            aria-label={`Discipline ${safeIndex + 1} of ${total}: ${activeDiscipline.title}`}
+            aria-label={`${safeIndex + 1} / ${total}: ${activeDiscipline.title}`}
             className={`relative h-full w-full ${incomingClass}`}
           >
             {activeSrc ? (
@@ -217,45 +218,42 @@ export function StudioCinema() {
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div className="flex h-full w-full items-start justify-between bg-[linear-gradient(135deg,#010102_0%,#0E0E13_65%,#010102_100%)] p-6 sm:p-10">
-                <p className="max-w-xl text-sm sm:text-base leading-relaxed text-[var(--off-white)]/85">
+              <div className="df-mesh flex h-full w-full items-start justify-between p-6 sm:p-10">
+                <p className="relative z-10 max-w-xl text-sm sm:text-base leading-relaxed text-[var(--white)]/85">
                   {activeDiscipline.shotDescription}
                 </p>
               </div>
             )}
           </div>
 
-          {/* Letterbox 2.39:1 Squeeze Bars (triggered during letterbox transition only) */}
           {transitionSeed > 0 && transitionType === 'letterbox' && !reducedMotion && (
             <>
               <div
                 key={`lb-top-${transitionSeed}`}
                 aria-hidden="true"
-                className="df-cinema-letterbox-bar pointer-events-none absolute inset-x-0 top-0 z-20 h-[14%] origin-top bg-[#010102]"
+                className="df-cinema-letterbox-bar pointer-events-none absolute inset-x-0 top-0 z-20 h-[14%] origin-top bg-[var(--black)]"
               />
               <div
                 key={`lb-bot-${transitionSeed}`}
                 aria-hidden="true"
-                className="df-cinema-letterbox-bar pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[14%] origin-bottom bg-[#010102]"
+                className="df-cinema-letterbox-bar pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[14%] origin-bottom bg-[var(--black)]"
               />
             </>
           )}
 
-          {/* Static SVG feTurbulence Film Grain Overlay (~6% opacity) */}
           <div
             aria-hidden="true"
             className="df-film-grain pointer-events-none absolute inset-0 z-20"
           />
         </div>
 
-        {/* Below stage on mobile (<sm) so 16:9 canvas is unobstructed; scrim overlay on sm+ */}
-        <div className="relative sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-0 z-30 border-t border-[var(--border-dark)] sm:border-t-0 bg-[var(--near-black)] sm:bg-transparent sm:bg-gradient-to-t sm:from-[#010102]/95 sm:via-[#010102]/70 sm:to-transparent p-4 sm:p-8 sm:pt-16 text-[var(--off-white)]">
+        <div className="relative sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-0 z-30 border-t border-[var(--border-dark)] sm:border-t-0 bg-[var(--black)] sm:bg-transparent sm:bg-gradient-to-t sm:from-[#010102]/95 sm:via-[#010102]/70 sm:to-transparent p-4 sm:p-8 sm:pt-16 text-[var(--white)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--eyebrow-accent)] tabular-nums">
-              {activeDiscipline.title.toUpperCase()}
+              {activeDiscipline.title}
             </p>
-            <p className="hidden sm:block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--off-white)]/65 tabular-nums">
-              2.39:1 &middot; DF. STUDIO REEL
+            <p className="hidden sm:block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--white)]/65 tabular-nums">
+              {t.diagrams.studioReelLabel}
             </p>
           </div>
 
@@ -264,12 +262,12 @@ export function StudioCinema() {
             className="mt-2 max-w-3xl space-y-1.5"
           >
             <div className="overflow-hidden">
-              <h3 className="df-line-mask-rise text-xl sm:text-4xl font-extrabold tracking-tight text-[var(--off-white)]">
+              <h3 className="df-line-mask-rise text-xl sm:text-4xl font-extrabold tracking-tight text-[var(--white)]">
                 {activeDiscipline.title}
               </h3>
             </div>
             <div className="overflow-hidden">
-              <p className="df-line-mask-rise text-xs sm:text-base font-medium text-[var(--off-white)]/88">
+              <p className="df-line-mask-rise text-xs sm:text-base font-medium text-[var(--white)]/88">
                 {activeDiscipline.tagline}
               </p>
             </div>
@@ -277,12 +275,11 @@ export function StudioCinema() {
         </div>
       </div>
 
-      {/* Carousel Controls & Frame Progress Ticks */}
       <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div
           className="grid grid-cols-6 w-full sm:w-auto sm:flex sm:items-center sm:gap-2"
           role="tablist"
-          aria-label="Studio reel scenes"
+          aria-label={t.diagrams.studioReelTabsAria}
         >
           {disciplines.map((disc, idx) => {
             const isCurrent = idx === safeIndex;
@@ -292,7 +289,7 @@ export function StudioCinema() {
                 type="button"
                 role="tab"
                 aria-selected={isCurrent}
-                aria-label={`${disc.title} (${idx + 1} of ${total})`}
+                aria-label={`${disc.title} (${idx + 1} / ${total})`}
                 onClick={() => goToIndex(idx)}
                 className="group flex h-11 min-w-[44px] items-center justify-center px-1 sm:px-1.5 cursor-pointer"
               >
@@ -300,7 +297,7 @@ export function StudioCinema() {
                   aria-hidden="true"
                   className={`block h-2 transition-[width,background-color] duration-[var(--dur-base)] ease-[var(--ease-out)] ${
                     isCurrent
-                      ? 'w-7 sm:w-9 df-gradient-accent'
+                      ? 'w-7 sm:w-9 bg-[var(--pink)]'
                       : 'w-4 sm:w-5 bg-[var(--border-strong)] group-hover:bg-[var(--link-accent)]'
                   }`}
                 />
@@ -314,18 +311,18 @@ export function StudioCinema() {
             type="button"
             onClick={() => setUserPaused((p) => !p)}
             aria-pressed={userPaused}
-            aria-label={userPaused ? 'Play discipline reel' : 'Pause discipline reel'}
+            aria-label={userPaused ? t.diagrams.studioPlayReel : t.diagrams.studioPauseReel}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-primary)] df-interactive hover:border-[var(--link-accent)] cursor-pointer"
           >
             {userPaused ? (
               <>
                 <Play aria-hidden="true" className="h-3.5 w-3.5" />
-                <span>Play</span>
+                <span>{t.diagrams.studioPlay}</span>
               </>
             ) : (
               <>
                 <Pause aria-hidden="true" className="h-3.5 w-3.5" />
-                <span>Pause</span>
+                <span>{t.diagrams.studioPause}</span>
               </>
             )}
           </button>
@@ -333,19 +330,19 @@ export function StudioCinema() {
           <button
             type="button"
             onClick={() => goToIndex(activeIndex - 1)}
-            aria-label="Previous discipline scene"
+            aria-label={t.diagrams.studioPrevScene}
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] df-interactive hover:border-[var(--link-accent)] cursor-pointer"
           >
-            <ChevronLeft aria-hidden="true" className="h-4 w-4" />
+            <ChevronLeft aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
           </button>
 
           <button
             type="button"
             onClick={() => goToIndex(activeIndex + 1)}
-            aria-label="Next discipline scene"
+            aria-label={t.diagrams.studioNextScene}
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] df-interactive hover:border-[var(--link-accent)] cursor-pointer"
           >
-            <ChevronRight aria-hidden="true" className="h-4 w-4" />
+            <ChevronRight aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
           </button>
         </div>
       </div>

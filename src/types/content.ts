@@ -12,7 +12,7 @@ export interface CoreValue {
   summary: string;
   detail: string;
   timeline?: Array<{
-    stage: 'NOW' | 'NEXT' | 'THEN' | 'FUTURE';
+    stage: string;
     action: string;
   }>;
 }
@@ -55,6 +55,13 @@ export interface PracticeSummary {
   keyServices: string[];
   isCore?: boolean;
   isCreativeArm?: boolean;
+  ar?: {
+    name?: string;
+    roleLabel?: string;
+    tagline?: string;
+    summary?: string;
+    keyServices?: string[];
+  };
 }
 
 export interface IntelligenceServiceItem {
@@ -138,6 +145,10 @@ export interface IndustryItem {
     srcSet?: string;
     sizes?: string;
     alt: string;
+  };
+  ar?: {
+    name?: string;
+    approachNote?: string;
   };
 }
 

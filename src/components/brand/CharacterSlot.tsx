@@ -4,7 +4,6 @@ import { SITE_CONFIG } from '../../config/site';
  * BRAND CHARACTERS: Di & Fi
  * Renders nothing visible in production until official character assets
  * are configured in src/config/site.ts.
- * Includes mandatory AI-generated imagery disclosure label when rendered.
  */
 
 interface CharacterSlotProps {
@@ -26,7 +25,7 @@ export function CharacterSlot({ name, className = '' }: CharacterSlotProps) {
         className="block h-auto max-w-full object-contain"
       />
       <figcaption className="mt-2 text-xs text-[var(--text-muted)]">
-        AI-generated imagery is labeled where disclosure is required.
+        Synthetically generated brand imagery, disclosed where required.
       </figcaption>
     </figure>
   );

@@ -1,7 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import path from 'path';
-import {defineConfig} from 'vite';
+import path from 'node:path';
+import { defineConfig } from 'vite';
 
 export default defineConfig(() => {
   return {
@@ -13,9 +13,35 @@ export default defineConfig(() => {
         'three/examples/jsm/environments/RoomEnvironment.js',
       ],
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          manualChunks(id) {
+            if (
+              id.includes('/node_modules/react/') ||
+              id.includes('/node_modules/react-dom/') ||
+              id.includes('/node_modules/react-router') ||
+              id.includes('/node_modules/scheduler/')
+            ) {
+              return 'react';
+            }
+            if (id.includes('/node_modules/gsap/')) {
+              return 'gsap';
+            }
+            if (id.includes('/node_modules/three/')) {
+              return 'three';
+            }
+            if (id.includes('/node_modules/@supabase/')) {
+              return 'supabase';
+            }
+            return undefined;
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {

@@ -3,10 +3,29 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, Moon, Sun } from 'lucide-react';
 import { HEADER_CTA, PRIMARY_NAV } from '../../config/nav';
 import { useTheme } from '../../hooks/useTheme';
+import { stripArPrefix } from '../../i18n/status';
+import { useLanguage, useT } from '../../i18n/useLanguage';
 import { Logo } from '../brand/Logo';
 import { LinkButton } from '../ui/Button';
 import { MegaMenu } from './MegaMenu';
 import { MobileNav } from './MobileNav';
+
+function getNavLabel(path: string, fallback: string, t: ReturnType<typeof useT>): string {
+  switch (path) {
+    case '/about':
+      return t.nav.about;
+    case '/services':
+      return t.nav.services;
+    case '/studio':
+      return t.nav.studio;
+    case '/industries':
+      return t.nav.industries;
+    case '/hospitality':
+      return t.nav.hospitality;
+    default:
+      return fallback;
+  }
+}
 
 export function Header() {
   const [condensed, setCondensed] = useState(false);
@@ -17,9 +36,11 @@ export function Header() {
   const hoverOpenedAtRef = useRef<number>(0);
   const location = useLocation();
   const { theme, setTheme } = useTheme();
+  const { lang, localePath, switchTargetPath, setLanguagePreference } = useLanguage();
+  const t = useT();
 
   useEffect(() => {
-    const onScroll = () => setCondensed(window.scrollY > 36);
+    const onScroll = () => setCondensed(window.scrollY > 80);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -30,17 +51,42 @@ export function Header() {
     setMobileOpen(false);
   }, [location.pathname]);
 
+  const condensedRef = useRef(condensed);
+  condensedRef.current = condensed;
+
   useEffect(() => {
     const el = headerRef.current;
     if (!el || typeof document === 'undefined') return;
-    const updateHeight = () => {
-      document.documentElement.style.setProperty('--header-height', `${el.offsetHeight}px`);
+    let rafId = 0;
+    let lastHeight = 0;
+    let lastWidth = window.innerWidth;
+
+    const applyHeight = (force = false) => {
+      const nextWidth = window.innerWidth;
+      const widthChanged = nextWidth !== lastWidth;
+      if (!force && condensedRef.current && !widthChanged) return;
+      const nextHeight = el.offsetHeight;
+      if (!nextHeight || nextHeight === lastHeight) return;
+      lastWidth = nextWidth;
+      lastHeight = nextHeight;
+      document.documentElement.style.setProperty('--header-height', `${nextHeight}px`);
     };
-    updateHeight();
+
+    applyHeight(true);
     if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(updateHeight);
+
+    const ro = new ResizeObserver(() => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        applyHeight(false);
+      });
+    });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -77,6 +123,14 @@ export function Header() {
     }, 150);
   };
 
+  const triggerTheme = (next: 'day' | 'night', target: HTMLButtonElement) => {
+    const rect = target.getBoundingClientRect();
+    setTheme(next, {
+      x: Math.round(rect.left + rect.width / 2),
+      y: Math.round(rect.top + rect.height / 2),
+    });
+  };
+
   return (
     <>
       <a
@@ -89,43 +143,86 @@ export function Header() {
             main.scrollIntoView({ behavior: 'auto', block: 'start' });
           }
         }}
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--z-skip)] focus:bg-[var(--text-primary)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--bg-page)]"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[var(--z-skip)] focus:bg-[var(--text-primary)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--bg-page)]"
       >
-        Skip to main content
+        {t.actions.skipToContent}
       </a>
 
       <header
         ref={headerRef}
         onMouseLeave={scheduleCloseMega}
-        className={`sticky top-0 z-[var(--z-header)] border-b border-[var(--border-subtle)] bg-[var(--header-bg)] backdrop-blur-md py-2.5 transition-[box-shadow,background-color,border-color] duration-[var(--dur-base)] ease-[var(--ease-out)] ${
-          condensed ? 'shadow-[var(--shadow-subtle)]' : ''
+        className={`fixed top-0 inset-x-0 z-[var(--z-header)] pointer-events-none transition-[padding] duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+          condensed ? 'lg:pt-2.5 lg:pb-1 lg:px-6' : 'lg:pt-4 lg:pb-1.5 lg:px-6'
         }`}
       >
-        <div className="mx-auto flex max-w-[var(--container-max)] items-center justify-between gap-1.5 sm:gap-5 px-4 sm:px-8 lg:px-10">
-          {/* Zone 1: Primary Lockup on Desktop (1X clear space), Compact DF Mark on Mobile */}
+        {/* Mobile Pinned Top Bar (< 1024px) */}
+        <div
+          className={`pointer-events-auto flex lg:hidden items-center justify-between gap-3 border-b border-[var(--border-dark)] bg-[rgba(1,1,2,0.92)] backdrop-blur-xl text-[var(--white)] px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 ${
+            condensed ? 'shadow-[0_10px_30px_rgba(0,0,0,0.55)]' : ''
+          }`}
+        >
           <Link
-            to="/"
-            aria-label="Digital Field. Home"
-            className="df-header-logo-link inline-flex min-h-[44px] items-center shrink-0 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--focus-color)]"
+            to={localePath('/')}
+            aria-label={t.nav.homeAriaLabel}
+            className="df-header-logo-link inline-flex min-h-[44px] min-w-[44px] items-center justify-center shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--blue-hi)]"
           >
-            <span className="hidden sm:inline-flex">
-              <Logo variant="lockup-standard" theme="auto" size="md" interactive />
-            </span>
-            <span className="inline-flex sm:hidden">
-              <Logo variant="icon" theme="auto" size="md" interactive />
-            </span>
+            <Logo variant="icon" theme="dark" size="md" interactive />
           </Link>
 
-          {/* Zone 2: Single-line Primary Navigation */}
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              to={switchTargetPath}
+              onClick={() => setLanguagePreference(lang === 'en' ? 'ar' : 'en')}
+              aria-label={
+                lang === 'en'
+                  ? t.actions.switchLanguageToArAria
+                  : t.actions.switchLanguageToEnAria
+              }
+              hrefLang={lang === 'en' ? 'ar' : 'en'}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[var(--border-dark-strong)] bg-[rgba(244,241,234,0.06)] px-3 text-xs font-bold tracking-tight text-[var(--white)] hover:border-[var(--blue-hi)] hover:text-[var(--blue-hi)] whitespace-nowrap"
+            >
+              {lang === 'en' ? t.actions.switchToAr : t.actions.switchToEn}
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label={t.actions.openMenu}
+              aria-expanded={mobileOpen}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-[11px] border border-[var(--border-dark-strong)] bg-[rgba(244,241,234,0.06)] text-[var(--white)] hover:border-[var(--blue-hi)] cursor-pointer shrink-0"
+            >
+              <Menu aria-hidden="true" className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Desktop Studio Floating Header (>= 1024px) */}
+        <div
+          className={`pointer-events-auto relative mx-auto hidden lg:flex items-center justify-between gap-3 xl:gap-5 rounded-full border border-[var(--border-dark-strong)] bg-[rgba(1,1,2,0.88)] backdrop-blur-xl text-[var(--white)] transition-[max-width,padding,background-color,box-shadow] duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+            condensed
+              ? 'max-w-[1160px] px-4 py-1.5 bg-[rgba(1,1,2,0.95)] shadow-[0_18px_46px_rgba(0,0,0,0.62)]'
+              : 'max-w-[1260px] px-5 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.38)]'
+          }`}
+        >
+          <Link
+            to={localePath('/')}
+            aria-label={t.nav.homeAriaLabel}
+            className="df-header-logo-link inline-flex min-h-[44px] items-center shrink-0 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--blue-hi)]"
+          >
+            <Logo variant="lockup-standard" theme="dark" size="sm" interactive />
+          </Link>
+
           <nav
-            aria-label="Primary"
-            className="hidden lg:flex items-center gap-4 xl:gap-6 text-[13px] xl:text-sm font-semibold text-[var(--text-primary)]"
+            aria-label={t.nav.primaryNavAriaLabel}
+            className="flex items-center justify-center gap-3 xl:gap-5 text-[13px] xl:text-sm font-semibold text-[var(--white)]"
           >
             {PRIMARY_NAV.map((item) => {
               const isServices = Boolean(item.children);
+              const normalizedActive = stripArPrefix(location.pathname);
               const isActive =
-                location.pathname === item.path ||
-                (isServices && location.pathname.startsWith('/services'));
+                normalizedActive === item.path ||
+                (isServices && normalizedActive.startsWith('/services'));
+              const label = getNavLabel(item.path, item.label, t);
 
               if (isServices) {
                 return (
@@ -135,19 +232,19 @@ export function Header() {
                     onMouseEnter={openMega}
                   >
                     <Link
-                      to={item.path}
+                      to={localePath(item.path)}
                       onFocus={openMega}
                       className={`df-link-sweep whitespace-nowrap shrink-0 py-1.5 transition-colors ${
-                        isActive ? 'text-[var(--link-accent)]' : 'hover:text-[var(--link-accent)]'
+                        isActive ? 'text-[var(--blue-hi)]' : 'text-[var(--white)] hover:text-[var(--blue-hi)]'
                       }`}
                     >
-                      {item.label}
+                      {label}
                     </Link>
                     <button
                       type="button"
                       aria-expanded={megaOpen}
                       aria-controls="services-megamenu"
-                      aria-label="Toggle Services menu"
+                      aria-label={t.actions.toggleServicesMenu}
                       onClick={() => {
                         const openedViaHoverJustNow =
                           hoverOpenedAtRef.current > 0 &&
@@ -159,7 +256,7 @@ export function Header() {
                           setMegaOpen((v) => !v);
                         }
                       }}
-                      className="ml-0.5 inline-flex h-11 w-9 items-center justify-center text-current hover:text-[var(--link-accent)] cursor-pointer"
+                      className="ms-0.5 inline-flex h-10 w-8 items-center justify-center text-[var(--white)]/85 hover:text-[var(--blue-hi)] cursor-pointer"
                     >
                       <ChevronDown
                         aria-hidden="true"
@@ -175,109 +272,94 @@ export function Header() {
               return (
                 <Link
                   key={item.path}
-                  to={item.path}
+                  to={localePath(item.path)}
                   onMouseEnter={() => setMegaOpen(false)}
                   className={`df-link-sweep whitespace-nowrap shrink-0 py-1.5 transition-colors ${
-                    isActive ? 'text-[var(--link-accent)]' : 'hover:text-[var(--link-accent)]'
+                    isActive ? 'text-[var(--blue-hi)]' : 'text-[var(--white)] hover:text-[var(--blue-hi)]'
                   }`}
                 >
-                  {item.label}
+                  {label}
                 </Link>
               );
             })}
           </nav>
 
-          {/* Zone 3: Day / Night Segmented Toggle + Primary Skewed CTA + Mobile Drawer Trigger */}
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          {/* Right: Hairline divider + Language Switcher + Day/Night Toggle + Primary CTA */}
+          <div className="flex items-center gap-2 border-s border-[var(--border-dark)] ps-3 shrink-0">
+            <Link
+              to={switchTargetPath}
+              onClick={() => setLanguagePreference(lang === 'en' ? 'ar' : 'en')}
+              aria-label={
+                lang === 'en'
+                  ? t.actions.switchLanguageToArAria
+                  : t.actions.switchLanguageToEnAria
+              }
+              hrefLang={lang === 'en' ? 'ar' : 'en'}
+              className="inline-flex min-h-[38px] items-center justify-center rounded-full border border-[var(--border-dark-strong)] bg-[rgba(244,241,234,0.07)] px-3 text-xs font-bold tracking-tight text-[var(--white)] hover:border-[var(--blue-hi)] hover:text-[var(--blue-hi)] whitespace-nowrap"
+            >
+              {lang === 'en' ? t.actions.switchToAr : t.actions.switchToEn}
+            </Link>
+
             <div
               role="group"
-              aria-label="Theme mode"
-              className="relative grid grid-cols-2 items-center rounded-[11px] border border-[var(--border-strong)] bg-[var(--bg-tint)] p-0.5 shrink-0"
+              aria-label={t.actions.themeModeAriaLabel}
+              className="relative grid grid-cols-2 items-center rounded-full border border-[var(--border-dark-strong)] bg-[rgba(244,241,234,0.07)] p-0.5 shrink-0"
             >
-              {/* Sliding active pill thumb */}
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-[9px] transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+                className={`pointer-events-none absolute top-0.5 bottom-0.5 start-0.5 w-[calc(50%-2px)] rounded-full transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${
                   theme === 'night'
-                    ? 'translate-x-full df-gradient-accent shadow-[0_2px_10px_rgba(179,79,255,0.34)]'
-                    : 'translate-x-0 bg-[var(--near-black)] shadow-[0_2px_10px_rgba(11,12,15,0.22)]'
+                    ? 'ltr:translate-x-full rtl:-translate-x-full bg-[var(--blue)]'
+                    : 'translate-x-0 bg-[var(--white)]'
                 }`}
               />
 
               <button
                 type="button"
                 aria-pressed={theme === 'day'}
-                title="Switch to Day theme"
-                onClick={(e) => {
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  setTheme('day', {
-                    x: Math.round(rect.left + rect.width / 2),
-                    y: Math.round(rect.top + rect.height / 2),
-                  });
-                }}
-                className={`relative z-10 inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] rounded-[9px] px-2.5 sm:px-3 py-1 text-xs font-bold tracking-tight whitespace-nowrap cursor-pointer transition-colors duration-[var(--dur-base)] focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2 ${
+                title={t.actions.switchToDayTitle}
+                onClick={(e) => triggerTheme('day', e.currentTarget)}
+                className={`relative z-10 inline-flex items-center justify-center gap-1 min-h-[38px] rounded-full px-2.5 py-1 text-xs font-bold tracking-tight whitespace-nowrap cursor-pointer transition-colors duration-[var(--dur-base)] focus-visible:outline-2 focus-visible:outline-[var(--blue-hi)] focus-visible:outline-offset-2 ${
                   theme === 'day'
-                    ? 'text-[var(--off-white)]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    ? 'text-[var(--black)]'
+                    : 'text-[var(--on-dark-muted)] hover:text-[var(--white)]'
                 }`}
               >
-                <Sun
-                  aria-hidden="true"
-                  className={`h-3.5 w-3.5 shrink-0 transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${
-                    theme === 'day' ? 'rotate-0 scale-105' : '-rotate-45 scale-90 opacity-75'
-                  }`}
-                />
-                <span>Day</span>
+                <span className="df-theme-icon-wrap" data-flipped={theme === 'day' ? 'false' : 'true'}>
+                  <Sun aria-hidden="true" className="df-theme-icon h-3.5 w-3.5 shrink-0" />
+                </span>
+                <span>{t.actions.day}</span>
               </button>
 
               <button
                 type="button"
                 aria-pressed={theme === 'night'}
-                title="Switch to Night theme"
-                onClick={(e) => {
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  setTheme('night', {
-                    x: Math.round(rect.left + rect.width / 2),
-                    y: Math.round(rect.top + rect.height / 2),
-                  });
-                }}
-                className={`relative z-10 inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] rounded-[9px] px-2.5 sm:px-3 py-1 text-xs font-bold tracking-tight whitespace-nowrap cursor-pointer transition-colors duration-[var(--dur-base)] focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2 ${
+                title={t.actions.switchToNightTitle}
+                onClick={(e) => triggerTheme('night', e.currentTarget)}
+                className={`relative z-10 inline-flex items-center justify-center gap-1 min-h-[38px] rounded-full px-2.5 py-1 text-xs font-bold tracking-tight whitespace-nowrap cursor-pointer transition-colors duration-[var(--dur-base)] focus-visible:outline-2 focus-visible:outline-[var(--blue-hi)] focus-visible:outline-offset-2 ${
                   theme === 'night'
-                    ? 'text-[var(--off-white)]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    ? 'text-[var(--white)]'
+                    : 'text-[var(--on-dark-muted)] hover:text-[var(--white)]'
                 }`}
               >
-                <Moon
-                  aria-hidden="true"
-                  className={`h-3.5 w-3.5 shrink-0 transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${
-                    theme === 'night' ? 'rotate-0 scale-105' : 'rotate-12 scale-90 opacity-75'
-                  }`}
-                />
-                <span>Night</span>
+                <span className="df-theme-icon-wrap" data-flipped={theme === 'night' ? 'false' : 'true'}>
+                  <Moon aria-hidden="true" className="df-theme-icon h-3.5 w-3.5 shrink-0" />
+                </span>
+                <span>{t.actions.night}</span>
               </button>
             </div>
 
             <LinkButton
               to={HEADER_CTA.path}
-              variant={theme === 'night' ? 'gradient' : 'primary'}
-              className="hidden md:inline-flex px-4 xl:px-5 text-xs xl:text-sm"
+              variant="primary"
+              className="rounded-full !min-h-[40px] !px-4 !py-1.5 !text-xs"
             >
-              {HEADER_CTA.label}
+              {t.actions.startConversation}
             </LinkButton>
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open navigation menu"
-              aria-expanded={mobileOpen}
-              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-[11px] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer shrink-0"
-            >
-              <Menu aria-hidden="true" className="h-5 w-5" />
-            </button>
           </div>
-        </div>
 
-        <MegaMenu isOpen={megaOpen} onClose={() => setMegaOpen(false)} />
+          <MegaMenu isOpen={megaOpen} onClose={() => setMegaOpen(false)} />
+        </div>
       </header>
 
       <MobileNav isOpen={mobileOpen} onClose={() => setMobileOpen(false)} />

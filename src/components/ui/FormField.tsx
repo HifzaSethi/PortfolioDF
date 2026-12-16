@@ -28,7 +28,7 @@ export function FormField({
         >
           {label}
           {required && (
-            <span className="ml-1 text-[var(--status-error)]" aria-hidden="true">
+            <span className="ms-1 text-[var(--status-error)]" aria-hidden="true">
               *
             </span>
           )}

@@ -1,11 +1,20 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { getCssToken } from '../../config/brand';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useTheme } from '../../hooks/useTheme';
+import { useT } from '../../i18n/useLanguage';
 import { GlowCore } from './shared/GlowCore';
 import { SignalNode } from './shared/SignalNode';
 import { getGroupPalette, type SignalGroup } from './shared/diagramTokens';
 import { useInViewActive, useInViewOnce } from './shared/useInViewOnce';
 import { usePageVisible } from './shared/usePageVisible';
+
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.replace('#', '').trim();
+  const parsed = Number.parseInt(clean, 16);
+  if (Number.isNaN(parsed)) return `rgba(157, 0, 255, ${alpha})`;
+  return `rgba(${(parsed >> 16) & 255}, ${(parsed >> 8) & 255}, ${parsed & 255}, ${alpha})`;
+}
 
 interface NodeSpec {
   id: string;
@@ -107,15 +116,16 @@ const NODES: NodeSpec[] = [
   },
 ];
 
-function easeOutBackSoft(t: number): number {
-  const c1 = 0.72;
-  const c3 = c1 + 1;
-  const x = t - 1;
-  return 1 + c3 * x * x * x + c1 * x * x;
+function easeOutStudio(t: number): number {
+  return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
 }
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
 }
 
 function computeQuadraticControl(
@@ -154,29 +164,105 @@ function evalQuadratic(
   };
 }
 
+function approxQuadraticLength(
+  x1: number,
+  y1: number,
+  cx: number,
+  cy: number,
+  x2: number,
+  y2: number
+): number {
+  let len = 0;
+  let px = x1;
+  let py = y1;
+  const steps = 6;
+  for (let s = 1; s <= steps; s++) {
+    const t = s / steps;
+    const u = 1 - t;
+    const nx = u * u * x1 + 2 * u * t * cx + t * t * x2;
+    const ny = u * u * y1 + 2 * u * t * cy + t * t * y2;
+    len += Math.hypot(nx - px, ny - py);
+    px = nx;
+    py = ny;
+  }
+  return len || 180;
+}
+
 export function SignalAlignmentModel() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const { theme } = useTheme();
+  const t = useT();
   const reducedMotion = useReducedMotion();
   const rawGradId = useId();
   const arcGradId = `df-arc-grad-${rawGradId.replace(/:/g, '')}`;
 
-  const hasEntered = useInViewOnce(containerRef, { threshold: 0.55 });
+  const [isDesktopPin, setIsDesktopPin] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 && window.innerHeight >= 660 : false
+  );
+
+  useEffect(() => {
+    const update = () => {
+      setIsDesktopPin(window.innerWidth >= 1024 && window.innerHeight >= 660);
+    };
+    update();
+    window.addEventListener('resize', update, { passive: true });
+    return () => window.removeEventListener('resize', update);
+  }, []);
+
+  const hasEntered = useInViewOnce(containerRef, { threshold: 0.45 });
   const inViewActive = useInViewActive(containerRef, { threshold: 0.05 });
   const pageVisible = usePageVisible();
 
   const [isAligned, setIsAligned] = useState<boolean>(() => reducedMotion);
   const [liveStatus, setLiveStatus] = useState<string>('');
   const userInteractedRef = useRef(false);
+  const scrollControlledRef = useRef(false);
+  const scrollProgressRef = useRef(0);
+
+  useEffect(() => {
+    const onEcoSelect = () => {
+      userInteractedRef.current = true;
+      setIsAligned(true);
+    };
+    window.addEventListener('df:select-ecosystem-node', onEcoSelect);
+    return () => window.removeEventListener('df:select-ecosystem-node', onEcoSelect);
+  }, []);
 
   // Imperative DOM refs for zero-React-re-render 60fps animation
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const stageSizeRef = useRef<{ width: number; height: number }>({ width: VIEW_W, height: VIEW_H });
   const nodeGroupRefs = useRef<(SVGGElement | null)[]>([]);
   const chipRefs = useRef<(HTMLDivElement | null)[]>([]);
   const arcPathRefs = useRef<(SVGPathElement | null)[]>([]);
   const pulseDotRefs = useRef<(SVGCircleElement | null)[]>([]);
   const corePulseGroupRef = useRef<SVGGElement | null>(null);
 
-  // Imperative position/transition state (always synchronized without causing re-renders)
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || typeof ResizeObserver === 'undefined') return;
+    let rafId = 0;
+    const updateSize = () => {
+      stageSizeRef.current = {
+        width: Math.max(1, stage.clientWidth),
+        height: Math.max(1, stage.clientHeight),
+      };
+    };
+    updateSize();
+    const ro = new ResizeObserver(() => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        updateSize();
+      });
+    });
+    ro.observe(stage);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
+  }, []);
+
+  // Imperative position/transition state
   const simRef = useRef({
     positions: NODES.map((n) => ({
       x: reducedMotion ? n.aligned.x : n.disconnected.x,
@@ -192,25 +278,83 @@ export function SignalAlignmentModel() {
     corePulseUntilMs: 0,
   });
 
-  // Trigger autoplay once when 55% in view (800ms delay) unless user already toggled
+  // Desktop scroll-pinned scrub progression (scattered -> aligned)
+  useEffect(() => {
+    const el = containerRef.current;
+    if (reducedMotion || !isDesktopPin || !el || typeof window === 'undefined') {
+      scrollControlledRef.current = false;
+      return;
+    }
+
+    let disposed = false;
+    let rafId = 0;
+    let trigger: { kill: () => void } | null = null;
+
+    const mount = async () => {
+      try {
+        const [gsapMod, stMod] = await Promise.all([
+          import('gsap'),
+          import('gsap/ScrollTrigger'),
+        ]);
+        if (disposed || !containerRef.current) return;
+
+        const gsap = gsapMod.default;
+        const { ScrollTrigger } = stMod;
+        gsap.registerPlugin(ScrollTrigger);
+
+        scrollControlledRef.current = true;
+        trigger = ScrollTrigger.create({
+          trigger: containerRef.current,
+          start: 'top top+=104',
+          end: '+=560',
+          pin: true,
+          pinSpacing: true,
+          anticipatePin: 1,
+          scrub: 0.3,
+          onUpdate: (self) => {
+            if (userInteractedRef.current) return;
+            scrollProgressRef.current = self.progress;
+            const resolved = self.progress >= 0.55;
+            setIsAligned((prev) => (prev !== resolved ? resolved : prev));
+          },
+        });
+      } catch {
+        scrollControlledRef.current = false;
+      }
+    };
+
+    rafId = window.requestAnimationFrame(() => {
+      rafId = 0;
+      if (!disposed) void mount();
+    });
+
+    return () => {
+      disposed = true;
+      scrollControlledRef.current = false;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      trigger?.kill();
+    };
+  }, [isDesktopPin, reducedMotion]);
+
+  // Mobile / tablet (<1024px) autoplay fallback when scrolling into view
   useEffect(() => {
     if (reducedMotion) {
       setIsAligned(true);
       simRef.current.targetAligned = true;
       return;
     }
-    if (!hasEntered || userInteractedRef.current) return;
+    if (isDesktopPin || !hasEntered || userInteractedRef.current) return;
 
     const timer = window.setTimeout(() => {
       if (!userInteractedRef.current) {
         setIsAligned(true);
       }
-    }, 800);
+    }, 650);
 
     return () => window.clearTimeout(timer);
-  }, [hasEntered, reducedMotion]);
+  }, [hasEntered, isDesktopPin, reducedMotion]);
 
-  // Synchronize transition start when isAligned flips
+  // Synchronize transition start when isAligned flips (manual override or mobile autoplay)
   useEffect(() => {
     const sim = simRef.current;
     if (reducedMotion) {
@@ -222,8 +366,10 @@ export function SignalAlignmentModel() {
         nodeGroupRefs.current[i]?.setAttribute('transform', `translate(${dest.x}, ${dest.y})`);
         const chip = chipRefs.current[i];
         if (chip) {
-          chip.style.left = `${(dest.x / VIEW_W) * 100}%`;
-          chip.style.top = `${((dest.y + 18) / VIEW_H) * 100}%`;
+          const { width: sw, height: sh } = stageSizeRef.current;
+          const dx = ((dest.x - node.aligned.x) / VIEW_W) * sw;
+          const dy = ((dest.y - node.aligned.y) / VIEW_H) * sh;
+          chip.style.transform = `translate3d(calc(-50% + ${dx.toFixed(1)}px), ${dy.toFixed(1)}px, 0)`;
         }
         const path = arcPathRefs.current[i];
         if (path) {
@@ -245,13 +391,17 @@ export function SignalAlignmentModel() {
       return;
     }
 
+    if (scrollControlledRef.current && !userInteractedRef.current) {
+      sim.targetAligned = isAligned;
+      return;
+    }
+
     sim.startPositions = sim.positions.map((p) => ({ ...p }));
     sim.targetAligned = isAligned;
     sim.transitionStartMs = performance.now();
     sim.inTransition = true;
   }, [isAligned, reducedMotion]);
 
-  // Single 60fps imperative RAF driver — paused cleanly offscreen or when tab is hidden
   const shouldAnimate = !reducedMotion && inViewActive && pageVisible;
 
   useEffect(() => {
@@ -264,6 +414,9 @@ export function SignalAlignmentModel() {
       const elapsedSec = now * 0.001;
       const transElapsed = now - sim.transitionStartMs;
 
+      const isScrubbingScroll = scrollControlledRef.current && !userInteractedRef.current;
+      const scrubP = easeInOutCubic(Math.max(0, Math.min(1, scrollProgressRef.current)));
+
       let allSettled = true;
       let anyPulseArrived = false;
 
@@ -275,13 +428,19 @@ export function SignalAlignmentModel() {
         let x = sim.positions[i].x;
         let y = sim.positions[i].y;
 
-        if (sim.inTransition) {
+        if (isScrubbingScroll) {
+          const breathAmt = (1 - scrubP) * 3.8 + scrubP * 1.2;
+          const bx = Math.sin(elapsedSec * node.driftFreqX + node.driftPhase) * breathAmt;
+          const by = Math.cos(elapsedSec * node.driftFreqY + node.driftPhase) * breathAmt;
+          x = lerp(node.disconnected.x, node.aligned.x, scrubP) + bx;
+          y = lerp(node.disconnected.y, node.aligned.y, scrubP) + by;
+        } else if (sim.inTransition) {
           const localElapsed = Math.max(0, transElapsed - staggerMs);
           const rawT = Math.min(1, localElapsed / durationMs);
           if (rawT < 1) allSettled = false;
 
           const eased = sim.targetAligned
-            ? easeOutBackSoft(rawT)
+            ? easeOutStudio(rawT)
             : easeInOutCubic(rawT);
 
           const start = sim.startPositions[i];
@@ -294,7 +453,7 @@ export function SignalAlignmentModel() {
             sim.targetAligned ? node.arcCurveOffset * 0.85 : -node.arcCurveOffset * 0.7
           );
           const pt = evalQuadratic(
-            Math.max(0, Math.min(1.03, eased)),
+            Math.max(0, Math.min(1, eased)),
             start.x,
             start.y,
             cx,
@@ -305,11 +464,9 @@ export function SignalAlignmentModel() {
           x = pt.x;
           y = pt.y;
         } else if (sim.targetAligned) {
-          // Gentle subtle aligned breath (<= 1.8px)
           x = node.aligned.x + Math.sin(elapsedSec * 0.9 + node.driftPhase) * 1.4;
           y = node.aligned.y + Math.cos(elapsedSec * 0.75 + node.driftPhase) * 1.4;
         } else {
-          // Desynchronized gentle Lissajous drift in disconnected silos
           x = node.disconnected.x + Math.sin(elapsedSec * node.driftFreqX + node.driftPhase) * 5.2;
           y = node.disconnected.y + Math.cos(elapsedSec * node.driftFreqY + node.driftPhase * 1.3) * 4.2;
         }
@@ -323,11 +480,13 @@ export function SignalAlignmentModel() {
 
         const chip = chipRefs.current[i];
         if (chip) {
-          chip.style.left = `${((x / VIEW_W) * 100).toFixed(2)}%`;
-          chip.style.top = `${(((y + 18) / VIEW_H) * 100).toFixed(2)}%`;
+          const basePt = reducedMotion ? node.aligned : node.disconnected;
+          const { width: sw, height: sh } = stageSizeRef.current;
+          const dx = ((x - basePt.x) / VIEW_W) * sw;
+          const dy = ((y - basePt.y) / VIEW_H) * sh;
+          chip.style.transform = `translate3d(calc(-50% + ${dx.toFixed(1)}px), ${dy.toFixed(1)}px, 0)`;
         }
 
-        // Update curved link path between node and GlowCore
         const path = arcPathRefs.current[i];
         if (path) {
           const { cx, cy } = computeQuadraticControl(
@@ -342,10 +501,37 @@ export function SignalAlignmentModel() {
             `M ${x.toFixed(2)} ${y.toFixed(2)} Q ${cx.toFixed(2)} ${cy.toFixed(2)} ${CORE_X} ${CORE_Y}`
           );
 
-          const totalLen = path.getTotalLength() || 180;
+          const totalLen = approxQuadraticLength(x, y, cx, cy, CORE_X, CORE_Y);
           path.style.strokeDasharray = `${totalLen.toFixed(1)}`;
 
-          if (sim.targetAligned) {
+          if (isScrubbingScroll) {
+            const drawProgress = easeInOutCubic(Math.max(0, Math.min(1, (scrubP - 0.3) / 0.6)));
+            path.style.strokeDashoffset = `${((1 - drawProgress) * totalLen).toFixed(1)}`;
+            path.style.opacity = drawProgress > 0.04 ? (drawProgress * 0.82).toFixed(2) : '0';
+
+            const dot = pulseDotRefs.current[i];
+            if (dot) {
+              if (drawProgress > 0.88) {
+                const cyclePos =
+                  ((now + node.pulsePhaseMs) % node.pulsePeriodMs) / node.pulsePeriodMs;
+                const activeWindow = 0.34;
+                if (cyclePos <= activeWindow) {
+                  const ptRatio = easeInOutCubic(cyclePos / activeWindow);
+                  const pulsePt = evalQuadratic(ptRatio, x, y, cx, cy, CORE_X, CORE_Y);
+                  dot.setAttribute('cx', pulsePt.x.toFixed(2));
+                  dot.setAttribute('cy', pulsePt.y.toFixed(2));
+                  const fade =
+                    ptRatio < 0.15 ? ptRatio / 0.15 : ptRatio > 0.85 ? (1 - ptRatio) / 0.15 : 1;
+                  dot.style.opacity = (0.95 * fade).toFixed(2);
+                  if (ptRatio > 0.9) anyPulseArrived = true;
+                } else {
+                  dot.style.opacity = '0';
+                }
+              } else {
+                dot.style.opacity = '0';
+              }
+            }
+          } else if (sim.targetAligned) {
             const arcStartDelay = i * 90 + 260;
             const arcT = sim.inTransition
               ? Math.max(0, Math.min(1, (transElapsed - arcStartDelay) / 680))
@@ -354,7 +540,6 @@ export function SignalAlignmentModel() {
             path.style.strokeDashoffset = `${((1 - drawProgress) * totalLen).toFixed(1)}`;
             path.style.opacity = drawProgress > 0.02 ? '0.82' : '0';
 
-            // Travelling light pulse every 2.4-3.6s after arcs finish drawing
             const dot = pulseDotRefs.current[i];
             if (dot) {
               if (!sim.inTransition || arcT >= 1) {
@@ -384,7 +569,6 @@ export function SignalAlignmentModel() {
               }
             }
           } else {
-            // Retract links when toggling back to disconnected
             const retractT = sim.inTransition
               ? Math.max(0, Math.min(1, transElapsed / 380))
               : 1;
@@ -430,44 +614,57 @@ export function SignalAlignmentModel() {
     setIsAligned((prev) => {
       const next = !prev;
       setLiveStatus(
-        next
-          ? 'Signal Alignment Model resolved: all six signals connected to the central business objective.'
-          : 'Signal Alignment Model switched to disconnected state: signals operating independently.'
+        next ? t.diagrams.signalResolvedStatus : t.diagrams.signalDisconnectedStatus
       );
       return next;
     });
-  }, []);
+  }, [t.diagrams.signalDisconnectedStatus, t.diagrams.signalResolvedStatus]);
 
-  const ringStroke = theme === 'night' ? 'rgba(216,220,227,0.16)' : 'rgba(11,12,15,0.10)';
+  const tokens = useMemo(
+    () => ({
+      black: getCssToken('--black', '#010102'),
+      white: getCssToken('--white', '#F4F1EA'),
+      gray: getCssToken('--gray', '#C1C1C1'),
+      blue: getCssToken('--blue', '#0057FF'),
+      blueHi: getCssToken('--blue-hi', '#1A73FF'),
+      purple: getCssToken('--purple', '#B34FFF'),
+      purpleSoft: getCssToken('--purple-soft', '#B34FFF'),
+    }),
+    [theme]
+  );
+  const { black, white, gray, blue, blueHi, purple, purpleSoft } = tokens;
+
+  const ringStroke = theme === 'night' ? hexToRgba(gray, 0.16) : hexToRgba(black, 0.1);
   const ariaLabel = isAligned
-    ? 'Interactive signal alignment diagram showing Brand, Search, Content, Media, CX & CRM, and Offline & PR resolving along curved paths to one central Business Objective anchor'
-    : 'Interactive signal alignment diagram showing Brand, Search, Content, Media, CX & CRM, and Offline & PR operating independently in disconnected positions';
+    ? t.diagrams.signalAlignedAria
+    : t.diagrams.signalDisconnectedAria;
 
   const coreChipStyles = useMemo(
     () =>
       theme === 'night'
         ? {
-            backgroundColor: 'rgba(5, 6, 9, 0.92)',
-            borderColor: isAligned ? '#B34FFF' : 'rgba(216, 220, 227, 0.36)',
-            color: '#F4F1EA',
+            backgroundColor: hexToRgba(black, 0.92),
+            borderColor: isAligned ? purpleSoft : hexToRgba(gray, 0.36),
+            color: white,
           }
         : {
-            backgroundColor: 'rgba(244, 241, 234, 0.96)',
-            borderColor: isAligned ? '#892CE0' : 'rgba(11, 13, 20, 0.34)',
-            color: '#050609',
+            backgroundColor: hexToRgba(white, 0.96),
+            borderColor: isAligned ? purple : hexToRgba(black, 0.34),
+            color: black,
           },
-    [theme, isAligned]
+    [theme, isAligned, black, white, gray, purple, purpleSoft]
   );
 
   return (
     <div
       ref={containerRef}
+      data-gsap-pinned={isDesktopPin && !reducedMotion ? 'true' : undefined}
       data-diagram-paused={!shouldAnimate ? 'true' : 'false'}
       className="lg:col-span-6 df-card-surface df-ambient df-panel-hairline p-4 sm:p-7 space-y-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-          Signal Alignment Model
+          {t.diagrams.signalAlignmentTitle}
         </span>
         <button
           type="button"
@@ -476,7 +673,7 @@ export function SignalAlignmentModel() {
           className="min-h-[44px] rounded-[11px] px-4 py-1.5 border border-[var(--border-strong)] bg-[var(--bg-page)] text-xs font-bold uppercase tracking-[0.06em] text-[var(--text-primary)] hover:border-[var(--link-accent)] hover:text-[var(--link-accent)] df-interactive cursor-pointer"
         >
           <span>
-            {isAligned ? 'Show Disconnected State' : 'Resolve to Business Objective'}
+            {isAligned ? t.diagrams.showDisconnectedState : t.diagrams.resolveToBusinessObjective}
           </span>
         </button>
       </div>
@@ -488,23 +685,23 @@ export function SignalAlignmentModel() {
 
       {/* Interactive Stage: shared SVG coordinate layer + synced HTML chips >= 12px */}
       <div
+        ref={stageRef}
+        dir="ltr"
         role="img"
         aria-label={ariaLabel}
         className="relative w-full aspect-[400/260] min-h-[230px] rounded-[11px] border border-[var(--border-subtle)] bg-[var(--bg-page)] overflow-hidden"
       >
-        {/* Soft central ambient vignette */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             backgroundImage:
               theme === 'night'
-                ? 'radial-gradient(ellipse 68% 64% at 50% 50%, rgba(179,79,255,0.16), rgba(0,87,255,0.09) 46%, transparent 76%)'
-                : 'radial-gradient(ellipse 68% 64% at 50% 50%, rgba(137,44,224,0.10), rgba(0,87,255,0.06) 48%, transparent 78%)',
+                ? `radial-gradient(ellipse 68% 64% at 50% 50%, ${hexToRgba(purpleSoft, 0.16)}, ${hexToRgba(blue, 0.09)} 46%, transparent 76%)`
+                : `radial-gradient(ellipse 68% 64% at 50% 50%, ${hexToRgba(purple, 0.1)}, ${hexToRgba(blue, 0.06)} 48%, transparent 78%)`,
           }}
         />
 
-        {/* Vector Geometry Layer */}
         <svg
           aria-hidden="true"
           viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
@@ -512,12 +709,11 @@ export function SignalAlignmentModel() {
         >
           <defs>
             <linearGradient id={arcGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={theme === 'night' ? '#5C92FF' : '#0057FF'} />
-              <stop offset="100%" stopColor={theme === 'night' ? '#B34FFF' : '#892CE0'} />
+              <stop offset="0%" stopColor={theme === 'night' ? blueHi : blue} />
+              <stop offset="100%" stopColor={theme === 'night' ? purpleSoft : purple} />
             </linearGradient>
           </defs>
 
-          {/* Subtle orbital guide ellipses */}
           <ellipse
             cx={CORE_X}
             cy={CORE_Y}
@@ -538,7 +734,6 @@ export function SignalAlignmentModel() {
             strokeDasharray="2 4"
           />
 
-          {/* Curved gradient signal arcs + travelling pulses */}
           {NODES.map((node, index) => (
             <g key={`arc-${node.id}`}>
               <path
@@ -557,19 +752,15 @@ export function SignalAlignmentModel() {
                   pulseDotRefs.current[index] = el;
                 }}
                 r="2.6"
-                fill={theme === 'night' ? '#C992FF' : '#892CE0'}
-                stroke={theme === 'night' ? '#5C92FF' : '#0057FF'}
+                fill={theme === 'night' ? purpleSoft : purple}
+                stroke={theme === 'night' ? blueHi : blue}
                 strokeWidth="1.1"
                 style={{ opacity: 0 }}
               />
             </g>
           ))}
 
-          {/* Central DF. Business Objective GlowCore */}
-          <g
-            ref={corePulseGroupRef}
-            transform={`translate(${CORE_X}, ${CORE_Y})`}
-          >
+          <g ref={corePulseGroupRef} transform={`translate(${CORE_X}, ${CORE_Y})`}>
             <GlowCore
               mode={isAligned ? 'aligned' : 'hollow'}
               theme={theme}
@@ -578,7 +769,6 @@ export function SignalAlignmentModel() {
             />
           </g>
 
-          {/* Six Slanted Signal Nodes */}
           {NODES.map((node, index) => {
             const initPt = reducedMotion ? node.aligned : node.disconnected;
             return (
@@ -599,7 +789,6 @@ export function SignalAlignmentModel() {
           })}
         </svg>
 
-        {/* HTML Label Chips (>=12px Sora SemiBold) synchronized 1:1 with SVG coords */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
           {NODES.map((node, index) => {
             const initPt = reducedMotion ? node.aligned : node.disconnected;
@@ -613,9 +802,9 @@ export function SignalAlignmentModel() {
                 style={{
                   left: `${(initPt.x / VIEW_W) * 100}%`,
                   top: `${((initPt.y + 18) / VIEW_H) * 100}%`,
-                  transform: 'translate(-50%, 0)',
+                  transform: 'translate3d(-50%, 0, 0)',
                   backgroundColor:
-                    theme === 'night' ? 'rgba(1, 1, 2, 0.90)' : palette.chipBg,
+                    theme === 'night' ? hexToRgba(black, 0.9) : palette.chipBg,
                   borderColor: palette.chipBorder,
                   color: palette.chipText,
                   transition:
@@ -623,12 +812,14 @@ export function SignalAlignmentModel() {
                 }}
                 className="absolute whitespace-nowrap rounded-[6px] border px-2 py-0.5 text-xs font-semibold leading-tight"
               >
-                <span className="inline-block">{node.label}</span>
+                <span className="inline-block">
+                  {t.diagrams.signalNodes[node.id as keyof typeof t.diagrams.signalNodes] ??
+                    node.label}
+                </span>
               </div>
             );
           })}
 
-          {/* Central Business Objective Label */}
           <div
             style={{
               left: '50%',
@@ -640,7 +831,7 @@ export function SignalAlignmentModel() {
             }}
             className="absolute whitespace-nowrap rounded-[6px] border px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-[0.06em]"
           >
-            <span className="inline-block">Business Objective</span>
+            <span className="inline-block">{t.diagrams.businessObjectiveAnchor}</span>
           </div>
         </div>
       </div>

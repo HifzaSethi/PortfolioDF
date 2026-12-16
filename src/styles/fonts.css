@@ -1,0 +1,4 @@
+/* Self-hosted display, body, and Arabic typeface definitions (zero external font requests).
+ *   - Display / Subheading / Body (--font-display, --font-body, --font-sans): Sora (300, 400, 600, 700, 800)
+ *   - Arabic (--font-arabic): IBM Plex Sans Arabic (300, 400, 600, 700 — never italicized, letter-spaced, or uppercased)
+ */
