@@ -204,8 +204,8 @@ export function WorksCarousel({ items, disciplineLabelMap }: WorksCarouselProps)
               }}
               className={`absolute w-[280px] sm:w-[340px] df-card-surface df-ambient overflow-hidden border transition-colors duration-[var(--dur-fast)] ${
                 isCurrent
-                  ? 'border-[var(--link-accent)] shadow-[0_28px_68px_rgba(1,1,2,0.52)]'
-                  : 'border-[var(--border-strong)] shadow-[0_18px_46px_rgba(1,1,2,0.34)] cursor-pointer'
+                  ? 'border-[var(--link-accent)] shadow-[var(--shadow-lift)]'
+                  : 'border-[var(--border-strong)] shadow-[var(--shadow-subtle)] cursor-pointer'
               }`}
             >
               {imgUrl && (

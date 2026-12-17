@@ -147,7 +147,7 @@ export default function HomePage() {
 
             {/* Right Architectural Studio Stage: Live 3D Sculpted DF. Monolith + Crisp Intelligence Ledger */}
             <div className="lg:col-span-5">
-              <div className="relative overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border-strong)] bg-[var(--bg-surface)]">
+              <div className="relative overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border-strong)] bg-[var(--bg-elevated)]">
                 {/* Unobstructed 3D Studio Viewport */}
                 <Suspense
                   fallback={

@@ -26,15 +26,47 @@ export function ConsentBanner() {
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const reopenBtnRef = useRef<HTMLButtonElement | null>(null);
+  const bannerPrefBtnRef = useRef<HTMLButtonElement | null>(null);
+  const prevTriggerKindRef = useRef<'reopen' | 'banner' | 'other' | null>(null);
+  const prevTriggerElRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
     if (preferencesOpen) {
+      if (!wasOpenRef.current) {
+        const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        if (active && active === reopenBtnRef.current) {
+          prevTriggerKindRef.current = 'reopen';
+        } else if (active && active === bannerPrefBtnRef.current) {
+          prevTriggerKindRef.current = 'banner';
+        } else {
+          prevTriggerKindRef.current = 'other';
+          prevTriggerElRef.current = active;
+        }
+      }
+      wasOpenRef.current = true;
       setAnalytics(consent.analytics);
       setAdvertising(consent.advertising);
       setFunctional(consent.functional);
-      window.requestAnimationFrame(() => {
-        closeBtnRef.current?.focus();
-      });
+      closeBtnRef.current?.focus();
+    } else if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      const kind = prevTriggerKindRef.current;
+      const fallbackEl = prevTriggerElRef.current;
+      prevTriggerKindRef.current = null;
+      prevTriggerElRef.current = null;
+      if (kind === 'reopen' && reopenBtnRef.current) {
+        reopenBtnRef.current.focus();
+      } else if (kind === 'banner' && bannerPrefBtnRef.current) {
+        bannerPrefBtnRef.current.focus();
+      } else if (fallbackEl && document.contains(fallbackEl)) {
+        fallbackEl.focus();
+      } else if (reopenBtnRef.current) {
+        reopenBtnRef.current.focus();
+      } else if (bannerPrefBtnRef.current) {
+        bannerPrefBtnRef.current.focus();
+      }
     }
   }, [preferencesOpen, consent]);
 
@@ -44,6 +76,22 @@ export function ConsentBanner() {
       if (e.key === 'Escape') {
         e.preventDefault();
         closePreferences();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -54,11 +102,12 @@ export function ConsentBanner() {
     <>
       {hasDecided && !preferencesOpen && (
         <button
+          ref={reopenBtnRef}
           type="button"
           onClick={openPreferences}
           aria-label={t.footer.cookieSettings}
           title={t.footer.cookieSettings}
-          className="fixed bottom-[max(0.875rem,env(safe-area-inset-bottom))] start-4 z-[74] inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-dark-strong)] bg-[var(--black)]/92 text-[var(--white)] backdrop-blur-md transition-colors hover:border-[var(--blue-hi)] hover:text-[var(--blue-hi)] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--blue-hi)]"
+          className="fixed bottom-[max(0.875rem,env(safe-area-inset-bottom))] start-4 z-[74] inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-[var(--border-dark-strong)] bg-[#0A0A0F] text-[var(--white)] shadow-[0_8px_20px_rgba(0,0,0,0.42)] transition-colors hover:border-[var(--blue-hi)] hover:text-[var(--blue-hi)] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--blue-hi)]"
         >
           <SlidersHorizontal aria-hidden="true" className="h-4 w-4" />
         </button>
@@ -68,7 +117,7 @@ export function ConsentBanner() {
         <div
           role="region"
           aria-label={t.consent.bannerRegionLabel}
-          className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-auto sm:start-6 z-[78] sm:max-w-[460px] rounded-[var(--radius-panel)] border border-[var(--border-dark-strong)] bg-[var(--black)]/96 p-5 sm:p-6 text-[var(--white)] shadow-[0_20px_56px_rgba(0,0,0,0.72)] backdrop-blur-xl"
+          className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-auto sm:start-6 z-[78] sm:max-w-[460px] rounded-[12px] border border-[var(--border-dark-strong)] bg-[#0A0A0F] p-5 sm:p-6 text-[var(--white)] shadow-[0_18px_48px_rgba(0,0,0,0.65)]"
         >
           <div className="space-y-3">
             <div className="space-y-1.5">
@@ -104,6 +153,7 @@ export function ConsentBanner() {
             </div>
 
             <button
+              ref={bannerPrefBtnRef}
               type="button"
               onClick={openPreferences}
               className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[10px] border border-[var(--border-dark)] px-3 py-1.5 text-xs font-semibold text-[var(--on-dark-muted)] hover:text-[var(--white)] hover:border-[var(--border-dark-strong)] cursor-pointer"
@@ -116,14 +166,14 @@ export function ConsentBanner() {
       )}
 
       {preferencesOpen && (
-        <div className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-[var(--black)]/75 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-[var(--black)]/78">
           <div
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="df-consent-modal-title"
             data-lenis-prevent
-            className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-[16px] border border-[var(--border-dark-strong)] bg-[var(--black)] p-5 sm:p-7 text-[var(--white)] shadow-2xl space-y-6"
+            className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-[12px] border border-[var(--border-dark-strong)] bg-[#0A0A0F] p-5 sm:p-7 text-[var(--white)] shadow-[0_24px_56px_rgba(0,0,0,0.75)] space-y-6"
           >
             <div className="flex items-start justify-between gap-4 border-b border-[var(--border-dark)] pb-4">
               <div>
@@ -151,7 +201,7 @@ export function ConsentBanner() {
                   <span className="text-sm font-bold text-[var(--white)]">
                     {t.consent.strictlyNecessaryTitle}
                   </span>
-                  <span className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--green)]">
+                  <span className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--blue-hi)]">
                     {t.consent.alwaysActive}
                   </span>
                 </div>

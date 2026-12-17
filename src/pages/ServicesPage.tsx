@@ -200,7 +200,7 @@ export default function ServicesPage() {
               >
                 <div
                   ref={progressBarRef}
-                  className="h-full w-full origin-left bg-gradient-to-r from-[var(--purple-soft)] via-[var(--pink)] to-[var(--blue-hi)]"
+                  className="h-full w-full ltr:origin-left rtl:origin-right ltr:bg-gradient-to-r rtl:bg-gradient-to-l from-[var(--purple-soft)] via-[var(--pink)] to-[var(--blue-hi)]"
                   style={{ transform: 'scaleX(0)' }}
                 />
               </div>

@@ -151,6 +151,54 @@
     background-color: transparent;
   }
 
+  /* Translucent Chapter & Hero Surfaces revealing the continuous global Quicksilver 3D backdrop */
+  .df-surface-tint {
+    background-color: rgba(234, 229, 218, 0.56);
+    border-block: 1px solid var(--border-subtle);
+  }
+
+  [data-theme="night"] .df-surface-tint {
+    background-color: rgba(9, 9, 13, 0.48);
+    border-block: 1px solid var(--border-subtle);
+  }
+
+  .df-surface-hero-night {
+    position: relative;
+    background-color: rgba(1, 1, 2, 0.22);
+    color: var(--white);
+  }
+
+  .df-surface-hero-day {
+    position: relative;
+    background-color: rgba(244, 241, 234, 0.34);
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--black);
+  }
+
+  .df-surface-dark-section {
+    position: relative;
+    background-color: rgba(1, 1, 2, 0.78);
+    background-image:
+      radial-gradient(ellipse 58% 48% at 10% 96%, rgba(179, 79, 255, 0.18) 0%, transparent 62%),
+      radial-gradient(ellipse 54% 46% at 92% 94%, rgba(226, 51, 137, 0.15) 0%, transparent 62%),
+      radial-gradient(ellipse 46% 40% at 90% 6%, rgba(0, 87, 255, 0.13) 0%, transparent 58%);
+    border-top: 1px solid var(--border-dark);
+    color: var(--white);
+  }
+
+  [data-theme="night"] .df-surface-dark-section {
+    background-color: rgba(1, 1, 2, 0.38);
+  }
+
+  .df-surface-near-black {
+    background-color: rgba(1, 1, 2, 0.82);
+    color: var(--white);
+  }
+
+  [data-theme="night"] .df-surface-near-black {
+    background-color: rgba(1, 1, 2, 0.42);
+  }
+
   /* Intentional Dark-Centre Gradient Focal Mesh: #010102 base with Violet #B34FFF -> Magenta #E23389 focal accents */
   .df-mesh {
     position: relative;
@@ -348,48 +396,24 @@
   }
 
   /* ============================================================================
-     LOGO LIGHT SHINE (Initial load + hover/focus; CSS mask clipped to logo SVG)
+     NAVBAR LOGO LIQUID-CHROME & SPLIT RIM HOVER (Masked strictly to SVG)
      ============================================================================ */
-  @keyframes df-logo-shine-sweep {
-    0% {
-      background-position: 155% 0;
-      opacity: 0;
-    }
-    12% {
-      opacity: 0.92;
-    }
-    82% {
-      opacity: 0.86;
-    }
-    100% {
-      background-position: -65% 0;
-      opacity: 0;
-    }
-  }
-
   .df-logo-wrap {
     position: relative;
     display: inline-block;
     line-height: 0;
+    transform: translateZ(0) scale(1);
+    filter: drop-shadow(0 0 0 transparent);
+    transition:
+      transform 420ms var(--ease-out),
+      filter 420ms var(--ease-out);
   }
 
+  .df-logo-chrome,
   .df-logo-shine {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background-image: linear-gradient(
-      112deg,
-      transparent 26%,
-      rgba(255, 255, 255, 0.35) 39%,
-      rgba(255, 255, 255, 0.96) 50%,
-      rgba(255, 255, 255, 0.35) 61%,
-      transparent 74%
-    );
-    background-size: 240% 100%;
-    background-repeat: no-repeat;
-    background-position: 155% 0;
-    opacity: 0;
-    mix-blend-mode: screen;
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
     -webkit-mask-position: center;
@@ -398,12 +422,81 @@
     mask-size: contain;
   }
 
-  .df-logo-shine.is-shining {
-    animation: df-logo-shine-sweep 900ms var(--ease-out) 1;
+  .df-logo-chrome {
+    opacity: 0;
+    background-image: linear-gradient(
+      128deg,
+      rgba(34, 26, 48, 0.58) 0%,
+      rgba(128, 114, 156, 0.52) 34%,
+      rgba(255, 255, 255, 0.78) 52%,
+      rgba(104, 90, 136, 0.54) 72%,
+      rgba(26, 20, 38, 0.58) 100%
+    );
+    mix-blend-mode: normal;
+    transition: opacity 400ms var(--ease-out);
+  }
+
+  .df-logo-shine {
+    background-image: linear-gradient(
+      112deg,
+      transparent 24%,
+      rgba(226, 51, 137, 0.36) 38%,
+      rgba(255, 255, 255, 0.96) 50%,
+      rgba(179, 79, 255, 0.4) 62%,
+      transparent 76%
+    );
+    background-size: 250% 100%;
+    background-repeat: no-repeat;
+    background-position: 165% 0;
+    opacity: 0;
+    mix-blend-mode: screen;
+    transition:
+      background-position 760ms var(--ease-out),
+      opacity 320ms var(--ease-out);
   }
 
   [data-theme="night"] .df-logo-shine {
     mix-blend-mode: normal;
+  }
+
+  @media (any-hover: hover) and (any-pointer: fine) {
+    .df-header-logo-link:hover .df-logo-wrap,
+    .df-header-logo:hover .df-logo-wrap,
+    .df-header-logo-link:focus-visible .df-logo-wrap {
+      transform: translateZ(0) scale(1.035);
+      filter:
+        drop-shadow(-1.5px 0.75px 1.25px rgba(226, 51, 137, 0.92))
+        drop-shadow(-3px 1.5px 5.5px rgba(179, 79, 255, 0.52))
+        drop-shadow(1.25px -0.75px 1px rgba(255, 255, 255, 0.88));
+    }
+
+    .df-header-logo-link:hover .df-logo-chrome,
+    .df-header-logo:hover .df-logo-chrome,
+    .df-header-logo-link:focus-visible .df-logo-chrome {
+      opacity: 0.82;
+    }
+
+    .df-header-logo-link:hover .df-logo-shine,
+    .df-header-logo:hover .df-logo-shine,
+    .df-header-logo-link:focus-visible .df-logo-shine {
+      background-position: -65% 0;
+      opacity: 0.92;
+    }
+  }
+
+  @media (hover: none), (any-hover: none) and (pointer: coarse) {
+    .df-header-logo-link:active .df-logo-wrap {
+      transform: translateZ(0) scale(0.985);
+      filter:
+        drop-shadow(-1px 0.5px 1px rgba(226, 51, 137, 0.82))
+        drop-shadow(1px -0.5px 0.75px rgba(255, 255, 255, 0.78));
+      transition-duration: 140ms;
+    }
+
+    .df-header-logo-link:active .df-logo-chrome {
+      opacity: 0.65;
+      transition-duration: 140ms;
+    }
   }
 
   /* ============================================================================
@@ -1050,7 +1143,7 @@
     clip-path: none;
   }
 
-  /* Chat Panel circular reveal, specular sweep, caret & droplets */
+  /* Chat Panel circular reveal, caret & hairline progress bar */
   @keyframes df-chat-circle-open {
     from {
       clip-path: circle(0% at var(--chat-origin-x, 90%) var(--chat-origin-y, 94%));
@@ -1073,17 +1166,6 @@
     }
   }
 
-  @keyframes df-chat-glass-sweep {
-    from {
-      opacity: 0.32;
-      transform: translate3d(-120%, 0, 0) skewX(-12deg);
-    }
-    to {
-      opacity: 0;
-      transform: translate3d(220%, 0, 0) skewX(-12deg);
-    }
-  }
-
   @keyframes df-chat-fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -1099,14 +1181,12 @@
     50%, 100% { opacity: 0; }
   }
 
-  @keyframes df-chat-droplet-pulse {
-    0%, 80%, 100% {
-      opacity: 0.28;
-      transform: scale(0.75);
+  @keyframes df-chat-progress-slide {
+    0% {
+      transform: translateX(-60%);
     }
-    40% {
-      opacity: 1;
-      transform: scale(1.1);
+    100% {
+      transform: translateX(100%);
     }
   }
 
@@ -1116,10 +1196,6 @@
 
   .df-chat-panel-exit {
     animation: df-chat-circle-close var(--dur-slow) cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .df-chat-sweep {
-    animation: df-chat-glass-sweep 620ms var(--ease-out) both;
   }
 
   .df-chat-caret {
@@ -1132,16 +1208,9 @@
     animation: df-chat-caret-blink 900ms steps(2, end) infinite;
   }
 
-  .df-chat-droplet {
-    animation: df-chat-droplet-pulse 1200ms var(--ease-in-out) infinite;
-  }
-
-  .df-chat-droplet-2 {
-    animation-delay: 180ms;
-  }
-
-  .df-chat-droplet-3 {
-    animation-delay: 360ms;
+  .df-chat-progress {
+    background: linear-gradient(90deg, transparent 0%, var(--purple) 40%, var(--pink) 65%, transparent 100%);
+    animation: df-chat-progress-slide 1.5s var(--ease-in-out) infinite;
   }
 
   @keyframes df-mesh-drift {
@@ -1527,9 +1596,10 @@
     transition: none !important;
   }
 
-  .df-header-logo {
+  .df-header-logo,
+  .df-logo-wrap {
     transform: none !important;
-    transition: none !important;
+    transition: opacity 120ms ease, filter 120ms ease !important;
   }
 
   .df-interactive,
@@ -1590,8 +1660,7 @@
     transition: none !important;
   }
 
-  .df-project-plate-sheen,
-  .df-chat-sweep {
+  .df-project-plate-sheen {
     display: none !important;
   }
 
@@ -1605,10 +1674,15 @@
     clip-path: none !important;
   }
 
-  .df-chat-caret,
-  .df-chat-droplet {
+  .df-chat-caret {
     animation: none !important;
     opacity: 0.85 !important;
+  }
+
+  .df-chat-progress {
+    animation: none !important;
+    background: var(--purple) !important;
+    opacity: 0.65 !important;
   }
 
   .df-theme-icon,

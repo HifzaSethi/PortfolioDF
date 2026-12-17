@@ -12,7 +12,7 @@ export type IntroPhase = 'playing' | 'settling' | 'done';
 
 interface IntroContextValue {
   phase: IntroPhase;
-  /** True only while the homepage HeroStage convergence timeline is still running */
+  /** True only while an intro transition timeline is actively running */
   isActive: boolean;
   /** True on homepage initial visit when the convergence sequence was eligible to run */
   shouldPlayConvergence: boolean;

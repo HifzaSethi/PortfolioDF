@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MessageSquare, X } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
-import { hasFunctionalConsentCookie } from '../../context/ConsentContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useTheme } from '../../hooks/useTheme';
 import { track } from '../../lib/analytics';
@@ -16,7 +15,6 @@ import {
 } from './chatApi';
 import { useChat } from './useChat';
 
-const SEEN_STORAGE_KEY = 'df-chat-launcher-seen';
 const PANEL_TRANSITION_MS = 520;
 const REDUCED_TRANSITION_MS = 120;
 
@@ -28,26 +26,16 @@ const UNAVAILABLE_DISPLAY_CONFIG: PublicChatConfig = {
     "Ask about Digital Field.'s Intelligence Framework, five practices, DF. Studio, or hospitality capabilities.",
   suggestedQuestions: [],
   disclaimer:
-    "AI assistant. Replies use Digital Field.'s published information only — no pricing, commitments, or client names.",
+    "Replies use Digital Field.'s published methodology only — no pricing, commitments, or client names.",
   handoffPath: '/contact',
   maxInputChars: DEFAULT_MAX_INPUT_CHARS,
   maxHistoryMessages: DEFAULT_MAX_HISTORY_MESSAGES,
 };
 
-function readSeenFlag(): boolean {
-  if (typeof window === 'undefined' || !hasFunctionalConsentCookie()) return false;
-  try {
-    return window.sessionStorage.getItem(SEEN_STORAGE_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
 export function ChatWidget() {
   const [config, setConfig] = useState<PublicChatConfig | null>(null);
   const [configStatus, setConfigStatus] = useState<'idle' | 'loading' | 'ready' | 'unavailable'>('idle');
   const [panelState, setPanelState] = useState<'closed' | 'open' | 'closing'>('closed');
-  const [hasSeen, setHasSeen] = useState(readSeenFlag);
   const [isCtaInView, setIsCtaInView] = useState(false);
   const [originPx, setOriginPx] = useState<{ x: string; y: string }>({ x: '90%', y: '94%' });
 
@@ -155,15 +143,7 @@ export function ChatWidget() {
     }
     setOriginPx(computeLauncherOrigin());
     setPanelState('open');
-    setHasSeen(true);
     track('chat_open');
-    if (hasFunctionalConsentCookie()) {
-      try {
-        window.sessionStorage.setItem(SEEN_STORAGE_KEY, '1');
-      } catch {
-        // Ignore storage access errors
-      }
-    }
   }, [computeLauncherOrigin]);
 
   const closePanel = useCallback(() => {
@@ -222,23 +202,10 @@ export function ChatWidget() {
       )}
 
       <div
-        className={`fixed bottom-[max(0.875rem,env(safe-area-inset-bottom))] end-[max(0.875rem,env(safe-area-inset-right))] sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:end-[max(1.25rem,env(safe-area-inset-right))] z-[60] flex items-center gap-2.5 pointer-events-none transition-[opacity,transform] duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+        className={`fixed bottom-[max(0.875rem,env(safe-area-inset-bottom))] end-[max(0.875rem,env(safe-area-inset-right))] sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:end-[max(1.25rem,env(safe-area-inset-right))] z-[60] flex items-center pointer-events-none transition-[opacity,transform] duration-[var(--dur-base)] ease-[var(--ease-out)] ${
           hideLauncher ? 'opacity-0 translate-y-3' : 'opacity-100 translate-y-0'
         }`}
       >
-        {!hasSeen && panelState === 'closed' && !hideLauncher && (
-          <span
-            aria-hidden="true"
-            className={`relative z-10 pointer-events-none hidden sm:inline-flex items-center rounded-[10px] border px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] backdrop-blur-md transition-opacity duration-[var(--dur-base)] ease-[var(--ease-out)] ${
-              isNight
-                ? 'border-[var(--border-dark-strong)] bg-[var(--black)]/94 text-[var(--white)] shadow-[0_8px_24px_rgba(0,0,0,0.55)]'
-                : 'border-[var(--border-strong)] bg-[var(--black)]/94 text-[var(--white)] shadow-[0_8px_20px_rgba(1,1,2,0.18)]'
-            }`}
-          >
-            {t.chat.askDfBadge}
-          </span>
-        )}
-
         <button
           ref={launcherRef}
           type="button"
@@ -252,16 +219,23 @@ export function ChatWidget() {
           aria-label={isExpanded ? t.chat.closeAssistantAria : t.chat.openAssistantAria}
           className={`${
             hideLauncher ? 'pointer-events-none' : 'pointer-events-auto cursor-pointer'
-          } relative z-10 inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-[12px] border backdrop-blur-md transition-[background-color,border-color,box-shadow,translate,opacity] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-4 ${
+          } relative z-10 inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border transition-[background-color,border-color,translate,opacity] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-4 ${
+            isExpanded ? 'w-11 px-0' : 'w-11 sm:w-auto sm:px-3.5'
+          } ${
             isNight
-              ? 'border-[var(--border-dark-strong)] bg-[var(--bg-elevated)]/96 text-[var(--white)] shadow-[inset_0_1px_0_rgba(244,241,234,0.14),0_12px_32px_rgba(0,0,0,0.72)] hover:border-[var(--purple-soft)] hover:bg-[var(--black)]'
-              : 'border-[var(--black)]/30 bg-[var(--black)]/96 text-[var(--white)] shadow-[inset_0_1px_0_rgba(244,241,234,0.14),0_10px_28px_rgba(1,1,2,0.22)] hover:border-[var(--blue)] hover:bg-[var(--black)]'
+              ? 'border-[var(--border-dark-strong)] bg-[#0B0B10] text-[var(--white)] shadow-[0_8px_24px_rgba(0,0,0,0.48)] hover:border-[var(--purple)]'
+              : 'border-[var(--black)] bg-[var(--black)] text-[var(--white)] shadow-[0_8px_20px_rgba(1,1,2,0.16)] hover:border-[var(--blue)]'
           }`}
         >
           {isExpanded ? (
-            <X aria-hidden="true" className="h-5 w-5 shrink-0" />
+            <X aria-hidden="true" className="h-4 w-4 shrink-0" />
           ) : (
-            <MessageSquare aria-hidden="true" className="h-5 w-5 shrink-0" />
+            <>
+              <MessageSquare aria-hidden="true" className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline text-xs font-bold tracking-tight whitespace-nowrap">
+                {t.chat.askDfBadge}
+              </span>
+            </>
           )}
         </button>
       </div>

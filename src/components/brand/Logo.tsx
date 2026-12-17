@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { SITE_CONFIG } from '../../config/site';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useTheme } from '../../hooks/useTheme';
-import { useIntro } from '../intro/IntroContext';
 
 /**
  * OFFICIAL DIGITAL FIELD. LOGO SYSTEM
@@ -72,7 +71,6 @@ export function Logo({
   className = '',
 }: LogoProps) {
   const { theme: appTheme } = useTheme();
-  const { contentRevealAllowed } = useIntro();
   const reducedMotion = useReducedMotion();
   const resolvedTheme: 'light' | 'dark' =
     theme === 'auto' ? (appTheme === 'night' ? 'dark' : 'light') : theme;
@@ -81,35 +79,14 @@ export function Logo({
   const altLabel =
     variant === 'icon' ? 'Digital Field. DF. mark' : 'Digital Field. primary logo';
 
-  const [shining, setShining] = useState(false);
-
-  const triggerShine = useCallback(() => {
-    if (reducedMotion || !interactive) return;
-    setShining(false);
-    window.requestAnimationFrame(() => {
-      setShining(true);
-    });
-  }, [interactive, reducedMotion]);
-
-  // Run one clean entrance sheen ~600ms after load / intro clear
-  useEffect(() => {
-    if (!interactive || reducedMotion || !contentRevealAllowed) return;
-    const timer = window.setTimeout(() => {
-      setShining(true);
-    }, 600);
-    return () => window.clearTimeout(timer);
-  }, [interactive, reducedMotion, contentRevealAllowed]);
-
   const maskUrl = `url("${src}")`;
-  const shineMaskStyle: CSSProperties = {
+  const maskStyle: CSSProperties = {
     WebkitMaskImage: maskUrl,
     maskImage: maskUrl,
   };
 
   return (
     <span
-      onMouseEnter={interactive ? triggerShine : undefined}
-      onFocus={interactive ? triggerShine : undefined}
       className={`inline-flex items-center justify-center shrink-0 select-none ${CLEAR_SPACE_CLASSES[size]} ${
         interactive ? 'df-header-logo' : ''
       } ${className}`}
@@ -121,13 +98,21 @@ export function Logo({
           className={`block ${HEIGHT_CLASSES[variant][size]} object-contain select-none`}
           draggable={false}
         />
-        {interactive && !reducedMotion && (
-          <span
-            aria-hidden="true"
-            style={shineMaskStyle}
-            onAnimationEnd={() => setShining(false)}
-            className={`df-logo-shine ${shining ? 'is-shining' : ''}`}
-          />
+        {interactive && (
+          <>
+            <span
+              aria-hidden="true"
+              style={maskStyle}
+              className="df-logo-chrome"
+            />
+            {!reducedMotion && (
+              <span
+                aria-hidden="true"
+                style={maskStyle}
+                className="df-logo-shine"
+              />
+            )}
+          </>
         )}
       </span>
     </span>

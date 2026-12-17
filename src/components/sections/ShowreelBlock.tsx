@@ -45,7 +45,7 @@ export function ShowreelBlock({ vimeoId = SITE_CONFIG.showreelVimeoId }: Showree
               type="button"
               onClick={() => setPlaying(true)}
               aria-label={t.diagrams.showreelPlayAria}
-              className="relative z-10 inline-flex min-h-[56px] items-center gap-3 rounded-full bg-[var(--pink)] px-7 py-3.5 text-sm font-extrabold uppercase tracking-[0.1em] text-[var(--black)] shadow-[0_12px_32px_rgba(255,46,158,0.34)] transition-transform duration-[var(--dur-fast)] hover:scale-105 cursor-pointer"
+              className="relative z-10 inline-flex min-h-[52px] items-center gap-3 rounded-[11px] bg-[var(--pink)] px-6 py-3 text-sm font-extrabold uppercase tracking-[0.1em] text-[var(--black)] shadow-[var(--shadow-subtle)] transition-[background-color,box-shadow,transform] duration-[var(--dur-fast)] hover:-translate-y-0.5 hover:bg-[var(--pink-hi)] hover:shadow-[var(--shadow-lift)] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2"
             >
               <Play aria-hidden="true" className="h-4 w-4 fill-current" />
               <span>{t.diagrams.showreelPlayButton}</span>

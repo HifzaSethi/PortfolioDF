@@ -53,7 +53,7 @@ export function Footer() {
   const { phone, socialLinks } = content.siteSettings.contact;
 
   return (
-    <footer className="relative overflow-hidden df-mesh border-t border-[var(--border-dark)] text-[var(--white)] py-16 sm:py-20">
+    <footer className="relative overflow-hidden df-surface-dark-section border-t border-[var(--border-dark)] text-[var(--white)] py-16 sm:py-20">
       <DfPattern tone="dark" opacity={0.036} />
       <Container className="relative z-20">
         <div className="grid gap-12 lg:grid-cols-12">

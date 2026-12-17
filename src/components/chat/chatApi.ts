@@ -124,6 +124,18 @@ export async function fetchPublicChatConfig(signal?: AbortSignal): Promise<Publi
   }
 }
 
+export type ChatApiErrorCode = 'unavailable' | 'rate_limit' | 'bad_request';
+
+export class ChatApiError extends Error {
+  readonly code: ChatApiErrorCode;
+
+  constructor(code: ChatApiErrorCode, message: string) {
+    super(message);
+    this.name = 'ChatApiError';
+    this.code = code;
+  }
+}
+
 export async function streamPublicChat(params: {
   messages: Array<{ role: 'user' | 'assistant'; content: string }>;
   signal: AbortSignal;
@@ -132,7 +144,10 @@ export async function streamPublicChat(params: {
   const endpoint = getSupabaseFunctionUrl('chat');
   const anonKey = getSupabaseAnonKey();
   if (!endpoint || !anonKey) {
-    throw new Error('The assistant is temporarily unavailable. Please contact the Squad directly.');
+    throw new ChatApiError(
+      'unavailable',
+      'The assistant is temporarily unavailable. Please contact the Squad directly.'
+    );
   }
 
   const bearer = await getBearerAuthToken();
@@ -149,16 +164,28 @@ export async function streamPublicChat(params: {
 
   if (!res.ok) {
     if (res.status === 429) {
-      throw new Error('Too many messages right now. Please try again shortly.');
+      throw new ChatApiError(
+        'rate_limit',
+        'Too many messages right now. Please try again shortly.'
+      );
     }
     if (res.status === 400) {
-      throw new Error('Please check your message length and try again.');
+      throw new ChatApiError(
+        'bad_request',
+        'Please check your message length and try again.'
+      );
     }
-    throw new Error('The assistant is temporarily unavailable. Please contact the Squad directly.');
+    throw new ChatApiError(
+      'unavailable',
+      'The assistant is temporarily unavailable. Please contact the Squad directly.'
+    );
   }
 
   if (!res.body) {
-    throw new Error('The assistant is temporarily unavailable. Please contact the Squad directly.');
+    throw new ChatApiError(
+      'unavailable',
+      'The assistant is temporarily unavailable. Please contact the Squad directly.'
+    );
   }
 
   const reader = res.body.getReader();
@@ -188,7 +215,8 @@ export async function streamPublicChat(params: {
         }
 
         if (parsed.error) {
-          throw new Error(
+          throw new ChatApiError(
+            'unavailable',
             'The assistant is temporarily unavailable. Please contact the Squad directly.'
           );
         }

@@ -45,12 +45,6 @@ interface ChatPanelProps {
   onReset: () => void;
 }
 
-const ASSISTANT_SURFACE_VARS: CSSProperties = {
-  '--text-primary': 'var(--white)',
-  '--text-muted': 'rgba(244, 244, 244, 0.80)',
-  '--link-accent': 'var(--purple-soft)',
-} as CSSProperties;
-
 export function ChatPanel({
   config,
   isLoadingConfig = false,
@@ -81,6 +75,28 @@ export function ChatPanel({
   const isNight = theme === 'night';
   const isAr = lang === 'ar';
 
+  const assistantSurfaceVars = useMemo<CSSProperties>(
+    () =>
+      (isNight
+        ? {
+            '--text-primary': 'var(--white)',
+            '--text-muted': 'rgba(244, 241, 234, 0.78)',
+            '--link-accent': 'var(--purple-soft)',
+            '--eyebrow-accent': 'var(--purple-soft)',
+          }
+        : {
+            '--text-primary': 'var(--black)',
+            '--text-muted': 'rgba(1, 1, 2, 0.74)',
+            '--link-accent': 'var(--blue)',
+            '--eyebrow-accent': 'var(--accent)',
+          }) as CSSProperties,
+    [isNight]
+  );
+
+  const assistantCardClass = isNight
+    ? 'max-w-[88%] rounded-[10px] border border-[var(--border-dark)] bg-[#12121A] px-4 py-3 text-[var(--white)]'
+    : 'max-w-[88%] rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-3 text-[var(--black)]';
+
   const displayName =
     isAr && (!config.assistantName || config.assistantName === 'Digital Field. Assistant')
       ? t.chat.defaultAssistantName
@@ -104,10 +120,11 @@ export function ChatPanel({
   const suggestedBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const stickToBottomRef = useRef(true);
 
-  const visibleSuggestions = useMemo(
-    () => config.suggestedQuestions.slice(0, 4),
-    [config.suggestedQuestions]
-  );
+  const visibleSuggestions = useMemo(() => {
+    const source =
+      config.suggestedQuestions.length > 0 ? config.suggestedQuestions : t.chat.fallbackSuggestions;
+    return source.slice(0, 4);
+  }, [config.suggestedQuestions, t.chat.fallbackSuggestions]);
 
   // Focus composer (when active) or panel container on open
   useEffect(() => {
@@ -207,11 +224,13 @@ export function ChatPanel({
 
   const handleSuggestionKeyDown = (index: number, e: KeyboardEvent<HTMLButtonElement>) => {
     if (visibleSuggestions.length <= 1) return;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+    const nextKey = isAr ? 'ArrowLeft' : 'ArrowRight';
+    const prevKey = isAr ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === 'ArrowDown' || e.key === nextKey) {
       e.preventDefault();
       const next = (index + 1) % visibleSuggestions.length;
       suggestedBtnRefs.current[next]?.focus();
-    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+    } else if (e.key === 'ArrowUp' || e.key === prevKey) {
       e.preventDefault();
       const prev = (index - 1 + visibleSuggestions.length) % visibleSuggestions.length;
       suggestedBtnRefs.current[prev]?.focus();
@@ -233,7 +252,7 @@ export function ChatPanel({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className={`fixed inset-0 z-[64] bg-[var(--black)]/60 backdrop-blur-[2px] sm:hidden transition-opacity duration-[var(--dur-base)] ${
+        className={`fixed inset-0 z-[64] bg-[var(--black)]/65 sm:hidden transition-opacity duration-[var(--dur-base)] ${
           isClosing ? 'opacity-0 pointer-events-none' : 'opacity-100'
         }`}
       />
@@ -247,78 +266,52 @@ export function ChatPanel({
         aria-labelledby="df-chat-title"
         data-lenis-prevent
         style={panelStyle}
-        className={`fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-24 sm:end-6 z-[65] flex h-[min(86dvh,640px)] sm:h-[580px] sm:max-h-[calc(100dvh-7.5rem)] w-full sm:w-[400px] sm:max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl border backdrop-blur-xl outline-none transition-colors duration-[var(--dur-base)] ${
+        className={`fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-20 sm:end-6 z-[65] flex h-[min(86dvh,600px)] sm:h-[536px] sm:max-h-[calc(100dvh-6.75rem)] w-full sm:w-[392px] sm:max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-t-[12px] sm:rounded-[12px] border outline-none transition-colors duration-[var(--dur-base)] ${
           isNight
-            ? 'border-[var(--border-dark-strong)] bg-[var(--black)]/96 text-[var(--white)] shadow-[0_24px_64px_rgba(0,0,0,0.82),0_0_26px_rgba(157,0,255,0.12)]'
-            : 'border-[var(--black)]/18 bg-[var(--white)]/98 text-[var(--black)] shadow-[0_24px_60px_rgba(10,10,15,0.20)]'
+            ? 'border-[var(--border-dark-strong)] bg-[#0A0A0F] text-[var(--white)] shadow-[0_20px_50px_rgba(0,0,0,0.72)]'
+            : 'border-[var(--border-strong)] bg-[var(--bg-page)] text-[var(--text-primary)] shadow-[0_18px_48px_rgba(1,1,2,0.14)]'
         } ${isClosing ? 'df-chat-panel-exit' : 'df-chat-panel-enter'}`}
       >
-        {/* Faint edge glass highlight sweep on reveal */}
-        {!isClosing && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 start-0 w-1/2 z-30 bg-gradient-to-r from-transparent via-white/15 to-transparent df-chat-sweep"
-          />
-        )}
-
-        {/* Mobile bottom-sheet drag grip indicator */}
+        {/* Architectural Violet-to-Magenta Top Hairline */}
         <div
           aria-hidden="true"
-          className="flex justify-center pt-2 pb-0.5 sm:hidden shrink-0"
-        >
-          <span
-            className={`h-1 w-10 rounded-full ${
-              isNight ? 'bg-[var(--gray)]/35' : 'bg-[var(--black)]/20'
-            }`}
-          />
-        </div>
+          className="h-[2px] w-full shrink-0 bg-gradient-to-r from-[var(--purple)] via-[var(--pink)] to-[var(--blue)]"
+        />
 
         {/* Header */}
         <header
-          className={`flex items-center justify-between gap-2 border-b px-4 pt-2.5 sm:pt-3 pb-3 shrink-0 ${
+          className={`flex items-center justify-between gap-2 border-b px-4 py-3 shrink-0 ${
             isNight
-              ? 'border-[var(--white)]/14 bg-[var(--bg-tint)]/90'
-              : 'border-[var(--black)]/12 bg-[var(--bg-elevated)]/94'
+              ? 'border-[var(--border-dark)] bg-[#0E0E15]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-tint)]'
           }`}
         >
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2
-                id="df-chat-title"
-                className="truncate text-sm font-extrabold tracking-tight text-[var(--text-primary)]"
-              >
-                {displayName}
-              </h2>
-              <span
-                className={`shrink-0 border px-1.5 py-0.5 text-xs font-bold uppercase tracking-[0.08em] ${
-                  isNight
-                    ? 'border-[var(--purple-soft)]/45 bg-[var(--black)]/80 text-[var(--purple-soft)]'
-                    : 'border-[var(--purple)]/35 bg-[var(--white)] text-[var(--purple)]'
-                }`}
-              >
-                {t.chat.aiBadge}
-              </span>
-              {config.mode === 'admin_preview' && (
-                <span className="shrink-0 border border-[var(--accent)] px-1.5 py-0.5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]">
-                  {t.chat.previewBadge}
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-[var(--text-muted)]">
+          <div className="min-w-0 space-y-0.5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+              {t.chat.assistantEyebrow}
+              {config.mode === 'admin_preview' ? ` · ${t.chat.previewBadge}` : ''}
+            </p>
+            <h2
+              id="df-chat-title"
+              className="truncate text-sm font-extrabold tracking-tight text-[var(--text-primary)]"
+            >
+              {displayName}
+            </h2>
+            <p className="truncate text-[11.5px] text-[var(--text-muted)]">
               {t.chat.headerSubtitle}
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             {messages.length > 0 && !isUnavailable && (
               <button
                 type="button"
                 onClick={onReset}
                 aria-label={t.chat.startNewChatAria}
-                className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-[10px] border px-2.5 text-xs font-bold uppercase tracking-[0.08em] cursor-pointer transition-colors duration-[var(--dur-fast)] ${
+                className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-[10px] border px-2.5 text-xs font-bold tracking-tight cursor-pointer transition-colors duration-[var(--dur-fast)] ${
                   isNight
-                    ? 'border-[var(--white)]/28 text-[var(--white)] hover:border-[var(--purple-soft)] hover:bg-white/5'
-                    : 'border-[var(--black)]/20 text-[var(--black)] hover:border-[var(--blue)] hover:bg-black/5'
+                    ? 'border-[var(--border-dark)] text-[var(--white)] hover:border-[var(--purple-soft)] hover:bg-white/5'
+                    : 'border-[var(--border-strong)] text-[var(--black)] hover:border-[var(--blue)] hover:bg-black/5'
                 }`}
               >
                 <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
@@ -332,8 +325,8 @@ export function ChatPanel({
               title={t.chat.minimizeTitle}
               className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-transparent text-[var(--text-primary)] cursor-pointer transition-colors duration-[var(--dur-fast)] ${
                 isNight
-                  ? 'hover:bg-white/8 hover:border-[var(--gray)]/35'
-                  : 'hover:bg-black/6 hover:border-[var(--black)]/15'
+                  ? 'hover:bg-white/6 hover:border-[var(--border-dark)]'
+                  : 'hover:bg-black/5 hover:border-[var(--border-subtle)]'
               }`}
             >
               <Minus aria-hidden="true" className="h-4 w-4" />
@@ -345,8 +338,8 @@ export function ChatPanel({
               title={t.chat.closeTitle}
               className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-transparent text-[var(--text-primary)] cursor-pointer transition-colors duration-[var(--dur-fast)] ${
                 isNight
-                  ? 'hover:bg-white/8 hover:border-[var(--gray)]/35'
-                  : 'hover:bg-black/6 hover:border-[var(--black)]/15'
+                  ? 'hover:bg-white/6 hover:border-[var(--border-dark)]'
+                  : 'hover:bg-black/5 hover:border-[var(--border-subtle)]'
               }`}
             >
               <X aria-hidden="true" className="h-4 w-4" />
@@ -368,26 +361,27 @@ export function ChatPanel({
           >
             {isLoadingConfig ? (
               <div className="space-y-3">
-                <div
-                  style={ASSISTANT_SURFACE_VARS}
-                  className="max-w-[85%] rounded-2xl rounded-es-sm border border-[var(--border-dark-strong)] bg-[var(--black)] px-4 py-3 text-sm text-[var(--white)]"
-                >
-                  {t.chat.checkingAvailability}
+                <div style={assistantSurfaceVars} className={assistantCardClass}>
+                  <p className="text-sm leading-relaxed">{t.chat.checkingAvailability}</p>
                 </div>
               </div>
             ) : isUnavailable ? (
               <div className="space-y-4">
                 <div
-                  style={ASSISTANT_SURFACE_VARS}
-                  className="rounded-xl border border-[var(--border-dark-strong)] bg-[var(--black)] p-4 text-[var(--white)] space-y-2"
+                  style={assistantSurfaceVars}
+                  className={`rounded-[10px] border p-4 space-y-2 ${
+                    isNight
+                      ? 'border-[var(--border-dark)] bg-[#12121A] text-[var(--white)]'
+                      : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--black)]'
+                  }`}
                 >
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--purple-soft)]">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--eyebrow-accent)]">
                     {t.chat.offlineEyebrow}
                   </p>
-                  <h3 className="text-base font-extrabold tracking-tight text-[var(--white)]">
+                  <h3 className="text-base font-extrabold tracking-tight text-[var(--text-primary)]">
                     {t.chat.offlineHeading}
                   </h3>
-                  <p className="text-xs sm:text-[13px] leading-relaxed text-[var(--white)]/80">
+                  <p className="text-xs sm:text-[13px] leading-relaxed text-[var(--text-muted)]">
                     {t.chat.offlineBody}
                   </p>
                 </div>
@@ -435,9 +429,9 @@ export function ChatPanel({
                 <Link
                   to={localePath(config.handoffPath)}
                   onClick={onClose}
-                  className={`flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[11px] px-5 py-2.5 text-sm font-bold tracking-tight transition-colors ${
+                  className={`flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 text-sm font-bold tracking-tight transition-colors ${
                     isNight
-                      ? 'df-gradient-accent text-[var(--white)] hover:brightness-105'
+                      ? 'bg-[var(--pink)] text-[var(--black)] hover:bg-[var(--pink-hi)]'
                       : 'bg-[var(--black)] text-[var(--white)] hover:bg-[var(--blue)]'
                   }`}
                 >
@@ -447,20 +441,23 @@ export function ChatPanel({
               </div>
             ) : messages.length === 0 ? (
               <div className="space-y-4">
-                <p className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-tint)] px-3 py-2 text-xs leading-relaxed text-[var(--text-muted)]">
+                <p
+                  className={`border-s-2 ps-3 py-0.5 text-xs leading-relaxed text-[var(--text-muted)] ${
+                    isNight ? 'border-[var(--purple-soft)]' : 'border-[var(--purple)]'
+                  }`}
+                >
                   {t.chat.inlineDisclaimer}
                 </p>
 
-                <div
-                  style={ASSISTANT_SURFACE_VARS}
-                  className="max-w-[88%] rounded-2xl rounded-es-sm border border-[var(--border-dark-strong)] bg-[var(--black)] px-4 py-3 text-[15px] leading-relaxed text-[var(--white)]"
-                >
-                  {displayWelcome}
+                <div style={assistantSurfaceVars} className={assistantCardClass}>
+                  <p className="text-[14.5px] leading-[1.65] text-[var(--text-primary)]">
+                    {displayWelcome}
+                  </p>
                 </div>
 
                 {visibleSuggestions.length > 0 && (
-                  <div className="space-y-2.5 pt-1">
-                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  <div className="space-y-2 pt-1">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
                       {t.chat.suggestedQuestions}
                     </p>
                     <div className="flex flex-col gap-2" role="list">
@@ -478,13 +475,17 @@ export function ChatPanel({
                             onSend(q);
                           }}
                           onKeyDown={(e) => handleSuggestionKeyDown(idx, e)}
-                          className={`min-h-[44px] rounded-[10px] border px-3.5 py-2.5 text-start text-[13.5px] font-semibold cursor-pointer transition-colors duration-[var(--dur-fast)] ${
+                          className={`group flex min-h-[44px] items-center justify-between gap-2 rounded-[10px] border px-3.5 py-2.5 text-start text-[13.5px] font-semibold cursor-pointer transition-colors duration-[var(--dur-fast)] ${
                             isNight
-                              ? 'border-[var(--white)]/20 bg-[var(--bg-tint)]/88 text-[var(--white)] hover:border-[var(--purple-soft)] hover:bg-[var(--bg-elevated)]'
-                              : 'border-[var(--black)]/18 bg-[var(--bg-elevated)] text-[var(--black)] hover:border-[var(--blue)] hover:bg-white'
+                              ? 'border-[var(--border-dark)] bg-[#111118] text-[var(--white)] hover:border-[var(--purple-soft)] hover:bg-[#171722]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--black)] hover:border-[var(--blue)] hover:bg-white'
                           }`}
                         >
-                          {q}
+                          <span>{q}</span>
+                          <ArrowUpRight
+                            aria-hidden="true"
+                            className="h-3.5 w-3.5 shrink-0 opacity-50 transition-opacity group-hover:opacity-100 rtl:-scale-x-100"
+                          />
                         </button>
                       ))}
                     </div>
@@ -503,29 +504,26 @@ export function ChatPanel({
                       key={msg.id}
                       className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
                     >
-                      <span className="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-subtle)]">
+                      <span className="mb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-subtle)]">
                         {isUser ? t.chat.userSpeaker : t.chat.assistantSpeaker}
                       </span>
 
                       {isUser ? (
                         <div
-                          className={`max-w-[88%] rounded-2xl rounded-ee-sm border px-4 py-2.5 text-[15px] leading-relaxed shadow-sm ${
+                          className={`max-w-[88%] rounded-[10px] border px-4 py-2.5 text-[14.5px] leading-[1.6] ${
                             isNight
-                              ? 'border-[var(--white)]/30 df-gradient-accent text-[var(--white)]'
+                              ? 'border-[var(--purple)]/45 bg-[#1B1526] text-[var(--white)]'
                               : 'border-[var(--black)] bg-[var(--black)] text-[var(--white)]'
                           }`}
                         >
-                          <p className="whitespace-pre-wrap break-words font-semibold">
+                          <p className="whitespace-pre-wrap break-words font-medium">
                             {msg.content}
                           </p>
                         </div>
                       ) : (
-                        <div
-                          style={ASSISTANT_SURFACE_VARS}
-                          className="max-w-[88%] rounded-2xl rounded-es-sm border border-[var(--border-dark-strong)] bg-[var(--black)] px-4 py-3 text-[var(--white)]"
-                        >
+                        <div style={assistantSurfaceVars} className={assistantCardClass}>
                           {msg.content ? (
-                            <div className="[&>div]:!text-[15px] sm:[&>div]:!text-[15.5px] [&>div]:!leading-relaxed">
+                            <div>
                               <SafeMessageContent content={msg.content} onNavigate={onClose} />
                               {isLastAssistantStreaming && (
                                 <span aria-hidden="true" className="df-chat-caret" />
@@ -533,12 +531,16 @@ export function ChatPanel({
                             </div>
                           ) : (
                             <div
+                              role="status"
                               aria-label={t.chat.thinkingAria}
-                              className="inline-flex items-center gap-1.5 py-1"
+                              className="space-y-2 py-0.5 min-w-[180px]"
                             >
-                              <span className="df-chat-droplet h-2 w-2 rounded-full bg-[var(--purple)]" />
-                              <span className="df-chat-droplet df-chat-droplet-2 h-2 w-2 rounded-full bg-[var(--purple-soft)]" />
-                              <span className="df-chat-droplet df-chat-droplet-3 h-2 w-2 rounded-full bg-[var(--blue)]" />
+                              <div className="h-[2px] w-full overflow-hidden bg-[var(--border-subtle)]">
+                                <div className="df-chat-progress h-full w-full" />
+                              </div>
+                              <p className="text-xs font-medium text-[var(--text-muted)]">
+                                {t.chat.thinkingAria}
+                              </p>
                             </div>
                           )}
                         </div>
@@ -550,7 +552,7 @@ export function ChatPanel({
                 {error && (
                   <div
                     role="alert"
-                    className="rounded-xl border border-[var(--status-error)] bg-[var(--bg-tint)] p-3.5 text-xs text-[var(--text-primary)] space-y-2.5"
+                    className="rounded-[10px] border border-[var(--status-error)] bg-[var(--bg-tint)] p-3.5 text-xs text-[var(--text-primary)] space-y-2.5"
                   >
                     <p className="font-semibold text-[var(--status-error)]">{error}</p>
                     <div className="flex flex-wrap items-center gap-2">
@@ -589,7 +591,7 @@ export function ChatPanel({
               <button
                 type="button"
                 onClick={jumpToLatest}
-                className="pointer-events-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-[var(--border-dark-strong)] bg-[var(--black)]/94 px-4 py-1 text-xs font-bold text-[var(--white)] shadow-lg backdrop-blur-md hover:border-[var(--purple-soft)] cursor-pointer transition-colors duration-[var(--dur-fast)]"
+                className="pointer-events-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-[var(--border-dark-strong)] bg-[#0A0A0F] px-4 py-1 text-xs font-bold text-[var(--white)] shadow-[0_8px_20px_rgba(0,0,0,0.42)] hover:border-[var(--purple-soft)] cursor-pointer transition-colors duration-[var(--dur-fast)]"
               >
                 <ArrowDown aria-hidden="true" className="h-3.5 w-3.5" />
                 <span>{t.chat.jumpToLatest}</span>
@@ -603,8 +605,8 @@ export function ChatPanel({
           data-testid="df-chat-composer"
           className={`relative border-t px-3.5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2 shrink-0 ${
             isNight
-              ? 'border-[var(--white)]/14 bg-[var(--bg-tint)]/94'
-              : 'border-[var(--black)]/14 bg-[var(--bg-elevated)]/95'
+              ? 'border-[var(--border-dark)] bg-[#0E0E15]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-tint)]'
           }`}
         >
           <div className="flex items-end gap-2">
@@ -629,7 +631,7 @@ export function ChatPanel({
                       : t.chat.placeholderActive
                 }
                 aria-disabled={isStreaming || isUnavailable || isLoadingConfig}
-                className={`w-full min-h-[44px] max-h-[116px] resize-none rounded-[10px] border px-3.5 py-2.5 text-[15px] leading-snug focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2 ${
+                className={`w-full min-h-[44px] max-h-[116px] resize-none rounded-[10px] border px-3.5 py-2.5 text-[14.5px] leading-snug focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2 ${
                   isUnavailable || isLoadingConfig
                     ? 'border-[var(--border-strong)] bg-[var(--bg-tint)] text-[var(--text-muted)] placeholder:text-[var(--text-muted)] cursor-not-allowed'
                     : 'border-[var(--border-strong)] bg-[var(--input-bg)] text-[var(--input-text)] placeholder:text-[var(--text-subtle)] disabled:opacity-60'
@@ -642,7 +644,7 @@ export function ChatPanel({
                 type="button"
                 onClick={onStop}
                 aria-label={t.chat.stopGeneratingAria}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-dark-strong)] bg-[var(--black)] text-[var(--white)] cursor-pointer hover:border-[var(--purple-soft)]"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-dark-strong)] bg-[#0A0A0F] text-[var(--white)] cursor-pointer hover:border-[var(--purple-soft)]"
               >
                 <Square aria-hidden="true" className="h-3.5 w-3.5 fill-current" />
               </button>
@@ -652,10 +654,10 @@ export function ChatPanel({
                 onClick={handleSubmit}
                 disabled={isUnavailable || isLoadingConfig || !draft.trim()}
                 aria-label={t.chat.sendMessageAria}
-                className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed transition-opacity duration-[var(--dur-fast)] ${
+                className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors duration-[var(--dur-fast)] ${
                   isNight
-                    ? 'border-[rgba(244,244,244,0.3)] df-gradient-accent text-[var(--white)]'
-                    : 'border-[var(--black)] bg-[var(--black)] text-[var(--white)]'
+                    ? 'border-[var(--pink)] bg-[var(--pink)] text-[var(--black)] hover:bg-[var(--pink-hi)]'
+                    : 'border-[var(--black)] bg-[var(--black)] text-[var(--white)] hover:bg-[var(--blue)] hover:border-[var(--blue)]'
                 }`}
               >
                 <Send aria-hidden="true" className="h-4 w-4 rtl:-scale-x-100" />
@@ -723,10 +725,10 @@ export function ChatPanel({
           {disclaimerOpen && (
             <div
               role="note"
-              className={`absolute bottom-full inset-x-3.5 mb-2 rounded-xl border p-3 text-xs leading-relaxed shadow-xl backdrop-blur-md z-30 ${
+              className={`absolute bottom-full inset-x-3.5 mb-2 rounded-[10px] border p-3 text-xs leading-relaxed shadow-[0_12px_28px_rgba(0,0,0,0.28)] z-30 ${
                 isNight
-                  ? 'border-[var(--border-dark-strong)] bg-[var(--black)]/98 text-[var(--white)]'
-                  : 'border-[var(--black)]/20 bg-[var(--bg-elevated)]/98 text-[var(--black)]'
+                  ? 'border-[var(--border-dark-strong)] bg-[#0A0A0F] text-[var(--white)]'
+                  : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--black)]'
               }`}
             >
               <div className="flex items-start justify-between gap-2">

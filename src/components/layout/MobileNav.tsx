@@ -44,6 +44,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
   const [servicesExpanded, setServicesExpanded] = useState(false);
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
   const location = useLocation();
   const { theme, setTheme } = useTheme();
   const { lang, basePath, localePath, setLanguagePreference } = useLanguage();
@@ -51,6 +52,8 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
 
   useEffect(() => {
     if (!isOpen) return;
+    prevFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeButtonRef.current?.focus();
 
     const prevOverflow = document.body.style.overflow;
@@ -84,6 +87,11 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      const returnTarget = prevFocusRef.current;
+      prevFocusRef.current = null;
+      if (returnTarget && document.contains(returnTarget)) {
+        window.requestAnimationFrame(() => returnTarget.focus());
+      }
     };
   }, [isOpen, onClose]);
 

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { hasFunctionalConsentCookie } from '../../context/ConsentContext';
+import { useT } from '../../i18n/useLanguage';
 import {
+  ChatApiError,
   DEFAULT_MAX_HISTORY_MESSAGES,
   DEFAULT_MAX_INPUT_CHARS,
   MAX_STORAGE_TURNS,
@@ -58,6 +60,7 @@ function createId(prefix: string): string {
 export function useChat(config: PublicChatConfig | null) {
   const maxInputChars = config?.maxInputChars ?? DEFAULT_MAX_INPUT_CHARS;
   const maxRequestMessages = config?.maxHistoryMessages ?? DEFAULT_MAX_HISTORY_MESSAGES;
+  const t = useT();
 
   const [messages, setMessages] = useState<ChatMessage[]>(readStoredHistory);
   const [isStreaming, setIsStreaming] = useState(false);
@@ -81,8 +84,8 @@ export function useChat(config: PublicChatConfig | null) {
     abortRef.current?.abort();
     abortRef.current = null;
     setIsStreaming(false);
-    setStatusAnnouncement('Response generation stopped.');
-  }, []);
+    setStatusAnnouncement(t.chat.statusStopped);
+  }, [t.chat.statusStopped]);
 
   const dispatchConversation = useCallback(
     async (conversationForApi: ChatMessage[], assistantMsgId: string, promptForRetry: string) => {
@@ -93,7 +96,7 @@ export function useChat(config: PublicChatConfig | null) {
       setIsStreaming(true);
       setError(null);
       setFailedPrompt(null);
-      setStatusAnnouncement('Assistant is responding.');
+      setStatusAnnouncement(t.chat.statusResponding);
 
       try {
         let accumulated = '';
@@ -113,12 +116,10 @@ export function useChat(config: PublicChatConfig | null) {
         });
 
         if (!accumulated.trim()) {
-          throw new Error(
-            'The assistant is temporarily unavailable. Please contact the Squad directly.'
-          );
+          throw new ChatApiError('unavailable', t.chat.errorUnavailable);
         }
 
-        setStatusAnnouncement('Assistant reply complete.');
+        setStatusAnnouncement(t.chat.statusComplete);
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') {
           setMessages((prev) =>
@@ -126,13 +127,18 @@ export function useChat(config: PublicChatConfig | null) {
           );
           return;
         }
-        const message =
-          err instanceof Error
-            ? err.message
-            : 'The assistant is temporarily unavailable. Please contact the Squad directly.';
+        let message = t.chat.errorUnavailable;
+        if (err instanceof ChatApiError) {
+          message =
+            err.code === 'rate_limit'
+              ? t.chat.errorRateLimit
+              : err.code === 'bad_request'
+                ? t.chat.errorBadRequest
+                : t.chat.errorUnavailable;
+        }
         setError(message);
         setFailedPrompt(promptForRetry);
-        setStatusAnnouncement(`Error: ${message}`);
+        setStatusAnnouncement(`${t.chat.statusErrorPrefix} ${message}`);
         setMessages((prev) =>
           prev.filter((m) => m.id !== assistantMsgId || m.content.trim().length > 0)
         );
@@ -143,7 +149,15 @@ export function useChat(config: PublicChatConfig | null) {
         setIsStreaming(false);
       }
     },
-    [maxRequestMessages]
+    [
+      maxRequestMessages,
+      t.chat.errorBadRequest,
+      t.chat.errorRateLimit,
+      t.chat.errorUnavailable,
+      t.chat.statusComplete,
+      t.chat.statusErrorPrefix,
+      t.chat.statusResponding,
+    ]
   );
 
   const sendMessage = useCallback(
@@ -151,7 +165,9 @@ export function useChat(config: PublicChatConfig | null) {
       const trimmed = rawText.trim();
       if (!trimmed || isStreaming) return;
       if (trimmed.length > maxInputChars) {
-        setError(`Please keep questions under ${maxInputChars} characters.`);
+        setError(
+          `${t.chat.errorTooLongPrefix} ${maxInputChars} ${t.chat.errorCharactersSuffix}`
+        );
         return;
       }
 
@@ -171,7 +187,15 @@ export function useChat(config: PublicChatConfig | null) {
 
       await dispatchConversation(nextForApi, assistantMsg.id, trimmed);
     },
-    [dispatchConversation, isStreaming, maxInputChars, maxRequestMessages, messages]
+    [
+      dispatchConversation,
+      isStreaming,
+      maxInputChars,
+      maxRequestMessages,
+      messages,
+      t.chat.errorCharactersSuffix,
+      t.chat.errorTooLongPrefix,
+    ]
   );
 
   const retryLast = useCallback(async () => {
@@ -207,8 +231,8 @@ export function useChat(config: PublicChatConfig | null) {
     setError(null);
     setFailedPrompt(null);
     setMessages([]);
-    setStatusAnnouncement('Started a new conversation.');
-  }, []);
+    setStatusAnnouncement(t.chat.statusNewChat);
+  }, [t.chat.statusNewChat]);
 
   return {
     messages,

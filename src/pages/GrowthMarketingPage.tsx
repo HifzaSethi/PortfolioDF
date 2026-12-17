@@ -151,7 +151,7 @@ export default function GrowthMarketingPage() {
                             ? 'يتراكم الأثر عائداً نحو الاستحواذ'
                             : 'Compounds back into Acquire'
                         }
-                        className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]"
+                        className="inline-flex items-center gap-1.5 border-s border-[var(--border-strong)] ps-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]"
                       >
                         <RotateCw className="h-3 w-3" />
                         <span>{isAr ? 'الاستحواذ' : 'Acquire'}</span>

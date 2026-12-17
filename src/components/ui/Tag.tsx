@@ -14,7 +14,7 @@ export function Tag({ children, accent, tone = 'light', className = '' }: TagPro
       : accent === 'pink'
         ? 'border-[var(--pink)]'
         : accent === 'green'
-          ? 'border-[var(--green)]'
+          ? 'border-[var(--blue-hi)]'
           : accent === 'gray' || accent === 'slate'
             ? 'border-[var(--border-strong)]'
             : accent === 'cobalt' || accent === 'blue'

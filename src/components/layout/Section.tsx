@@ -21,9 +21,9 @@ interface SectionProps {
 
 const SURFACE_CLASSES: Record<Exclude<SectionSurface, 'hero-adaptive'>, string> = {
   page: 'df-surface-page text-[var(--text-primary)]',
-  tint: 'bg-[var(--bg-tint)] df-night-mesh-subtle text-[var(--text-primary)]',
-  'dark-mesh': 'df-mesh text-[var(--white)]',
-  'near-black': 'bg-[var(--black)] text-[var(--white)]',
+  tint: 'df-surface-tint df-night-mesh-subtle text-[var(--text-primary)]',
+  'dark-mesh': 'df-surface-dark-section text-[var(--white)]',
+  'near-black': 'df-surface-near-black text-[var(--white)]',
 };
 
 export function Section({
@@ -43,8 +43,8 @@ export function Section({
   const surfaceClass =
     surface === 'hero-adaptive'
       ? theme === 'night'
-        ? 'df-mesh text-[var(--white)]'
-        : 'df-mesh-day text-[var(--text-primary)]'
+        ? 'df-surface-hero-night text-[var(--white)]'
+        : 'df-surface-hero-day text-[var(--text-primary)]'
       : SURFACE_CLASSES[surface];
 
   return (

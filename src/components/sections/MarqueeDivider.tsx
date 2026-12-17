@@ -21,7 +21,7 @@ export function MarqueeDivider({ text }: MarqueeDividerProps) {
   return (
     <div
       aria-hidden="true"
-      className="df-marquee-wrap overflow-hidden border-y border-[var(--border-subtle)] bg-[var(--bg-surface)] py-3.5 select-none"
+      className="df-marquee-wrap df-surface-tint overflow-hidden py-3.5 select-none"
     >
       <div className="df-marquee-track items-center">
         {repeats.map((i) => (

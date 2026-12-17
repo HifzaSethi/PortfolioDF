@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTheme } from '../../hooks/useTheme';
 import { useLocalizedData } from '../../i18n/data.ar';
 import { useLanguage, useT } from '../../i18n/useLanguage';
 import { DfPattern } from '../brand/DfPattern';
@@ -12,6 +13,7 @@ interface MegaMenuProps {
 
 export function MegaMenu({ isOpen, onClose }: MegaMenuProps) {
   const { localePath } = useLanguage();
+  const { theme } = useTheme();
   const { practices, studioSummary } = useLocalizedData();
   const t = useT();
 
@@ -29,7 +31,11 @@ export function MegaMenu({ isOpen, onClose }: MegaMenuProps) {
     >
       <div
         data-lenis-prevent
-        className="max-h-[calc(100dvh-110px)] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--border-strong)] bg-[var(--bg-page)] text-[var(--text-primary)] shadow-[0_28px_72px_rgba(1,1,2,0.52)]"
+        className={`max-h-[calc(100dvh-110px)] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--border-strong)] bg-[var(--bg-page)] text-[var(--text-primary)] ${
+          theme === 'night'
+            ? 'shadow-[0_24px_56px_rgba(0,0,0,0.68)]'
+            : 'shadow-[0_20px_48px_rgba(1,1,2,0.14)]'
+        }`}
       >
         <div className="grid gap-8 px-6 py-7 lg:grid-cols-12 lg:px-8">
           {/* Core Practice */}

@@ -15,6 +15,9 @@ const LazyChatWidget = lazy(() => import('../components/chat/ChatWidget'));
 const LazyLiquidCursor = lazy(() =>
   import('../components/effects/LiquidCursor').then((m) => ({ default: m.LiquidCursor }))
 );
+const LazyGlobalFieldBackdrop = lazy(
+  () => import('../components/three/DfHeroFieldBackdrop')
+);
 
 interface LayoutProps {
   children: ReactNode;
@@ -57,24 +60,31 @@ export function Layout({ children }: LayoutProps) {
   }, [isAdmin, isActive, reducedMotion]);
 
   return (
-    <div className="flex min-h-screen flex-col df-surface-page text-[var(--text-primary)]">
-      {cursorReady && (
+    <div className="relative flex min-h-screen flex-col df-surface-page text-[var(--text-primary)]">
+      {!isAdmin && (
         <Suspense fallback={null}>
-          <LazyLiquidCursor />
+          <LazyGlobalFieldBackdrop placement="global" />
         </Suspense>
       )}
-      <ScrollProgressBar />
-      <ScrollManager />
-      <Header />
-      <main id="main-content" tabIndex={-1} className="flex-1 outline-none pt-[var(--header-height)]">
-        <RouteTransition>{children}</RouteTransition>
-      </main>
-      <Footer />
-      {showChatWidget && (
-        <Suspense fallback={null}>
-          <LazyChatWidget />
-        </Suspense>
-      )}
+      <div className="relative z-10 flex min-h-screen flex-col">
+        {cursorReady && (
+          <Suspense fallback={null}>
+            <LazyLiquidCursor />
+          </Suspense>
+        )}
+        <ScrollProgressBar />
+        <ScrollManager />
+        <Header />
+        <main id="main-content" tabIndex={-1} className="flex-1 outline-none pt-[var(--header-height)]">
+          <RouteTransition>{children}</RouteTransition>
+        </main>
+        <Footer />
+        {showChatWidget && (
+          <Suspense fallback={null}>
+            <LazyChatWidget />
+          </Suspense>
+        )}
+      </div>
     </div>
   );
 }
