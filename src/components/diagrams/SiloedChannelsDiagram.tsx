@@ -93,17 +93,17 @@ export function SiloedChannelsDiagram() {
     >
       <div aria-hidden="true" className="relative z-10 flex flex-col justify-between gap-4">
         {/* Header bar */}
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-primary)]">
             {t.diagrams.siloedTitle}
           </span>
-          <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-subtle)]">
+          <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-subtle)]">
             {t.diagrams.siloedIllustrative}
           </span>
         </div>
 
         {/* Five vertical lanes separated by dashed walls */}
-        <div className="relative grid grid-cols-5 items-stretch gap-1 sm:gap-2 min-h-[126px] sm:min-h-[142px]">
+        <div className="relative grid grid-cols-5 items-stretch gap-0.5 sm:gap-2 min-h-[118px] sm:min-h-[142px]">
           {/* Vertical dashed divider walls spanning the 4 boundaries */}
           <svg
             className="pointer-events-none absolute inset-0 h-full w-full"
@@ -145,21 +145,21 @@ export function SiloedChannelsDiagram() {
                       : `opacity 520ms cubic-bezier(0.16, 1, 0.3, 1) ${transitionDelay}, transform 520ms cubic-bezier(0.16, 1, 0.3, 1) ${transitionDelay}`,
                   } as React.CSSProperties
                 }
-                className="relative flex flex-col items-center justify-between px-1 py-2"
+                className="relative flex flex-col items-center justify-between px-0.5 sm:px-1 py-2"
               >
                 {/* Dead-end pulse rising toward dashed boundary and fading before crossing */}
                 {lane.showDeadEndPulse && (
                   <span
-                    className="df-silo-deadend pointer-events-none absolute end-0.5 sm:end-1.5 top-5 h-1.5 w-1.5 bg-[var(--accent)]"
+                    className="df-silo-deadend pointer-events-none absolute end-0 sm:end-1.5 top-5 h-1.5 w-1.5 bg-[var(--accent)]"
                   />
                 )}
 
                 {/* Independent breathing report tile with micro sparkline */}
                 <div
-                  className="df-silo-tile relative flex h-9 w-11 sm:h-10 sm:w-14 items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-page)]"
+                  className="df-silo-tile relative flex h-8 w-8 sm:h-10 sm:w-14 items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-page)]"
                 >
                   <svg
-                    className="h-6 w-9 sm:h-7 sm:w-11 overflow-visible"
+                    className="h-5 w-7 sm:h-7 sm:w-11 overflow-visible"
                     viewBox="0 0 46 26"
                   >
                     <path
@@ -175,8 +175,8 @@ export function SiloedChannelsDiagram() {
                 </div>
 
                 {/* Lane caption chip */}
-                <div className="mt-3 flex min-h-[2.1rem] items-center justify-center text-center">
-                  <span className="inline-block px-0.5 py-0.5 text-xs sm:text-[13px] font-semibold leading-tight tracking-tight text-[var(--text-primary)]">
+                <div className="mt-2.5 sm:mt-3 flex min-h-[2rem] sm:min-h-[2.1rem] items-center justify-center text-center">
+                  <span className="inline-block px-0.5 py-0.5 text-[10.5px] sm:text-[13px] font-semibold leading-tight tracking-tight text-[var(--text-primary)] break-words">
                     {t.diagrams.siloedLanes[lane.id as keyof typeof t.diagrams.siloedLanes] ??
                       lane.label}
                   </span>

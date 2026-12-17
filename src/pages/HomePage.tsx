@@ -83,11 +83,11 @@ export default function HomePage() {
       <Section
         id="home-hero"
         surface="hero-adaptive"
-        className="min-h-[calc(100svh-var(--header-height,76px))] flex items-center py-12 sm:py-16 lg:py-20"
+        className="min-h-[calc(100svh-var(--header-height,76px))] flex items-center py-8 sm:py-16 lg:py-20"
       >
         <Container>
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7 space-y-6 sm:space-y-7">
+          <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-7 space-y-5 sm:space-y-7">
               <SectionHeading as="p" size="subheading" tone="auto">
                 {isAr ? 'الأداء في سياقه الكامل' : 'Performance in Context'}
               </SectionHeading>
@@ -118,7 +118,7 @@ export default function HomePage() {
                 )}
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-1 sm:pt-2">
                 <LinkButton
                   to="/contact"
                   variant="primary"
@@ -152,7 +152,7 @@ export default function HomePage() {
                 <Suspense
                   fallback={
                     <div
-                      className={`flex h-[300px] sm:h-[340px] items-center justify-center ${
+                      className={`flex h-[235px] sm:h-[340px] items-center justify-center ${
                         theme === 'day' ? 'bg-[#EAE5DA]' : 'bg-[#010102]'
                       }`}
                     >
@@ -166,12 +166,12 @@ export default function HomePage() {
                 >
                   <DfStudioStage
                     variant="emblem"
-                    className="h-[300px] sm:h-[340px] w-full border-b border-[var(--border-subtle)]"
+                    className="h-[235px] sm:h-[340px] w-full border-b border-[var(--border-subtle)]"
                   />
                 </Suspense>
 
                 {/* Crisp Solid-Surface Pipeline Ledger below 3D Stage for razor-sharp text legibility */}
-                <div className="relative z-10 p-6 sm:p-7 space-y-4">
+                <div className="relative z-10 p-4 sm:p-7 space-y-3.5 sm:space-y-4">
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
                       {isAr
@@ -186,9 +186,9 @@ export default function HomePage() {
                       <li key={stage.id}>
                         <Link
                           to={localePath('/services/intelligence')}
-                          className="group flex items-baseline justify-between gap-4 py-2.5 text-sm transition-colors hover:text-[var(--link-accent)]"
+                          className="group flex flex-wrap sm:flex-nowrap items-baseline justify-between gap-x-3 gap-y-0.5 py-2.5 text-sm transition-colors hover:text-[var(--link-accent)]"
                         >
-                          <div className="flex items-baseline gap-3 min-w-0">
+                          <div className="flex items-baseline gap-2.5 sm:gap-3 min-w-0">
                             <span className="text-xs font-semibold tabular-nums text-[var(--text-subtle)]">
                               0{idx + 1}
                             </span>
@@ -196,7 +196,7 @@ export default function HomePage() {
                               {stage.label}
                             </span>
                           </div>
-                          <span className="text-xs text-[var(--text-muted)] truncate">
+                          <span className="text-xs text-[var(--text-muted)] sm:truncate">
                             {stage.question}
                           </span>
                         </Link>
@@ -224,9 +224,9 @@ export default function HomePage() {
       </Section>
 
       {/* 02 THE PROBLEM & REFRAME — L-Shaped Editorial Framing */}
-      <Section surface="page" className="py-20 sm:py-24">
+      <Section surface="page" className="py-12 sm:py-20 lg:py-24">
         <Container>
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
+          <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 lg:items-start">
             {/* Vertical L-Stem Anchor: Claim-then-Reframe */}
             <aside className="lg:col-span-4 lg:sticky lg:top-28 border-t border-[var(--border-strong)] pt-6 space-y-5">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
@@ -287,10 +287,10 @@ export default function HomePage() {
       <MarqueeDivider />
 
       {/* 03 ECOSYSTEM FRAMEWORK & SIGNAL ALIGNMENT — T-Shaped Editorial Chapter */}
-      <Section id="ecosystem-chapter" surface="tint" className="py-20 sm:py-24">
-        <Container className="space-y-12">
+      <Section id="ecosystem-chapter" surface="tint" className="py-12 sm:py-20 lg:py-24">
+        <Container className="space-y-8 sm:space-y-12">
           {/* Top T-Bar */}
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-end border-b border-[var(--border-strong)] pb-10">
+          <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end border-b border-[var(--border-strong)] pb-7 sm:pb-10">
             <TextReveal className="lg:col-span-7 space-y-3">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-subtle)]">
                 {isAr ? 'إطار المنظومة الرقمية' : 'The Ecosystem Framework'}
@@ -325,7 +325,7 @@ export default function HomePage() {
           </div>
 
           {/* T-Stem Split: Interactive Signal Model + Clean Unboxed 10-Node Chain Index */}
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+          <div className="grid gap-8 lg:gap-10 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-7">
               <Suspense
                 fallback={
@@ -414,10 +414,10 @@ export default function HomePage() {
       </Section>
 
       {/* 04 THE DF. INTELLIGENCE FRAMEWORK™ — Dedicated Dark Chapter */}
-      <Section surface="dark-mesh" className="relative overflow-hidden py-20 sm:py-24">
+      <Section surface="dark-mesh" className="relative overflow-hidden py-12 sm:py-20 lg:py-24">
         <DfPattern tone="dark" opacity={0.04} />
-        <Container className="relative z-10 space-y-12">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-end border-b border-[var(--border-dark)] pb-10">
+        <Container className="relative z-10 space-y-8 sm:space-y-12">
+          <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end border-b border-[var(--border-dark)] pb-7 sm:pb-10">
             <div className="lg:col-span-8 space-y-3">
               <div className="flex items-center gap-3">
                 <TridiMark size={24} tone="dark" className="opacity-80 shrink-0" />
@@ -461,7 +461,7 @@ export default function HomePage() {
               />
             </div>
 
-            <div className="grid gap-6 md:grid-cols-4 [perspective:1200px]">
+            <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4 [perspective:1200px]">
               {intelligenceStages.map((stage, idx) => {
                 const isSelected = idx === activeIntelIdx;
                 return (
@@ -504,9 +504,9 @@ export default function HomePage() {
       </Section>
 
       {/* 05 CORE PRACTICES + DF. STUDIO — L-Shaped Architectural Chapter */}
-      <Section surface="page" className="py-20 sm:py-24">
-        <Container className="space-y-16">
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
+      <Section surface="page" className="py-12 sm:py-20 lg:py-24">
+        <Container className="space-y-10 sm:space-y-16">
+          <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 lg:items-start">
             {/* Sticky Left Anchor: Thesis + Live Practice Context */}
             <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
               <div className="space-y-3">
@@ -538,7 +538,7 @@ export default function HomePage() {
                 ref={practicePlateRef}
                 style={practicePlateStyle}
                 {...(practicePlateCanTrack ? practicePlateHandlers : {})}
-                className="df-project-plate df-mesh relative min-h-[280px] w-full overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border-dark)] p-6 sm:p-7 flex flex-col justify-between"
+                className="df-project-plate df-mesh relative min-h-[220px] sm:min-h-[280px] w-full overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border-dark)] p-5 sm:p-7 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
@@ -592,7 +592,7 @@ export default function HomePage() {
                         to={localePath(practice.path)}
                         onMouseEnter={() => setActivePracticeId(practice.id)}
                         onFocus={() => setActivePracticeId(practice.id)}
-                        className={`relative z-10 flex items-center justify-between gap-4 py-6 px-3 transition-colors ${
+                        className={`relative z-10 flex items-center justify-between gap-4 py-4 sm:py-6 px-2.5 sm:px-3 transition-colors ${
                           isActive
                             ? 'text-[var(--text-primary)]'
                             : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -624,7 +624,7 @@ export default function HomePage() {
           </div>
 
           {/* Integrated DF. Studio Ledger Band (Clean hairline index, zero repetitive card rows) */}
-          <div className="border-t border-[var(--border-strong)] pt-14 grid gap-10 lg:grid-cols-12 lg:items-start">
+          <div className="border-t border-[var(--border-strong)] pt-10 sm:pt-14 grid gap-8 lg:gap-10 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-5 space-y-5">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
                 {isAr ? 'الذراع الإبداعي · DF. Studio' : 'Creative Arm · DF. Studio'}
@@ -688,11 +688,11 @@ export default function HomePage() {
       </Section>
 
       {/* 06 HOSPITALITY & INDUSTRIES — Asymmetric Contrast Split */}
-      <Section surface="tint" className="py-20 sm:py-24">
+      <Section surface="tint" className="py-12 sm:py-20 lg:py-24">
         <Container>
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-stretch">
+          <div className="grid gap-8 lg:gap-10 lg:grid-cols-12 lg:items-stretch">
             {/* Dark Hospitality Anchor */}
-            <div className="lg:col-span-7 relative overflow-hidden df-mesh rounded-[var(--radius-panel)] border border-[var(--border-dark)] p-7 sm:p-10 flex flex-col justify-between gap-8">
+            <div className="lg:col-span-7 relative overflow-hidden df-mesh rounded-[var(--radius-panel)] border border-[var(--border-dark)] p-5 sm:p-10 flex flex-col justify-between gap-6 sm:gap-8">
               <DfPattern tone="dark" opacity={0.04} />
               <div className="relative z-10 space-y-5">
                 <div className="flex items-center justify-between gap-4">
@@ -722,7 +722,7 @@ export default function HomePage() {
               </div>
 
               <div className="relative z-10 space-y-6">
-                <div className="grid grid-cols-3 gap-4 border-y border-[var(--border-dark)] py-4 text-xs sm:text-sm font-bold text-[var(--white)]">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 border-y border-[var(--border-dark)] py-4 text-xs sm:text-sm font-bold text-[var(--white)]">
                   <span>{isAr ? 'الحجوزات المباشرة وADR' : 'Direct Bookings & ADR'}</span>
                   <span>{isAr ? 'العائد RevPAR' : 'RevPAR & Yield'}</span>
                   <span>{isAr ? 'قابلية حجز وكلاء AI' : 'AXO Agent Bookability'}</span>

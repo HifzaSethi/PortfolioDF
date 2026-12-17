@@ -364,7 +364,7 @@ export function IntelligenceFramework() {
       <div
         role="tablist"
         aria-label={t.diagrams.intelligenceStagesAria}
-        className="grid gap-3 md:grid-cols-4"
+        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
       >
         {intelligenceStages.map((stage, idx) => {
           const isActive = idx === activeIndex;

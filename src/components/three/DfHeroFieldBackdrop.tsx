@@ -422,12 +422,16 @@ export function DfHeroFieldBackdrop({
     const isSoftwareGl = detectSoftwareGl(gl);
     const initialW = Math.max(host.clientWidth, 320);
     const initialH = Math.max(host.clientHeight, 320);
+    const getBackdropDpr = (width: number) => {
+      const base = computeClampedDpr(isSoftwareGl, width);
+      return width < 768 ? Math.min(base, 1.25) : base;
+    };
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = themeRef.current === 'day' ? 1.05 : 1.24;
     renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(computeClampedDpr(isSoftwareGl, initialW));
+    renderer.setPixelRatio(getBackdropDpr(initialW));
     renderer.setSize(initialW, initialH, false);
 
     renderer.domElement.style.display = 'block';
@@ -537,8 +541,9 @@ export function DfHeroFieldBackdrop({
     }
     const blobEntries: BlobEntry[] = [];
 
+    const blobDetail = isSoftwareGl || initialW < 768 ? 3 : 4;
     for (const spec of BLOB_SPECS) {
-      const geo = buildSmoothMetaballGeometry(spec.lobes, spec.smoothK, isSoftwareGl ? 3 : 4);
+      const geo = buildSmoothMetaballGeometry(spec.lobes, spec.smoothK, blobDetail);
       geometries.push(geo);
       const mesh = new THREE.Mesh(geo, blobMaterial);
       mesh.scale.setScalar(spec.scale);
@@ -595,13 +600,18 @@ export function DfHeroFieldBackdrop({
     const layoutBlobs = (aspect: number, rtl: boolean) => {
       const dir = rtl ? -1 : 1;
       const spreadX = THREE.MathUtils.clamp(aspect / 1.55, 0.52, 1.08);
-      const compactScale = aspect < 0.9 ? 0.82 : 1.0;
+      const compactScale = aspect < 0.72 ? 0.66 : aspect < 0.9 ? 0.78 : 1.0;
+      const yStretch = aspect < 0.72 ? 1.2 : aspect < 0.9 ? 1.08 : 1.0;
+      const ribbonYScale = aspect < 0.9 ? 0.76 : 1.0;
 
       for (const entry of blobEntries) {
         const [bx, by, bz] = entry.spec.basePos;
-        entry.mesh.position.set(bx * spreadX * dir, by, bz);
+        entry.mesh.position.set(bx * spreadX * dir, by * yStretch, bz);
         entry.mesh.scale.setScalar(entry.spec.scale * compactScale);
       }
+
+      primaryRibbonMesh.scale.y = ribbonYScale;
+      secondaryRibbonMesh.scale.y = ribbonYScale;
 
       ridgeLeftMesh.position.x = -5.6 * spreadX;
       ridgeRightMesh.position.x = 5.8 * spreadX;
@@ -697,6 +707,8 @@ export function DfHeroFieldBackdrop({
     const applyPose = (t: number) => {
       const aspect = camera.aspect || 1.5;
       const spreadX = THREE.MathUtils.clamp(aspect / 1.55, 0.52, 1.08);
+      const yStretch = aspect < 0.72 ? 1.2 : aspect < 0.9 ? 1.08 : 1.0;
+      const motionScale = aspect < 0.9 ? 0.78 : 1.0;
       const dir = isRtlRef.current ? -1 : 1;
       const scrollPhase = placement === 'global' ? motionState.scrollDamped : 0;
 
@@ -709,14 +721,14 @@ export function DfHeroFieldBackdrop({
         const [rx, ry, rz] = spec.rotSpeed;
         const [ix, iy, iz] = spec.initialRot;
 
-        const floatX = Math.sin(t * spec.floatFreq + spec.phase) * ax;
-        const floatY = Math.cos(t * spec.floatFreq * 0.85 + spec.phase) * ay;
-        const floatZ = Math.sin(t * spec.floatFreq * 0.65 + spec.phase * 1.3) * az;
-        const scrollDriftY = Math.sin(scrollPhase * 2.2 + spec.phase) * 0.24 * spec.parallaxFactor;
+        const floatX = Math.sin(t * spec.floatFreq + spec.phase) * ax * motionScale;
+        const floatY = Math.cos(t * spec.floatFreq * 0.85 + spec.phase) * ay * motionScale;
+        const floatZ = Math.sin(t * spec.floatFreq * 0.65 + spec.phase * 1.3) * az * motionScale;
+        const scrollDriftY = Math.sin(scrollPhase * 2.2 + spec.phase) * 0.24 * spec.parallaxFactor * motionScale;
 
         mesh.position.set(
           bx * spreadX * dir + floatX + motionState.pointerX * spec.parallaxFactor,
-          by + floatY + scrollDriftY + motionState.pointerY * (spec.parallaxFactor * 0.72),
+          by * yStretch + floatY + scrollDriftY + motionState.pointerY * (spec.parallaxFactor * 0.72),
           bz + floatZ
         );
         mesh.rotation.set(
@@ -766,7 +778,7 @@ export function DfHeroFieldBackdrop({
       const h = Math.max(host.clientHeight, 320);
       const aspect = Math.max(0.45, w / h);
 
-      renderer.setPixelRatio(computeClampedDpr(isSoftwareGl, w));
+      renderer.setPixelRatio(getBackdropDpr(w));
       renderer.setSize(w, h, false);
 
       camera.aspect = aspect;
@@ -1004,7 +1016,7 @@ export function DfHeroFieldBackdrop({
 
       {/* 4. Directional text-readability contrast protection scrim */}
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 max-sm:bg-[var(--bg-page)]/20"
         style={{ backgroundImage: scrimStyle }}
       />
     </div>

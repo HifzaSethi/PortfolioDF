@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, Menu, Moon, Sun } from 'lucide-react';
+import { ChevronDown, Moon, Sun } from 'lucide-react';
 import { HEADER_CTA, PRIMARY_NAV } from '../../config/nav';
 import { useTheme } from '../../hooks/useTheme';
 import { stripArPrefix } from '../../i18n/status';
@@ -179,19 +179,31 @@ export function Header() {
                   : t.actions.switchLanguageToEnAria
               }
               hrefLang={lang === 'en' ? 'ar' : 'en'}
-              className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[var(--border-dark-strong)] bg-[rgba(244,241,234,0.06)] px-3 text-xs font-bold tracking-tight text-[var(--white)] hover:border-[var(--blue-hi)] hover:text-[var(--blue-hi)] whitespace-nowrap"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[var(--border-dark-strong)] bg-[rgba(244,241,234,0.06)] px-3.5 text-xs font-bold tracking-tight text-[var(--white)] hover:border-[var(--blue-hi)] hover:text-[var(--blue-hi)] whitespace-nowrap"
             >
               {lang === 'en' ? t.actions.switchToAr : t.actions.switchToEn}
             </Link>
 
             <button
               type="button"
-              onClick={() => setMobileOpen(true)}
-              aria-label={t.actions.openMenu}
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label={mobileOpen ? t.actions.closeMenu : t.actions.openMenu}
               aria-expanded={mobileOpen}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-[11px] border border-[var(--border-dark-strong)] bg-[rgba(244,241,234,0.06)] text-[var(--white)] hover:border-[var(--blue-hi)] cursor-pointer shrink-0"
+              aria-controls="df-mobile-drawer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-[11px] border border-[var(--border-dark-strong)] bg-[rgba(244,241,234,0.06)] text-[var(--white)] hover:border-[var(--blue-hi)] cursor-pointer shrink-0 transition-colors"
             >
-              <Menu aria-hidden="true" className="h-5 w-5" />
+              <span aria-hidden="true" className="relative flex h-4 w-5 flex-col items-center justify-center">
+                <span
+                  className={`df-burger-line block h-[1.75px] w-5 rounded-full bg-current ${
+                    mobileOpen ? 'translate-y-[0.875px] rotate-45' : '-translate-y-[3.5px]'
+                  }`}
+                />
+                <span
+                  className={`df-burger-line block h-[1.75px] w-5 rounded-full bg-current ${
+                    mobileOpen ? '-translate-y-[0.875px] -rotate-45' : 'translate-y-[3.5px]'
+                  }`}
+                />
+              </span>
             </button>
           </div>
         </div>

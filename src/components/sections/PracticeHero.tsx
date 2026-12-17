@@ -30,12 +30,12 @@ export function PracticeHero({
   const isDarkMesh = surface === 'dark-mesh' || surface === 'near-black';
 
   return (
-    <Section surface={surface} className="pt-12 pb-14 sm:pt-16 sm:pb-20">
+    <Section surface={surface} className="pt-8 pb-10 sm:pt-16 sm:pb-20">
       <Container>
         <Breadcrumbs routePath={routePath} tone={isDarkMesh ? 'dark' : 'auto'} />
 
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-          <div className={`${visual ? 'lg:col-span-7' : 'lg:col-span-9'} space-y-6 min-w-0`}>
+        <div className="grid gap-7 sm:gap-10 lg:grid-cols-12 lg:items-center">
+          <div className={`${visual ? 'lg:col-span-7' : 'lg:col-span-9'} space-y-5 sm:space-y-6 min-w-0`}>
             <SectionHeading
               as="h1"
               size="display"

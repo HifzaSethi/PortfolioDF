@@ -203,7 +203,7 @@ export default function StudioPage() {
 
           <StudioCinema />
 
-          <div className="space-y-14">
+          <div className="space-y-10 sm:space-y-14">
             {disciplines.map((discipline) => {
               const matchingWork = portfolioItems.find(
                 (item) =>
@@ -226,7 +226,7 @@ export default function StudioPage() {
               return (
                 <article
                   key={discipline.id}
-                  className="grid gap-8 lg:grid-cols-12 lg:items-start border-b border-[var(--border-subtle)] pb-12 last:border-b-0 last:pb-0"
+                  className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-start border-b border-[var(--border-subtle)] pb-8 sm:pb-12 last:border-b-0 last:pb-0"
                 >
                   {effectiveSrc && (
                     <div className="lg:col-span-5">

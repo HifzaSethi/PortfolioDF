@@ -53,10 +53,10 @@ export function Footer() {
   const { phone, socialLinks } = content.siteSettings.contact;
 
   return (
-    <footer className="relative overflow-hidden df-surface-dark-section border-t border-[var(--border-dark)] text-[var(--white)] py-16 sm:py-20">
+    <footer className="relative overflow-hidden df-surface-dark-section border-t border-[var(--border-dark)] text-[var(--white)] py-12 sm:py-20">
       <DfPattern tone="dark" opacity={0.036} />
       <Container className="relative z-20">
-        <div className="grid gap-12 lg:grid-cols-12">
+        <div className="grid gap-8 sm:gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4 space-y-6">
             <div className="flex items-center justify-between gap-4 border-b border-[var(--border-dark)] pb-5">
               <Link
@@ -182,7 +182,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-4 border-t border-[var(--border-dark)] pt-7 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="mt-10 sm:mt-14 flex flex-col gap-4 border-t border-[var(--border-dark)] pt-6 sm:pt-7 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <p className="text-xs text-[var(--on-dark-subtle)]">
             &copy; {year} {SITE_CONFIG.brandName} {t.footer.foundedLine}
           </p>

@@ -367,7 +367,10 @@ export function SignalAlignmentModel() {
         const chip = chipRefs.current[i];
         if (chip) {
           const { width: sw, height: sh } = stageSizeRef.current;
-          const dx = ((dest.x - node.aligned.x) / VIEW_W) * sw;
+          const basePxX = (node.aligned.x / VIEW_W) * sw;
+          const rawPxX = (dest.x / VIEW_W) * sw;
+          const clampedPxX = sw < 420 ? Math.max(44, Math.min(sw - 44, rawPxX)) : rawPxX;
+          const dx = clampedPxX - basePxX;
           const dy = ((dest.y - node.aligned.y) / VIEW_H) * sh;
           chip.style.transform = `translate3d(calc(-50% + ${dx.toFixed(1)}px), ${dy.toFixed(1)}px, 0)`;
         }
@@ -482,7 +485,10 @@ export function SignalAlignmentModel() {
         if (chip) {
           const basePt = reducedMotion ? node.aligned : node.disconnected;
           const { width: sw, height: sh } = stageSizeRef.current;
-          const dx = ((x - basePt.x) / VIEW_W) * sw;
+          const basePxX = (basePt.x / VIEW_W) * sw;
+          const rawPxX = (x / VIEW_W) * sw;
+          const clampedPxX = sw < 420 ? Math.max(44, Math.min(sw - 44, rawPxX)) : rawPxX;
+          const dx = clampedPxX - basePxX;
           const dy = ((y - basePt.y) / VIEW_H) * sh;
           chip.style.transform = `translate3d(calc(-50% + ${dx.toFixed(1)}px), ${dy.toFixed(1)}px, 0)`;
         }
@@ -689,7 +695,7 @@ export function SignalAlignmentModel() {
         dir="ltr"
         role="img"
         aria-label={ariaLabel}
-        className="relative w-full aspect-[400/260] min-h-[230px] rounded-[11px] border border-[var(--border-subtle)] bg-[var(--bg-page)] overflow-hidden"
+        className="relative w-full aspect-[400/260] min-h-[205px] sm:min-h-[230px] rounded-[11px] border border-[var(--border-subtle)] bg-[var(--bg-page)] overflow-hidden"
       >
         <div
           aria-hidden="true"
@@ -810,7 +816,7 @@ export function SignalAlignmentModel() {
                   transition:
                     'color 260ms ease, border-color 260ms ease, background-color 260ms ease, opacity 150ms ease',
                 }}
-                className="absolute whitespace-nowrap rounded-[6px] border px-2 py-0.5 text-xs font-semibold leading-tight"
+                className="absolute whitespace-nowrap rounded-[6px] border px-1.5 sm:px-2 py-0.5 text-[10.5px] sm:text-xs font-semibold leading-tight"
               >
                 <span className="inline-block">
                   {t.diagrams.signalNodes[node.id as keyof typeof t.diagrams.signalNodes] ??
@@ -829,7 +835,7 @@ export function SignalAlignmentModel() {
               transition:
                 'color 260ms ease, border-color 260ms ease, background-color 260ms ease',
             }}
-            className="absolute whitespace-nowrap rounded-[6px] border px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-[0.06em]"
+            className="absolute whitespace-nowrap rounded-[6px] border px-2 sm:px-2.5 py-0.5 text-[10.5px] sm:text-xs font-extrabold uppercase tracking-[0.06em]"
           >
             <span className="inline-block">{t.diagrams.businessObjectiveAnchor}</span>
           </div>

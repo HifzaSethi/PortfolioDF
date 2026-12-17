@@ -402,7 +402,7 @@ export default function AboutPage() {
             </Link>
           </div>
 
-          <div className="grid gap-x-6 gap-y-6 md:grid-cols-4">
+          <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {intelligenceStages.map((stage, idx) => (
               <div
                 key={stage.id}

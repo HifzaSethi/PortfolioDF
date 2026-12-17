@@ -195,3 +195,18 @@
   --focus-color: #2970FF;
   --focus-ring: 0 0 0 2px #2970FF;
 }
+
+@media (max-width: 639px) {
+  :root,
+  [data-theme="day"],
+  [data-theme="night"] {
+    --text-display: clamp(2.05rem, 8.8vw, 2.5rem);
+    --text-h1-sub: clamp(1.75rem, 7.2vw, 2.125rem);
+    --text-h2: clamp(1.5rem, 6.2vw, 1.75rem);
+    --text-subheading: clamp(0.875rem, 3.8vw, 1.125rem);
+    --text-body-lg: clamp(1.0625rem, 4.2vw, 1.1875rem);
+    --section-py: 2.75rem;
+    --section-py-compact: 2rem;
+    --header-height: 64px;
+  }
+}

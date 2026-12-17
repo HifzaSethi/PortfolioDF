@@ -21,7 +21,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const BASE_CLASSES =
-  'group/btn df-interactive items-center justify-center min-h-[44px] rounded-[11px] px-6 py-2.5 text-sm font-bold tracking-tight whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-3 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none';
+  'group/btn df-interactive items-center justify-center min-h-[44px] rounded-[11px] px-5 sm:px-6 py-2.5 text-sm font-bold tracking-tight max-sm:whitespace-normal max-sm:text-center sm:whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-3 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none';
 
 const DISPLAY_OVERRIDE_RE = /(?:^|\s)(?:[a-z]+:)*(hidden|flex|inline-flex|block|inline-block|grid|inline-grid)(?=\s|$)/;
 

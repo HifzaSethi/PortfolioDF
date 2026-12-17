@@ -1522,6 +1522,69 @@
   .df-marquee-wrap:focus-within .df-marquee-track {
     animation-play-state: paused;
   }
+
+  /* Mobile Burger Button Morph & Editorial Drawer Transitions */
+  .df-burger-line {
+    transform-origin: center;
+    transition: transform 260ms var(--ease-out), opacity 180ms ease;
+    will-change: transform, opacity;
+  }
+
+  .df-mobile-drawer {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.992);
+    transition: opacity 280ms var(--ease-out), transform 320ms var(--ease-out);
+    will-change: opacity, transform;
+  }
+
+  .df-mobile-drawer[data-state="open"] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  .df-mobile-drawer[data-state="closing"] {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.992);
+    pointer-events: none;
+  }
+
+  .df-mobile-nav-item {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    transition:
+      opacity 260ms var(--ease-out) var(--item-delay, 0ms),
+      transform 320ms var(--ease-out) var(--item-delay, 0ms);
+  }
+
+  .df-mobile-drawer[data-state="open"] .df-mobile-nav-item {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .df-mobile-drawer[data-state="closing"] .df-mobile-nav-item {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+    transition-delay: 0ms;
+    transition-duration: 180ms;
+  }
+
+  .df-mobile-accordion {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 280ms var(--ease-out),
+      opacity 220ms var(--ease-out);
+  }
+
+  .df-mobile-accordion[data-expanded="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .df-mobile-accordion-inner {
+    overflow: hidden;
+  }
 }
 
 /* Reduced Motion Compliance */
@@ -1594,6 +1657,14 @@
     clip-path: none !important;
     opacity: 1 !important;
     transition: none !important;
+  }
+
+  .df-mobile-drawer,
+  .df-mobile-nav-item,
+  .df-mobile-accordion,
+  .df-burger-line {
+    transition: none !important;
+    transform: none !important;
   }
 
   .df-header-logo,

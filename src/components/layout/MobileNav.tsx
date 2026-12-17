@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, Moon, Sun, X } from 'lucide-react';
 import { HEADER_CTA, PRIMARY_NAV } from '../../config/nav';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useTheme } from '../../hooks/useTheme';
 import { stripArPrefix, withLangPrefix } from '../../i18n/status';
 import { useLanguage, useT } from '../../i18n/useLanguage';
@@ -12,6 +13,8 @@ interface MobileNavProps {
   isOpen: boolean;
   onClose: () => void;
 }
+
+type DrawerPhase = 'opening' | 'open' | 'closing';
 
 function getMobileNavLabel(path: string, fallback: string, t: ReturnType<typeof useT>): string {
   switch (path) {
@@ -41,23 +44,73 @@ function getMobileNavLabel(path: string, fallback: string, t: ReturnType<typeof 
 }
 
 export function MobileNav({ isOpen, onClose }: MobileNavProps) {
+  const reducedMotion = useReducedMotion();
+  const [rendered, setRendered] = useState(isOpen);
+  const [phase, setPhase] = useState<DrawerPhase>(isOpen ? 'open' : 'opening');
   const [servicesExpanded, setServicesExpanded] = useState(false);
+
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
+
   const location = useLocation();
   const { theme, setTheme } = useTheme();
   const { lang, basePath, localePath, setLanguagePreference } = useLanguage();
+  const isAr = lang === 'ar';
   const t = useT();
 
+  // Manage reversible open -> open -> closing -> unmount lifecycle
   useEffect(() => {
-    if (!isOpen) return;
-    prevFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    closeButtonRef.current?.focus();
+    let rafId = 0;
+    let timerId = 0;
 
-    const prevOverflow = document.body.style.overflow;
+    if (isOpen) {
+      setRendered(true);
+      if (reducedMotion) {
+        setPhase('open');
+      } else {
+        setPhase('opening');
+        rafId = window.requestAnimationFrame(() => {
+          rafId = window.requestAnimationFrame(() => {
+            setPhase('open');
+          });
+        });
+      }
+    } else if (rendered) {
+      if (reducedMotion) {
+        setRendered(false);
+        setServicesExpanded(false);
+      } else {
+        setPhase('closing');
+        timerId = window.setTimeout(() => {
+          setRendered(false);
+          setServicesExpanded(false);
+        }, 300);
+      }
+    }
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      if (timerId) window.clearTimeout(timerId);
+    };
+  }, [isOpen, rendered, reducedMotion]);
+
+  // Lock background page scroll and manage focus trap / Escape
+  useEffect(() => {
+    if (!rendered) return;
+
+    if (isOpen && !prevFocusRef.current) {
+      prevFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      window.requestAnimationFrame(() => {
+        closeButtonRef.current?.focus({ preventScroll: true });
+      });
+    }
+
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -85,17 +138,23 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener('keydown', handleKeyDown);
-      const returnTarget = prevFocusRef.current;
-      prevFocusRef.current = null;
-      if (returnTarget && document.contains(returnTarget)) {
-        window.requestAnimationFrame(() => returnTarget.focus());
-      }
     };
-  }, [isOpen, onClose]);
+  }, [rendered, isOpen, onClose]);
 
-  if (!isOpen) return null;
+  // Restore focus cleanly once drawer finishes closing/unmounting
+  useEffect(() => {
+    if (rendered) return;
+    const returnTarget = prevFocusRef.current;
+    prevFocusRef.current = null;
+    if (returnTarget && document.contains(returnTarget)) {
+      window.requestAnimationFrame(() => returnTarget.focus({ preventScroll: true }));
+    }
+  }, [rendered]);
+
+  if (!rendered) return null;
 
   const triggerTheme = (next: 'day' | 'night', target: HTMLButtonElement) => {
     const rect = target.getBoundingClientRect();
@@ -107,20 +166,33 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
 
   const normalizedPath = stripArPrefix(location.pathname);
 
+  const getEditorialNote = (path: string): string | null => {
+    if (path === '/industries') {
+      return isAr ? 'تسعة قطاعات · نموذج متصل' : '9 sectors · Connected lens';
+    }
+    if (path === '/hospitality') {
+      return isAr ? 'تخصص الضيافة الرائد' : 'Flagship sector · Direct ADR & RevPAR';
+    }
+    return null;
+  };
+
   return (
     <div
+      id="df-mobile-drawer"
       ref={drawerRef}
       role="dialog"
       aria-modal="true"
       aria-label={t.nav.mobileNavAriaLabel}
       data-lenis-prevent
-      className={`fixed inset-0 z-[var(--z-drawer)] flex flex-col overflow-y-auto ${
+      data-state={phase}
+      className={`df-mobile-drawer fixed inset-0 z-[var(--z-drawer)] flex flex-col overflow-y-auto overscroll-contain backdrop-blur-2xl ${
         theme === 'night'
-          ? 'df-mesh text-[var(--white)]'
-          : 'bg-[var(--bg-page)] text-[var(--text-primary)]'
+          ? 'bg-[#010102]/96 df-mesh text-[var(--white)]'
+          : 'bg-[#F4F1EA]/98 text-[var(--text-primary)]'
       }`}
     >
-      <div className="relative z-10 flex items-center justify-between border-b border-[var(--border-subtle)] px-5 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5">
+      {/* Top Bar */}
+      <div className="relative z-10 flex items-center justify-between border-b border-[var(--border-subtle)] px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
         <Link
           to={localePath('/')}
           onClick={onClose}
@@ -134,66 +206,113 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
           type="button"
           onClick={onClose}
           aria-label={t.actions.closeMenu}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-[11px] border border-[var(--border-strong)] text-current hover:border-[var(--link-accent)] cursor-pointer"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-[11px] border border-[var(--border-strong)] bg-transparent text-current hover:border-[var(--link-accent)] cursor-pointer transition-colors"
         >
           <X aria-hidden="true" className="h-5 w-5" />
         </button>
       </div>
 
-      <nav aria-label={t.nav.mobileNavAriaLabel} className="relative z-10 flex-1 px-5 py-6">
+      {/* Editorial Navigation Index */}
+      <nav aria-label={t.nav.mobileNavAriaLabel} className="relative z-10 flex-1 px-5 py-4">
         <ul className="divide-y divide-[var(--border-subtle)]">
-          {PRIMARY_NAV.map((item) => {
-            const isActive = normalizedPath === item.path;
-            if (item.children) {
+          {PRIMARY_NAV.map((item, idx) => {
+            const isServices = Boolean(item.children);
+            const isActive =
+              normalizedPath === item.path ||
+              (isServices && normalizedPath.startsWith('/services'));
+            const itemStyle = { '--item-delay': `${45 + idx * 35}ms` } as CSSProperties;
+            const note = getEditorialNote(item.path);
+
+            if (isServices && item.children) {
               return (
-                <li key={item.path} className="py-1.5">
+                <li key={item.path} style={itemStyle} className="df-mobile-nav-item py-1.5">
                   <button
                     type="button"
                     aria-expanded={servicesExpanded}
                     onClick={() => setServicesExpanded((v) => !v)}
-                    className="flex min-h-[48px] w-full items-center justify-between text-start text-xl font-bold text-current cursor-pointer"
+                    className={`flex min-h-[52px] w-full items-center justify-between text-start text-[1.35rem] font-extrabold tracking-tight cursor-pointer transition-colors ${
+                      isActive ? 'text-[var(--link-accent)]' : 'text-current'
+                    }`}
                   >
-                    <span>{t.nav.services}</span>
+                    <span className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className={`h-4 w-[2px] rounded-full transition-colors ${
+                          isActive ? 'bg-[var(--pink)]' : 'bg-transparent'
+                        }`}
+                      />
+                      <span>{t.nav.services}</span>
+                    </span>
                     <ChevronDown
                       aria-hidden="true"
-                      className={`h-5 w-5 transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] ${
-                        servicesExpanded ? 'rotate-180' : ''
+                      className={`h-5 w-5 text-[var(--text-muted)] transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+                        servicesExpanded ? 'rotate-180 text-[var(--link-accent)]' : ''
                       }`}
                     />
                   </button>
-                  {servicesExpanded && (
-                    <ul className="mt-1.5 mb-2.5 space-y-1 border-s border-[var(--border-subtle)] ps-4">
-                      {item.children.map((child) => (
-                        <li key={child.path}>
-                          <Link
-                            to={localePath(child.path)}
-                            onClick={onClose}
-                            className={`flex min-h-[44px] items-center text-sm font-semibold ${
-                              normalizedPath === child.path
-                                ? 'text-[var(--link-accent)] underline underline-offset-4'
-                                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                            }`}
-                          >
-                            {getMobileNavLabel(child.path, child.label, t)}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+
+                  <div
+                    data-expanded={servicesExpanded ? 'true' : 'false'}
+                    className="df-mobile-accordion"
+                  >
+                    <div className="df-mobile-accordion-inner">
+                      <ul className="mt-1 mb-3 space-y-0.5 border-s border-[var(--border-strong)] ms-3 ps-4">
+                        {item.children.map((child) => {
+                          const childActive = normalizedPath === child.path;
+                          return (
+                            <li key={child.path}>
+                              <Link
+                                to={localePath(child.path)}
+                                onClick={onClose}
+                                className={`flex min-h-[44px] items-center justify-between text-sm font-semibold transition-colors ${
+                                  childActive
+                                    ? 'text-[var(--link-accent)]'
+                                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                                }`}
+                              >
+                                <span>{getMobileNavLabel(child.path, child.label, t)}</span>
+                                {childActive && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="h-1.5 w-1.5 rounded-full bg-[var(--pink)] shrink-0"
+                                  />
+                                )}
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  </div>
                 </li>
               );
             }
 
             return (
-              <li key={item.path} className="py-1.5">
+              <li key={item.path} style={itemStyle} className="df-mobile-nav-item py-1.5">
                 <Link
                   to={localePath(item.path)}
                   onClick={onClose}
-                  className={`flex min-h-[48px] items-center text-xl font-bold ${
-                    isActive ? 'text-[var(--link-accent)] underline underline-offset-4' : 'text-current'
+                  className={`flex min-h-[52px] items-center justify-between gap-3 py-2 text-[1.35rem] font-extrabold tracking-tight transition-colors ${
+                    isActive ? 'text-[var(--link-accent)]' : 'text-current hover:text-[var(--link-accent)]'
                   }`}
                 >
-                  {getMobileNavLabel(item.path, item.label, t)}
+                  <span className="flex items-center gap-3 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      className={`h-4 w-[2px] rounded-full shrink-0 transition-colors ${
+                        isActive ? 'bg-[var(--pink)]' : 'bg-transparent'
+                      }`}
+                    />
+                    <span className="flex flex-col">
+                      <span>{getMobileNavLabel(item.path, item.label, t)}</span>
+                      {note && (
+                        <span className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                          {note}
+                        </span>
+                      )}
+                    </span>
+                  </span>
                 </Link>
               </li>
             );
@@ -201,13 +320,13 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
         </ul>
       </nav>
 
-      <div className="relative z-10 border-t border-[var(--border-subtle)] px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4">
-        {/* Language switcher */}
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+      {/* Bottom Controls & Primary CTA */}
+      <div className="relative z-10 border-t border-[var(--border-subtle)] px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
             {t.actions.language}
           </span>
-          <div className="grid grid-cols-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-tint)] p-0.5">
+          <div className="grid grid-cols-2 rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-tint)] p-0.5">
             <Link
               to={withLangPrefix(basePath, 'en')}
               onClick={() => {
@@ -215,8 +334,10 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
                 onClose();
               }}
               hrefLang="en"
-              className={`inline-flex min-h-[44px] items-center justify-center rounded-full px-3.5 text-xs font-bold transition-colors ${
-                lang === 'en' ? 'bg-[var(--blue)] text-[var(--white)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              className={`inline-flex min-h-[40px] items-center justify-center rounded-[8px] px-3 text-xs font-bold transition-colors ${
+                lang === 'en'
+                  ? 'bg-[var(--blue)] text-[var(--white)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
               {t.actions.switchToEn}
@@ -228,8 +349,10 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
                 onClose();
               }}
               hrefLang="ar"
-              className={`inline-flex min-h-[44px] items-center justify-center rounded-full px-3.5 text-xs font-bold transition-colors ${
-                lang === 'ar' ? 'bg-[var(--blue)] text-[var(--white)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              className={`inline-flex min-h-[40px] items-center justify-center rounded-[8px] px-3 text-xs font-bold transition-colors ${
+                lang === 'ar'
+                  ? 'bg-[var(--blue)] text-[var(--white)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
               {t.actions.switchToAr}
@@ -237,19 +360,18 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
           </div>
         </div>
 
-        {/* Theme switcher */}
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
             {t.actions.appearance}
           </span>
           <div
             role="group"
             aria-label={t.actions.themeModeAriaLabel}
-            className="relative grid grid-cols-2 items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-tint)] p-0.5 shrink-0"
+            className="relative grid grid-cols-2 items-center rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-tint)] p-0.5 shrink-0"
           >
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute top-0.5 bottom-0.5 start-0.5 w-[calc(50%-2px)] rounded-full transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+              className={`pointer-events-none absolute top-0.5 bottom-0.5 start-0.5 w-[calc(50%-2px)] rounded-[8px] transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${
                 theme === 'night'
                   ? 'ltr:translate-x-full rtl:-translate-x-full bg-[var(--blue)]'
                   : 'translate-x-0 bg-[var(--black)]'
@@ -260,7 +382,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
               type="button"
               aria-pressed={theme === 'day'}
               onClick={(e) => triggerTheme('day', e.currentTarget)}
-              className={`relative z-10 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-bold cursor-pointer transition-colors ${
+              className={`relative z-10 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[8px] px-3 text-xs font-bold cursor-pointer transition-colors ${
                 theme === 'day' ? 'text-[var(--white)]' : 'text-[var(--text-muted)]'
               }`}
             >
@@ -274,7 +396,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
               type="button"
               aria-pressed={theme === 'night'}
               onClick={(e) => triggerTheme('night', e.currentTarget)}
-              className={`relative z-10 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-bold cursor-pointer transition-colors ${
+              className={`relative z-10 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[8px] px-3 text-xs font-bold cursor-pointer transition-colors ${
                 theme === 'night' ? 'text-[var(--white)]' : 'text-[var(--text-muted)]'
               }`}
             >
@@ -290,11 +412,12 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
           to={HEADER_CTA.path}
           variant="primary"
           onClick={onClose}
-          className="w-full justify-center"
+          className="w-full min-h-[48px] justify-center"
         >
           {t.actions.startConversation}
         </LinkButton>
-        <p className="text-center text-xs tracking-[0.16em] uppercase text-[var(--text-muted)]">
+
+        <p className="pt-0.5 text-center text-[11px] font-semibold tracking-[0.16em] uppercase text-[var(--text-subtle)]">
           {t.footer.badgePerformance}
         </p>
       </div>

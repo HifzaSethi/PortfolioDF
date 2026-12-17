@@ -220,7 +220,7 @@ export function DfStudioStage({
       renderer.setSize(w, h, false);
 
       camera.aspect = aspect;
-      const aspectBoost = aspect < 1.15 ? 1.18 : 1.0;
+      const aspectBoost = aspect < 0.85 ? 1.24 : aspect < 1.15 ? 1.18 : 1.0;
       camera.position.z = baseZ * aspectBoost;
       camera.updateProjectionMatrix();
 

@@ -35,7 +35,8 @@ export function WorksCarousel({ items, disciplineLabelMap }: WorksCarouselProps)
       const isRtl =
         typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
       const dirSign = isRtl ? -1 : 1;
-      const arcRadius = typeof window !== 'undefined' && window.innerWidth >= 1024 ? 1100 : 720;
+      const winW = typeof window !== 'undefined' ? window.innerWidth : 1280;
+      const arcRadius = winW >= 1024 ? 1100 : winW < 480 ? 440 : 720;
 
       cardRefs.current.forEach((card, i) => {
         if (!card) return;
@@ -129,7 +130,8 @@ export function WorksCarousel({ items, disciplineLabelMap }: WorksCarouselProps)
     const isRtl =
       typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
     const dirSign = isRtl ? -1 : 1;
-    const arcRadius = typeof window !== 'undefined' && window.innerWidth >= 1024 ? 1100 : 720;
+    const winW = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const arcRadius = winW >= 1024 ? 1100 : winW < 480 ? 440 : 720;
 
     cardRefs.current.forEach((card, i) => {
       if (!card) return;
@@ -178,7 +180,7 @@ export function WorksCarousel({ items, disciplineLabelMap }: WorksCarouselProps)
     >
       <div
         ref={trackRef}
-        className="relative h-[380px] sm:h-[420px] w-full overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing select-none"
+        className="relative h-[350px] sm:h-[420px] w-full overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing select-none"
         style={{ perspective: '1600px', transformStyle: 'preserve-3d' }}
       >
         <div ref={proxyRef} aria-hidden="true" className="hidden" />
@@ -202,7 +204,7 @@ export function WorksCarousel({ items, disciplineLabelMap }: WorksCarouselProps)
                   rotateBy(delta);
                 }
               }}
-              className={`absolute w-[280px] sm:w-[340px] df-card-surface df-ambient overflow-hidden border transition-colors duration-[var(--dur-fast)] ${
+              className={`absolute w-[min(275px,78vw)] sm:w-[340px] df-card-surface df-ambient overflow-hidden border transition-colors duration-[var(--dur-fast)] ${
                 isCurrent
                   ? 'border-[var(--link-accent)] shadow-[var(--shadow-lift)]'
                   : 'border-[var(--border-strong)] shadow-[var(--shadow-subtle)] cursor-pointer'

@@ -189,20 +189,20 @@ export default function HospitalityPage() {
           </div>
 
           <div className="df-card-surface df-ambient df-panel-hairline p-4 sm:p-10 space-y-6">
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               {hospitalityCopy.equationParts.map((part, idx) => (
-                <div key={part} className="flex items-center gap-3">
-                  <span className="rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-page)] px-4 py-2.5 text-sm font-bold text-[var(--text-primary)]">
+                <div key={part} className="flex items-center gap-2 sm:gap-3">
+                  <span className="rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-bold text-[var(--text-primary)]">
                     {part}
                   </span>
                   {idx < hospitalityCopy.equationParts.length - 1 ? (
-                    <Plus aria-hidden="true" className="h-4 w-4 text-[var(--text-muted)]" />
+                    <Plus aria-hidden="true" className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[var(--text-muted)] shrink-0" />
                   ) : (
-                    <Equal aria-hidden="true" className="h-4 w-4 text-[var(--text-primary)]" />
+                    <Equal aria-hidden="true" className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[var(--text-primary)] shrink-0" />
                   )}
                 </div>
               ))}
-              <span className="rounded-[10px] bg-[var(--pink)] px-5 py-2.5 text-sm font-extrabold uppercase tracking-[0.08em] text-[var(--black)]">
+              <span className="rounded-[10px] bg-[var(--pink)] px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-[0.08em] text-[var(--black)]">
                 {hospitalityCopy.equationResult}
               </span>
             </div>
