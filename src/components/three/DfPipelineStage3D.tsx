@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
-import { BRAND_DOT, IDENTITY_PALETTE, getCssToken } from '../../config/brand';
+import { BRAND_DOT } from '../../config/brand';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useTheme, type DfTheme } from '../../hooks/useTheme';
 import { useLanguage } from '../../i18n/useLanguage';
@@ -207,23 +207,23 @@ export function DfPipelineStage3D({
     );
 
     const deckMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(isDayInit ? '#DDD6C8' : '#0B0C12'),
-      metalness: 0.12,
+      color: new THREE.Color(isDayInit ? '#DFDCD4' : '#0B0C12'),
+      metalness: 0.1,
       roughness: 0.86,
       roughnessMap: matteRoughness,
-      envMapIntensity: isDayInit ? 0.65 : 0.85,
+      envMapIntensity: isDayInit ? 0.6 : 0.85,
     });
     const pedestalMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(isDayInit ? '#CEC5B3' : '#131520'),
+      color: new THREE.Color(isDayInit ? '#D1CDC2' : '#131520'),
       metalness: 0.2,
       roughness: 0.78,
       roughnessMap: matteRoughness,
-      envMapIntensity: isDayInit ? 0.8 : 1.0,
+      envMapIntensity: isDayInit ? 0.75 : 1.0,
     });
     const shadowMat = new THREE.MeshBasicMaterial({
       map: contactShadow,
       transparent: true,
-      opacity: isDayInit ? 0.28 : 0.55,
+      opacity: isDayInit ? 0.5 : 0.58,
       depthWrite: false,
     });
     const hitMat = new THREE.MeshBasicMaterial({
@@ -233,25 +233,25 @@ export function DfPipelineStage3D({
     });
     const prismGlassMat = isSoftwareGl
       ? new THREE.MeshStandardMaterial({
-          color: new THREE.Color(isDayInit ? '#C6B7E8' : '#967FE0'),
-          metalness: 0.15,
-          roughness: 0.1,
+          color: new THREE.Color(isDayInit ? '#3E414F' : '#8A8EA4'),
+          metalness: 0.24,
+          roughness: 0.12,
           transparent: true,
-          opacity: isDayInit ? 0.68 : 0.56,
+          opacity: isDayInit ? 0.66 : 0.56,
           envMapIntensity: 1.7,
         })
       : new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color(isDayInit ? '#F4EFFF' : '#D5C7FF'),
-          metalness: 0.0,
+          color: new THREE.Color(isDayInit ? '#C8CCD8' : '#E2E4EC'),
+          metalness: 0.05,
           roughness: 0.06,
-          transmission: 0.9,
+          transmission: 0.88,
           ior: 1.52,
           thickness: 0.8,
-          attenuationColor: new THREE.Color(IDENTITY_PALETTE.purple),
-          attenuationDistance: 1.8,
+          attenuationColor: new THREE.Color(isDayInit ? '#2B2D3A' : '#3E3A4A'),
+          attenuationDistance: isDayInit ? 1.25 : 1.8,
           clearcoat: 1.0,
           clearcoatRoughness: 0.04,
-          envMapIntensity: isDayInit ? 1.65 : 2.1,
+          envMapIntensity: isDayInit ? 1.7 : 2.1,
         });
     const actionDotMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(BRAND_DOT),
@@ -292,7 +292,7 @@ export function DfPipelineStage3D({
     for (let i = 0; i < 3; i++) {
       const bMat = new THREE.MeshStandardMaterial({
         color: new THREE.Color(isDayInit ? '#8F909D' : '#25293A'),
-        emissive: new THREE.Color(IDENTITY_PALETTE.blue),
+        emissive: new THREE.Color(BRAND_DOT),
         emissiveIntensity: 0,
         metalness: 0.78,
         roughness: 0.24,
@@ -442,16 +442,18 @@ export function DfPipelineStage3D({
     updateThemeRef.current = (nextTheme: DfTheme) => {
       const isDay = nextTheme === 'day';
       lighting.updateTheme(nextTheme);
-      deckMat.color.set(isDay ? '#DDD6C8' : '#0B0C12');
-      pedestalMat.color.set(isDay ? '#CEC5B3' : '#131520');
-      shadowMat.opacity = isDay ? 0.28 : 0.55;
+      deckMat.color.set(isDay ? '#DFDCD4' : '#0B0C12');
+      pedestalMat.color.set(isDay ? '#D1CDC2' : '#131520');
+      shadowMat.opacity = isDay ? 0.5 : 0.58;
       if (prismGlassMat instanceof THREE.MeshPhysicalMaterial && !isSoftwareGl) {
-        prismGlassMat.color.set(isDay ? '#F4EFFF' : '#D5C7FF');
+        prismGlassMat.color.set(isDay ? '#C8CCD8' : '#E2E4EC');
+        prismGlassMat.attenuationColor.set(isDay ? '#2B2D3A' : '#3E3A4A');
+        prismGlassMat.attenuationDistance = isDay ? 1.25 : 1.8;
       } else {
-        prismGlassMat.color.set(isDay ? '#C6B7E8' : '#967FE0');
+        prismGlassMat.color.set(isDay ? '#3E414F' : '#8A8EA4');
       }
       actionDotMat.emissiveIntensity = isDay ? 0.22 : 0.45;
-      pulseBeadMat.emissiveIntensity = isDay ? 0.5 : 0.95;
+      pulseBeadMat.emissiveIntensity = isDay ? 0.45 : 0.9;
     };
 
     let disposed = false;
@@ -478,21 +480,18 @@ export function DfPipelineStage3D({
     };
 
     const tempPink = new THREE.Color(BRAND_DOT);
-    const tempPurple = new THREE.Color(IDENTITY_PALETTE.purple);
-    const tempBlue = new THREE.Color(IDENTITY_PALETTE.blue);
+    const tempPurple = new THREE.Color('#383B4A');
+    const tempBlue = new THREE.Color(BRAND_DOT);
     const tempBaseDark = new THREE.Color('#2C3146');
-    const tempBaseLight = new THREE.Color('#222432');
+    const tempBaseLight = new THREE.Color('#191B24');
     const tempRingDark = new THREE.Color('#353A52');
-    const tempRingLight = new THREE.Color('#545668');
+    const tempRingLight = new THREE.Color('#474A59');
     const tempBeamOffDark = new THREE.Color('#25293A');
     const tempBeamOffLight = new THREE.Color('#9A9CA8');
 
     const applyVisualState = (dt: number, instant = false) => {
       const isDay = themeRef.current === 'day';
-      const purpleHex = isDay
-        ? getCssToken('--accent', '#7D2AE8')
-        : getCssToken('--purple', IDENTITY_PALETTE.purple);
-      tempPurple.set(purpleHex);
+      tempPurple.set(isDay ? '#2B2E3A' : '#4A4E62');
 
       const safeActive = Math.max(0, Math.min(rigs.length - 1, activeIdxRef.current));
       const hovered = hoveredIdxRef.current;
@@ -820,15 +819,15 @@ export function DfPipelineStage3D({
 
   const displayStage = stages[hoveredIdx ?? activeIndex] ?? stages[0];
   const isDay = theme === 'day';
-  const stageBgClass = isDay ? 'bg-[#EAE5DA]' : 'bg-[#010102]';
-  const overlayTextClass = isDay ? 'text-[#010102]' : 'text-[#F4F1EA]';
-  const overlayMutedClass = isDay ? 'text-[rgba(1,1,2,0.62)]' : 'text-[rgba(244,241,234,0.64)]';
+  const stageBgClass = isDay ? 'bg-[#EAE7E0]' : 'bg-[#07070A]';
+  const overlayTextClass = isDay ? 'text-[#0B0B0F]' : 'text-[#F4F4F6]';
+  const overlayMutedClass = isDay ? 'text-[rgba(11,11,15,0.58)]' : 'text-[rgba(244,244,246,0.58)]';
 
   return (
     <div
       ref={hostRef}
       data-df-three="intelligence-pipeline"
-      className={`relative overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border-dark-strong)] select-none ${stageBgClass} ${className}`}
+      className={`relative overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border-subtle)] select-none ${stageBgClass} ${className}`}
       aria-label={
         isRtl
           ? 'نموذج إطار الذكاء التجاري ثلاثي الأبعاد: البيانات ← السياق ← الذكاء ← الإجراء'

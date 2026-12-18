@@ -157,9 +157,9 @@ export function BriefToResultSpatial({
         >
           <defs>
             <linearGradient id="df-brief-rail-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="var(--blue)" />
-              <stop offset="55%" stopColor="var(--purple)" />
-              <stop offset="100%" stopColor="var(--pink)" />
+              <stop offset="0%" stopColor="var(--text-subtle)" />
+              <stop offset="55%" stopColor="var(--pink)" />
+              <stop offset="100%" stopColor="var(--pink-hi)" />
             </linearGradient>
           </defs>
 

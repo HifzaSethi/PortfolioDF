@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
+import { MOTION_CONFIG } from '../config/motion';
 import { useReducedMotion } from './useReducedMotion';
 
-const MAX_TILT_DEG = 5;
-const MAX_CARD_WIDTH_PX = 460;
+const MAX_TILT_DEG = MOTION_CONFIG.tilt.maxDeg;
+const MAX_CARD_WIDTH_PX = MOTION_CONFIG.tilt.maxCardWidthPx;
+const DAMP_RATE = MOTION_CONFIG.tilt.dampRate;
 
 export function useTilt<T extends HTMLElement>(enabled = true) {
   const ref = useRef<T | null>(null);
@@ -12,12 +14,13 @@ export function useTilt<T extends HTMLElement>(enabled = true) {
     const el = ref.current;
     if (!el) return;
 
-    const resetTilt = () => {
+    const resetImmediate = () => {
       el.removeAttribute('data-tilting');
       el.style.setProperty('--rx', '0deg');
       el.style.setProperty('--ry', '0deg');
       el.style.setProperty('--gx', '50%');
       el.style.setProperty('--gy', '50%');
+      el.style.setProperty('--tilt-depth', '0');
     };
 
     if (
@@ -27,53 +30,98 @@ export function useTilt<T extends HTMLElement>(enabled = true) {
       typeof window === 'undefined' ||
       !window.matchMedia('(any-hover: hover) and (any-pointer: fine)').matches
     ) {
-      resetTilt();
+      resetImmediate();
       return;
     }
 
     let rafId = 0;
-    let lastClientX = 0;
-    let lastClientY = 0;
+    let lastMs = 0;
+    const cur = { rx: 0, ry: 0, gx: 50, gy: 50, depth: 0 };
+    const tgt = { rx: 0, ry: 0, gx: 50, gy: 50, depth: 0 };
 
-    const applyTilt = () => {
+    const write = () => {
+      el.style.setProperty('--rx', `${cur.rx.toFixed(2)}deg`);
+      el.style.setProperty('--ry', `${cur.ry.toFixed(2)}deg`);
+      el.style.setProperty('--gx', `${cur.gx.toFixed(1)}%`);
+      el.style.setProperty('--gy', `${cur.gy.toFixed(1)}%`);
+      el.style.setProperty('--tilt-depth', cur.depth.toFixed(3));
+    };
+
+    const step = () => {
       rafId = 0;
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0 || rect.width > MAX_CARD_WIDTH_PX) {
-        resetTilt();
-        return;
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.004, (now - (lastMs || now)) / 1000));
+      lastMs = now;
+
+      const alpha = 1 - Math.exp(-DAMP_RATE * dt);
+      cur.rx += (tgt.rx - cur.rx) * alpha;
+      cur.ry += (tgt.ry - cur.ry) * alpha;
+      cur.gx += (tgt.gx - cur.gx) * alpha;
+      cur.gy += (tgt.gy - cur.gy) * alpha;
+      cur.depth += (tgt.depth - cur.depth) * alpha;
+
+      write();
+
+      const delta =
+        Math.abs(tgt.rx - cur.rx) +
+        Math.abs(tgt.ry - cur.ry) +
+        Math.abs(tgt.depth - cur.depth) * 4;
+
+      if (delta > 0.015) {
+        rafId = window.requestAnimationFrame(step);
+      } else {
+        Object.assign(cur, tgt);
+        write();
+        if (tgt.depth === 0) {
+          el.removeAttribute('data-tilting');
+        }
       }
+    };
 
-      const px = Math.max(0, Math.min(1, (lastClientX - rect.left) / rect.width));
-      const py = Math.max(0, Math.min(1, (lastClientY - rect.top) / rect.height));
-
-      const ry = (px - 0.5) * 2 * MAX_TILT_DEG;
-      const rx = (0.5 - py) * 2 * MAX_TILT_DEG;
-
-      el.setAttribute('data-tilting', 'true');
-      el.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
-      el.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
-      el.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
-      el.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
+    const kick = () => {
+      if (!rafId) {
+        lastMs = performance.now();
+        rafId = window.requestAnimationFrame(step);
+      }
     };
 
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') {
-        resetTilt();
+        tgt.rx = 0;
+        tgt.ry = 0;
+        tgt.gx = 50;
+        tgt.gy = 50;
+        tgt.depth = 0;
+        kick();
         return;
       }
-      lastClientX = e.clientX;
-      lastClientY = e.clientY;
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(applyTilt);
+
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0 || rect.width > MAX_CARD_WIDTH_PX) {
+        resetImmediate();
+        return;
       }
+
+      const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+
+      tgt.ry = (px - 0.5) * 2 * MAX_TILT_DEG;
+      tgt.rx = (0.5 - py) * 2 * MAX_TILT_DEG;
+      tgt.gx = px * 100;
+      tgt.gy = py * 100;
+      tgt.depth = 1;
+
+      el.setAttribute('data-tilting', 'true');
+      kick();
     };
 
     const onPointerLeave = () => {
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      resetTilt();
+      tgt.rx = 0;
+      tgt.ry = 0;
+      tgt.gx = 50;
+      tgt.gy = 50;
+      tgt.depth = 0;
+      kick();
     };
 
     el.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -87,7 +135,7 @@ export function useTilt<T extends HTMLElement>(enabled = true) {
       el.removeEventListener('pointerleave', onPointerLeave);
       el.removeEventListener('pointercancel', onPointerLeave);
       el.removeEventListener('blur', onPointerLeave);
-      resetTilt();
+      resetImmediate();
     };
   }, [enabled, reducedMotion]);
 

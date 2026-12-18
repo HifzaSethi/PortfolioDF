@@ -250,7 +250,7 @@ export const AR_UI: UiDictionary = {
       'offline-pr': 'العلاقات العامة والميدان',
     },
     siloedTitle: 'تقارير القنوات المنفصلة',
-    siloedIllustrative: 'مثال توضيحي',
+    siloedIllustrative: 'تقارير قنوات متباعدة',
     siloedNoObjective: 'لا يوجد هدف موحد',
     siloedAria:
       'مخطط يوضح خمسة تقارير قنوات منفصلة — الوسائط المدفوعة، السيو، المحتوى، الموقع الإلكتروني، والتحليلات — تعمل في عزلة دون هدف تجاري مشترك',

@@ -7,21 +7,21 @@ import { useLanguage } from '../../i18n/useLanguage';
 export type ButtonVariant = 'primary' | 'gradient' | 'secondary' | 'ghost' | 'on-dark';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  // Primary CTA: Magenta (#E23389) fill with Near-black (#010102) text
+  // Primary CTA: Hero Magenta (#E23389) fill with Near-black (#07070A) ink
   primary:
-    'df-btn-primary bg-[var(--pink)] text-[var(--black)] border border-[var(--pink)] hover:bg-[var(--pink-hi)] hover:border-[var(--pink-hi)] hover:shadow-[var(--shadow-lift)]',
+    'df-btn-primary bg-[var(--pink)] text-[#07070A] border border-[var(--pink)] hover:bg-[var(--pink-hi)] hover:border-[var(--pink-hi)] hover:shadow-[var(--shadow-lift)]',
   gradient:
-    'df-btn-primary df-gradient-accent text-[var(--white)] border border-[var(--border-dark-strong)] hover:brightness-105',
+    'df-btn-primary bg-[var(--pink)] text-[#07070A] border border-[var(--pink)] hover:bg-[var(--pink-hi)] hover:border-[var(--pink-hi)] hover:shadow-[var(--shadow-lift)]',
   secondary:
-    'df-btn-secondary bg-transparent text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-[var(--link-accent)]',
+    'df-btn-secondary bg-transparent text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-[var(--pink)] hover:text-[var(--text-primary)]',
   ghost:
     'bg-transparent text-current border border-transparent hover:text-[var(--link-accent)]',
   'on-dark':
-    'df-btn-primary bg-[var(--pink)] text-[var(--black)] border border-[var(--pink)] hover:bg-[var(--pink-hi)] hover:border-[var(--pink-hi)]',
+    'df-btn-primary bg-[var(--pink)] text-[#07070A] border border-[var(--pink)] hover:bg-[var(--pink-hi)] hover:border-[var(--pink-hi)]',
 };
 
 const BASE_CLASSES =
-  'group/btn df-interactive items-center justify-center min-h-[44px] rounded-[11px] px-5 sm:px-6 py-2.5 text-sm font-bold tracking-tight max-sm:whitespace-normal max-sm:text-center sm:whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-3 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none';
+  'group/btn df-interactive items-center justify-center min-h-[44px] rounded-[12px] px-5 sm:px-6 py-2.5 text-sm font-semibold tracking-tight max-sm:whitespace-normal max-sm:text-center sm:whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-3 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none';
 
 const DISPLAY_OVERRIDE_RE = /(?:^|\s)(?:[a-z]+:)*(hidden|flex|inline-flex|block|inline-block|grid|inline-grid)(?=\s|$)/;
 
@@ -29,7 +29,7 @@ function resolveDisplayClass(className: string): string {
   return DISPLAY_OVERRIDE_RE.test(className) ? '' : 'inline-flex';
 }
 
-const MAX_BTN_TILT_DEG = 6;
+const MAX_BTN_TILT_DEG = 3;
 
 function useButtonTilt<T extends HTMLElement>(enabled: boolean) {
   const ref = useRef<T | null>(null);

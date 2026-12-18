@@ -203,23 +203,25 @@ export default function IndustriesPage() {
             {activeIndustry && (
               <aside className="lg:col-span-5 lg:sticky lg:top-24 space-y-5 [perspective:1200px]">
                 {hasActiveMedia && activeCmsSrc && (
-                  <ProjectPlate className="hidden lg:block aspect-[4/5] max-h-[440px] w-full">
-                    <img
-                      src={activeCmsSrc}
-                      srcSet={activeIndustry.image?.srcSet}
-                      sizes={activeIndustry.image?.sizes}
-                      alt={activeIndustry.image?.alt || activeIndustry.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="df-project-plate-img h-full w-full object-cover"
-                    />
+                  <div data-gsap="clip" className="hidden lg:block overflow-hidden rounded-[var(--radius-panel)]">
+                    <ProjectPlate className="aspect-[4/5] max-h-[440px] w-full">
+                      <img
+                        src={activeCmsSrc}
+                        srcSet={activeIndustry.image?.srcSet}
+                        sizes={activeIndustry.image?.sizes}
+                        alt={activeIndustry.image?.alt || activeIndustry.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="df-project-plate-img h-full w-full object-cover"
+                      />
 
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#010102]/95 via-[#010102]/70 to-transparent p-6 pt-14 text-[var(--white)]">
-                      <p className="text-2xl font-extrabold tracking-tight text-[var(--white)]">
-                        {activeIndustry.name}
-                      </p>
-                    </div>
-                  </ProjectPlate>
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#010102]/95 via-[#010102]/70 to-transparent p-6 pt-14 text-[var(--white)]">
+                        <p className="text-2xl font-extrabold tracking-tight text-[var(--white)]">
+                          {activeIndustry.name}
+                        </p>
+                      </div>
+                    </ProjectPlate>
+                  </div>
                 )}
 
                 <div

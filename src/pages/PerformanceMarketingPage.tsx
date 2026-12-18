@@ -121,8 +121,8 @@ export default function PerformanceMarketingPage() {
         <Container>
           <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
             {/* Sticky Side Index */}
-            <aside className="lg:col-span-4 lg:sticky lg:top-24 df-card-surface df-ambient df-panel-hairline p-4 sm:p-6 space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+            <aside className="lg:col-span-4 lg:sticky lg:top-24 df-card-surface df-panel-hairline rounded-[20px] p-5 sm:p-6 space-y-4">
+              <p className="df-eyebrow">
                 {isAr ? 'ست ممارسات للقنوات' : 'Six Channel Practices'}
               </p>
               <nav aria-label={isAr ? 'أقسام تسويق الأداء' : 'Performance Marketing sections'}>
@@ -134,7 +134,7 @@ export default function PerformanceMarketingPage() {
                         <button
                           type="button"
                           onClick={() => jumpToPractice(sec.id)}
-                          className={`w-full min-h-[44px] flex items-center justify-between gap-3 rounded-[10px] px-3 py-2 text-start text-sm font-semibold df-interactive cursor-pointer ${
+                          className={`w-full min-h-[44px] flex items-center justify-between gap-3 rounded-[12px] px-3 py-2 text-start text-sm font-semibold df-interactive cursor-pointer ${
                             isExpanded
                               ? 'text-[var(--link-accent)]'
                               : 'text-[var(--text-primary)] hover:text-[var(--link-accent)]'

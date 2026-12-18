@@ -12,7 +12,7 @@ import { usePageVisible } from './shared/usePageVisible';
 function hexToRgba(hex: string, alpha: number): string {
   const clean = hex.replace('#', '').trim();
   const parsed = Number.parseInt(clean, 16);
-  if (Number.isNaN(parsed)) return `rgba(157, 0, 255, ${alpha})`;
+  if (Number.isNaN(parsed)) return `rgba(226, 51, 137, ${alpha})`;
   return `rgba(${(parsed >> 16) & 255}, ${(parsed >> 8) & 255}, ${parsed & 255}, ${alpha})`;
 }
 
@@ -628,19 +628,17 @@ export function SignalAlignmentModel() {
 
   const tokens = useMemo(
     () => ({
-      black: getCssToken('--black', '#010102'),
-      white: getCssToken('--white', '#F4F1EA'),
+      black: getCssToken('--ink', '#0B0B0F'),
+      white: getCssToken('--white', '#F4F4F6'),
       gray: getCssToken('--gray', '#C1C1C1'),
-      blue: getCssToken('--blue', '#0057FF'),
-      blueHi: getCssToken('--blue-hi', '#1A73FF'),
-      purple: getCssToken('--purple', '#B34FFF'),
-      purpleSoft: getCssToken('--purple-soft', '#B34FFF'),
+      pink: getCssToken('--pink', '#E23389'),
+      pinkHi: getCssToken('--pink-hi', '#EC56A0'),
     }),
     [theme]
   );
-  const { black, white, gray, blue, blueHi, purple, purpleSoft } = tokens;
+  const { black, white, gray, pink, pinkHi } = tokens;
 
-  const ringStroke = theme === 'night' ? hexToRgba(gray, 0.16) : hexToRgba(black, 0.1);
+  const ringStroke = theme === 'night' ? hexToRgba(gray, 0.14) : hexToRgba(black, 0.1);
   const ariaLabel = isAligned
     ? t.diagrams.signalAlignedAria
     : t.diagrams.signalDisconnectedAria;
@@ -649,16 +647,16 @@ export function SignalAlignmentModel() {
     () =>
       theme === 'night'
         ? {
-            backgroundColor: hexToRgba(black, 0.92),
-            borderColor: isAligned ? purpleSoft : hexToRgba(gray, 0.36),
+            backgroundColor: hexToRgba('#14141B', 0.94),
+            borderColor: isAligned ? pinkHi : hexToRgba(gray, 0.32),
             color: white,
           }
         : {
-            backgroundColor: hexToRgba(white, 0.96),
-            borderColor: isAligned ? purple : hexToRgba(black, 0.34),
+            backgroundColor: hexToRgba('#FFFFFF', 0.96),
+            borderColor: isAligned ? pink : hexToRgba(black, 0.28),
             color: black,
           },
-    [theme, isAligned, black, white, gray, purple, purpleSoft]
+    [theme, isAligned, black, white, gray, pink, pinkHi]
   );
 
   return (
@@ -666,17 +664,17 @@ export function SignalAlignmentModel() {
       ref={containerRef}
       data-gsap-pinned={isDesktopPin && !reducedMotion ? 'true' : undefined}
       data-diagram-paused={!shouldAnimate ? 'true' : 'false'}
-      className="lg:col-span-6 df-card-surface df-ambient df-panel-hairline p-4 sm:p-7 space-y-4"
+      className="lg:col-span-6 df-card-surface df-panel-hairline rounded-[28px] p-5 sm:p-8 space-y-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+        <span className="df-eyebrow text-[var(--text-muted)]">
           {t.diagrams.signalAlignmentTitle}
         </span>
         <button
           type="button"
           aria-pressed={isAligned}
           onClick={handleToggle}
-          className="min-h-[44px] rounded-[11px] px-4 py-1.5 border border-[var(--border-strong)] bg-[var(--bg-page)] text-xs font-bold uppercase tracking-[0.06em] text-[var(--text-primary)] hover:border-[var(--link-accent)] hover:text-[var(--link-accent)] df-interactive cursor-pointer"
+          className="min-h-[44px] rounded-[12px] px-4 py-1.5 border border-[var(--border-strong)] bg-[var(--bg-page)] text-xs font-semibold uppercase tracking-[0.06em] text-[var(--text-primary)] hover:border-[var(--pink)] hover:text-[var(--text-primary)] df-interactive cursor-pointer"
         >
           <span>
             {isAligned ? t.diagrams.showDisconnectedState : t.diagrams.resolveToBusinessObjective}
@@ -695,7 +693,7 @@ export function SignalAlignmentModel() {
         dir="ltr"
         role="img"
         aria-label={ariaLabel}
-        className="relative w-full aspect-[400/260] min-h-[205px] sm:min-h-[230px] rounded-[11px] border border-[var(--border-subtle)] bg-[var(--bg-page)] overflow-hidden"
+        className="relative w-full aspect-[400/260] min-h-[205px] sm:min-h-[230px] rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-page)] overflow-hidden"
       >
         <div
           aria-hidden="true"
@@ -703,8 +701,8 @@ export function SignalAlignmentModel() {
           style={{
             backgroundImage:
               theme === 'night'
-                ? `radial-gradient(ellipse 68% 64% at 50% 50%, ${hexToRgba(purpleSoft, 0.16)}, ${hexToRgba(blue, 0.09)} 46%, transparent 76%)`
-                : `radial-gradient(ellipse 68% 64% at 50% 50%, ${hexToRgba(purple, 0.1)}, ${hexToRgba(blue, 0.06)} 48%, transparent 78%)`,
+                ? `radial-gradient(ellipse 62% 58% at 50% 50%, ${hexToRgba(pink, 0.14)}, transparent 74%)`
+                : `radial-gradient(ellipse 62% 58% at 50% 50%, ${hexToRgba(pink, 0.08)}, transparent 76%)`,
           }}
         />
 
@@ -715,8 +713,11 @@ export function SignalAlignmentModel() {
         >
           <defs>
             <linearGradient id={arcGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={theme === 'night' ? blueHi : blue} />
-              <stop offset="100%" stopColor={theme === 'night' ? purpleSoft : purple} />
+              <stop
+                offset="0%"
+                stopColor={theme === 'night' ? 'rgba(244,244,246,0.34)' : 'rgba(11,11,15,0.22)'}
+              />
+              <stop offset="100%" stopColor={theme === 'night' ? pinkHi : pink} />
             </linearGradient>
           </defs>
 
@@ -758,9 +759,10 @@ export function SignalAlignmentModel() {
                   pulseDotRefs.current[index] = el;
                 }}
                 r="2.6"
-                fill={theme === 'night' ? purpleSoft : purple}
-                stroke={theme === 'night' ? blueHi : blue}
-                strokeWidth="1.1"
+                fill={theme === 'night' ? pinkHi : pink}
+                stroke={theme === 'night' ? white : black}
+                strokeOpacity="0.45"
+                strokeWidth="1"
                 style={{ opacity: 0 }}
               />
             </g>

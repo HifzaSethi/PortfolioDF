@@ -180,6 +180,7 @@ export function WorksCarousel({ items, disciplineLabelMap }: WorksCarouselProps)
     >
       <div
         ref={trackRef}
+        data-cursor="drag"
         className="relative h-[350px] sm:h-[420px] w-full overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing select-none"
         style={{ perspective: '1600px', transformStyle: 'preserve-3d' }}
       >
@@ -258,7 +259,7 @@ export function WorksCarousel({ items, disciplineLabelMap }: WorksCarouselProps)
             type="button"
             onClick={() => rotateBy(-1)}
             aria-label={t.diagrams.worksPrevAria}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[12px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--pink)] cursor-pointer"
           >
             <ChevronLeft aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
           </button>
@@ -266,7 +267,7 @@ export function WorksCarousel({ items, disciplineLabelMap }: WorksCarouselProps)
             type="button"
             onClick={() => rotateBy(1)}
             aria-label={t.diagrams.worksNextAria}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--link-accent)] cursor-pointer"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[12px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--pink)] cursor-pointer"
           >
             <ChevronRight aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
           </button>

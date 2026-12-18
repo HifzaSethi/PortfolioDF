@@ -82,10 +82,10 @@ export default function DigitalTransformationPage() {
                       aria-selected={isActive}
                       data-spotlight=""
                       onClick={() => setActiveGroupId(group.id)}
-                      className={`w-full min-h-[52px] rounded-[11px] flex items-center justify-between gap-3 px-4 py-3 text-start border df-interactive cursor-pointer ${
+                      className={`w-full min-h-[52px] rounded-[12px] flex items-center justify-between gap-3 px-4 py-3 text-start border df-interactive cursor-pointer ${
                         isActive
-                          ? 'bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] border-[var(--link-accent)]'
-                          : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-strong)] hover:border-[var(--link-accent)]'
+                          ? 'bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] border-[var(--pink)]'
+                          : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:border-[var(--pink)]'
                       }`}
                     >
                       <span className="text-sm font-bold">{group.title}</span>
@@ -99,8 +99,8 @@ export default function DigitalTransformationPage() {
             </div>
 
             <div className="lg:col-span-7 space-y-6" aria-live="polite">
-              <div className="df-card-surface df-ambient df-panel-hairline p-4 sm:p-6 space-y-4">
-                <p className="df-ambient-eyebrow text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+              <div className="df-card-surface df-panel-hairline rounded-[20px] p-5 sm:p-6 space-y-4">
+                <p className="df-eyebrow">
                   {isAr ? 'عقد المنظومة المتصلة' : 'Connected Ecosystem Nodes'} · {activeGroup.title}
                 </p>
                 <div className="flex flex-wrap gap-2.5">
@@ -109,10 +109,10 @@ export default function DigitalTransformationPage() {
                     return (
                       <span
                         key={node.id}
-                        className={`rounded-[10px] px-3.5 py-2 text-xs font-bold border transition-[border-color,background-color,color,opacity] duration-[var(--dur-fast)] ease-[var(--ease-out)] ${
+                        className={`rounded-[12px] px-3.5 py-2 text-xs font-bold border transition-[border-color,background-color,color,opacity] duration-[var(--dur-fast)] ease-[var(--ease-out)] ${
                           isLinked
-                            ? 'border-[var(--link-accent)] bg-[var(--bg-card-active)] text-[var(--text-on-card-active)]'
-                            : 'border-[var(--border-strong)] bg-[var(--bg-page)] text-[var(--text-muted)] opacity-60'
+                            ? 'border-[var(--pink)] bg-[var(--bg-card-active)] text-[var(--text-on-card-active)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-muted)] opacity-60'
                         }`}
                       >
                         {node.label}
@@ -122,7 +122,7 @@ export default function DigitalTransformationPage() {
                 </div>
               </div>
 
-              <div className="df-card-surface df-ambient df-panel-hairline p-4 sm:p-8 space-y-4">
+              <div className="df-card-surface df-panel-hairline rounded-[20px] p-6 sm:p-8 space-y-4">
                 <h2 className="text-2xl font-extrabold text-[var(--text-primary)]">
                   {activeGroup.title}
                 </h2>

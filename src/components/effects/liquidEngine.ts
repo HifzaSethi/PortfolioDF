@@ -198,9 +198,9 @@ export function createLiquidEngine(
   const frameSamples: number[] = [];
 
   // Cached per-theme RGB strings & pre-rendered offscreen gradient sprites (0 getComputedStyle / 0 createRadialGradient per frame)
-  let ringRgb = '168, 85, 247';
-  let accentRgb = '26, 115, 255';
-  let specularRgb = '244, 244, 244';
+  let ringRgb = '226, 51, 137';
+  let accentRgb = '236, 86, 160';
+  let specularRgb = '244, 244, 246';
   let auraSprite: HTMLCanvasElement | null = null;
   let bubbleSprite: HTMLCanvasElement | null = null;
 
@@ -208,16 +208,16 @@ export function createLiquidEngine(
     currentTheme = theme;
     const isNight = theme === 'night';
     ringRgb = hexToRgbTuple(
-      getCssToken(isNight ? '--purple-soft' : '--purple', IDENTITY_PALETTE.purple),
-      '157, 0, 255'
+      getCssToken(isNight ? '--pink' : '--pink', IDENTITY_PALETTE.pink),
+      '226, 51, 137'
     );
     accentRgb = hexToRgbTuple(
-      getCssToken(isNight ? '--blue-hi' : '--blue', IDENTITY_PALETTE.blue),
-      '0, 87, 255'
+      getCssToken(isNight ? '--pink-hi' : '--ink', isNight ? '#EC56A0' : '#0B0B0F'),
+      isNight ? '236, 86, 160' : '11, 11, 15'
     );
     specularRgb = hexToRgbTuple(
-      getCssToken(isNight ? '--white' : '--black', IDENTITY_PALETTE.white),
-      '244, 244, 244'
+      getCssToken(isNight ? '--white' : '--ink', IDENTITY_PALETTE.white),
+      '244, 244, 246'
     );
     auraSprite = buildAuraSprite(specularRgb, accentRgb, ringRgb);
     bubbleSprite = buildBubbleSprite(specularRgb, ringRgb, accentRgb, isNight);

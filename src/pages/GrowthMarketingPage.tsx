@@ -96,19 +96,19 @@ export default function GrowthMarketingPage() {
       <Section surface="tint" compact>
         <Container className="space-y-8">
           {/* Interactive Scroll-Linked 5-Stage Growth Loop Bar */}
-          <div className="df-card-surface df-ambient p-4 sm:p-6 space-y-5">
+          <div className="df-card-surface rounded-[20px] p-5 sm:p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+              <p className="df-eyebrow">
                 {isAr ? 'دورة النمو المتكاملة عبر كامل الرحلة' : 'Full-Lifecycle Growth Loop'}
               </p>
               <button
                 type="button"
                 aria-pressed={selectedStageId === 'all'}
                 onClick={() => setSelectedStageId('all')}
-                className={`min-h-[44px] rounded-[10px] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] border df-interactive cursor-pointer ${
+                className={`min-h-[44px] rounded-[12px] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] border df-interactive cursor-pointer ${
                   selectedStageId === 'all'
-                    ? 'bg-[var(--pink)] text-[var(--black)] border-transparent'
-                    : 'bg-[var(--bg-elevated)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--link-accent)]'
+                    ? 'bg-[var(--pink)] text-[#07070A] border-[var(--pink)]'
+                    : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--pink)]'
                 }`}
               >
                 {isAr ? 'جميع المراحل الخمس (21 خدمة)' : 'All 5 Stages (21 Services)'}
@@ -130,10 +130,10 @@ export default function GrowthMarketingPage() {
                       onClick={() =>
                         setSelectedStageId((prev) => (prev === stage.id ? 'all' : stage.id))
                       }
-                      className={`min-h-[44px] rounded-[10px] px-4 py-2 text-xs font-extrabold uppercase tracking-[0.12em] border df-interactive cursor-pointer transition-colors ${
+                      className={`min-h-[44px] rounded-[12px] px-4 py-2 text-xs font-extrabold uppercase tracking-[0.12em] border df-interactive cursor-pointer transition-colors ${
                         isActive
-                          ? 'bg-[var(--pink)] text-[var(--black)] border-transparent'
-                          : 'bg-[var(--bg-elevated)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--link-accent)]'
+                          ? 'bg-[var(--pink)] text-[#07070A] border-[var(--pink)]'
+                          : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--pink)]'
                       }`}
                     >
                       {stage.stage}

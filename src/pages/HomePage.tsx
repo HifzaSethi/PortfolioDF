@@ -1,10 +1,10 @@
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { DfPattern } from '../components/brand/DfPattern';
 import { Logo } from '../components/brand/Logo';
 import { TridiMark } from '../components/brand/TridiMark';
 import { SiloedChannelsDiagram } from '../components/diagrams/SiloedChannelsDiagram';
+import { useIntro } from '../components/intro/IntroContext';
 import { Container } from '../components/layout/Container';
 import { Section, TextReveal } from '../components/layout/Section';
 import { CaseStudyCards } from '../components/sections/CaseStudyCards';
@@ -15,9 +15,11 @@ import { AccentWord } from '../components/ui/AccentWord';
 import { LinkButton } from '../components/ui/Button';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { SHOW_TM } from '../config/brand';
+import { MOTION_CONFIG } from '../config/motion';
 import { APPROVED_CASE_STUDIES, APPROVED_CLIENT_LOGOS } from '../data/proof';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useProjectPlate } from '../hooks/useProjectPlate';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useTheme } from '../hooks/useTheme';
 import { useLocalizedData } from '../i18n/data.ar';
 import { useLanguage, useT } from '../i18n/useLanguage';
@@ -47,19 +49,251 @@ export default function HomePage() {
     industries,
   } = useLocalizedData();
   const pageRef = useRef<HTMLDivElement | null>(null);
+  const heroCopyRef = useRef<HTMLDivElement | null>(null);
+  const ecoPinRef = useRef<HTMLElement | null>(null);
+  const manualEcoPauseUntilRef = useRef<number>(0);
+  const lastScrolledEcoIdRef = useRef<string>('');
+  const hasPlayedHeroRef = useRef(false);
 
-  usePageChoreography(pageRef, []);
+  const reducedMotion = useReducedMotion();
+  const { contentRevealAllowed } = useIntro();
+
+  usePageChoreography(pageRef, [isAr]);
 
   const [activePracticeId, setActivePracticeId] = useState<string>(practices[0].id);
   const [activeEcoId, setActiveEcoId] = useState<string>(ecosystemNodes[0]?.id ?? 'business-objectives');
   const [activeIntelIdx, setActiveIntelIdx] = useState<number>(0);
+  const [hoveredHeroPose, setHoveredHeroPose] = useState<number | null>(null);
+  const [autoHeroPose, setAutoHeroPose] = useState<number>(0);
+  const [heroUnderlineDrawn, setHeroUnderlineDrawn] = useState<boolean>(() => reducedMotion);
 
-  const selectHomeEcoNode = (id: string) => {
+  const activeHeroPose = hoveredHeroPose ?? (reducedMotion ? 0 : autoHeroPose);
+
+  // Subtle ambient rotation across the 4 Intelligence stages when hero ledger is idle
+  useEffect(() => {
+    if (reducedMotion || hoveredHeroPose !== null) return;
+    const id = window.setInterval(() => {
+      setAutoHeroPose((prev) => (prev + 1) % Math.max(1, intelligenceStages.length));
+    }, 3600);
+    return () => window.clearInterval(id);
+  }, [reducedMotion, hoveredHeroPose, intelligenceStages.length]);
+
+  // Hero masked headline reveal + accent underline sweep synced to intro gate
+  useEffect(() => {
+    if (reducedMotion) {
+      setHeroUnderlineDrawn(true);
+      return;
+    }
+    if (!contentRevealAllowed || hasPlayedHeroRef.current || !heroCopyRef.current) return;
+
+    let disposed = false;
+    let rafId = 0;
+    let ctx: { revert: () => void } | null = null;
+    let splitInstance: { revert: () => void; lines: Element[] } | null = null;
+
+    const playHero = async () => {
+      try {
+        const isRtl = document.documentElement.dir === 'rtl';
+        const [gsapMod, splitMod] = await Promise.all([
+          import('gsap'),
+          isRtl ? Promise.resolve(null) : import('gsap/SplitText'),
+        ]);
+        if (disposed || !heroCopyRef.current) return;
+
+        hasPlayedHeroRef.current = true;
+        const gsap = gsapMod.default;
+        if (splitMod?.SplitText) {
+          gsap.registerPlugin(splitMod.SplitText);
+        }
+
+        const root = heroCopyRef.current;
+        const eyebrowEl = root.querySelector<HTMLElement>('[data-hero-eyebrow]');
+        const headingEl = root.querySelector<HTMLElement>('h1');
+        const leadEl = root.querySelector<HTMLElement>('[data-hero-lead]');
+        const ctaEl = root.querySelector<HTMLElement>('[data-hero-cta]');
+
+        ctx = gsap.context(() => {
+          const tl = gsap.timeline({
+            defaults: { ease: MOTION_CONFIG.easeGsap },
+            onComplete: () => {
+              if (!disposed) splitInstance?.revert();
+            },
+          });
+
+          if (eyebrowEl) {
+            tl.fromTo(
+              eyebrowEl,
+              { x: isRtl ? 16 : -16, opacity: 0 },
+              { x: 0, opacity: 1, duration: 0.68, clearProps: 'transform,opacity' },
+              0
+            );
+          }
+
+          if (headingEl) {
+            if (!isRtl && splitMod?.SplitText) {
+              const split = splitMod.SplitText.create(headingEl, {
+                type: 'lines,words',
+                mask: 'lines',
+                aria: 'auto',
+                deepSlice: true,
+              });
+              splitInstance = split;
+              if (split.lines.length > 0) {
+                tl.fromTo(
+                  split.lines,
+                  { yPercent: 105, opacity: 0.12 },
+                  {
+                    yPercent: 0,
+                    opacity: 1,
+                    duration: MOTION_CONFIG.durations.heroMs / 1000,
+                    stagger: MOTION_CONFIG.stagger.normal,
+                    clearProps: 'transform,opacity',
+                  },
+                  0.06
+                );
+              }
+            } else {
+              tl.fromTo(
+                headingEl,
+                { y: 22, opacity: 0 },
+                {
+                  y: 0,
+                  opacity: 1,
+                  duration: MOTION_CONFIG.durations.heroMs / 1000,
+                  clearProps: 'transform,opacity',
+                },
+                0.06
+              );
+            }
+          }
+
+          tl.call(() => {
+            if (!disposed) setHeroUnderlineDrawn(true);
+          }, [], 0.42);
+
+          const tailTargets = [leadEl, ctaEl].filter((el): el is HTMLElement => Boolean(el));
+          if (tailTargets.length > 0) {
+            tl.fromTo(
+              tailTargets,
+              { y: 18, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.76,
+                stagger: MOTION_CONFIG.stagger.wide,
+                clearProps: 'transform,opacity',
+              },
+              0.24
+            );
+          }
+        }, root);
+      } catch {
+        setHeroUnderlineDrawn(true);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(() => {
+      rafId = 0;
+      if (!disposed) void playHero();
+    });
+
+    return () => {
+      disposed = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      try {
+        splitInstance?.revert();
+      } catch {
+        // ignore
+      }
+      ctx?.revert();
+    };
+  }, [contentRevealAllowed, reducedMotion]);
+
+  const selectHomeEcoNode = (id: string, isUserInteraction = true) => {
+    if (isUserInteraction) {
+      manualEcoPauseUntilRef.current = performance.now() + 2200;
+    }
     setActiveEcoId(id);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('df:select-ecosystem-node', { detail: { id } }));
     }
   };
+
+  // Desktop pinned scroll-stepping across the 10 Ecosystem nodes
+  useEffect(() => {
+    const sectionEl = ecoPinRef.current;
+    if (
+      reducedMotion ||
+      !sectionEl ||
+      ecosystemNodes.length === 0 ||
+      typeof window === 'undefined'
+    ) {
+      return;
+    }
+
+    let disposed = false;
+    let rafId = 0;
+    let mm: { revert: () => void } | null = null;
+
+    const mountEcoPin = async () => {
+      try {
+        const [gsapMod, stMod] = await Promise.all([
+          import('gsap'),
+          import('gsap/ScrollTrigger'),
+        ]);
+        if (disposed || !ecoPinRef.current) return;
+
+        const gsap = gsapMod.default;
+        const { ScrollTrigger } = stMod;
+        gsap.registerPlugin(ScrollTrigger);
+
+        const matchMedia = gsap.matchMedia();
+        mm = matchMedia;
+
+        matchMedia.add('(min-width: 1024px)', () => {
+          const st = ScrollTrigger.create({
+            trigger: sectionEl,
+            start: 'top top+=72',
+            end: '+=1080',
+            pin: true,
+            pinSpacing: true,
+            anticipatePin: 1,
+            scrub: MOTION_CONFIG.scrub.pin,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              if (performance.now() < manualEcoPauseUntilRef.current) return;
+              const idx = Math.min(
+                ecosystemNodes.length - 1,
+                Math.max(0, Math.floor(self.progress * ecosystemNodes.length))
+              );
+              const nextNode = ecosystemNodes[idx];
+              if (nextNode && lastScrolledEcoIdRef.current !== nextNode.id) {
+                lastScrolledEcoIdRef.current = nextNode.id;
+                selectHomeEcoNode(nextNode.id, false);
+              }
+            },
+          });
+
+          return () => {
+            st.kill();
+          };
+        });
+      } catch {
+        // Graceful non-pinned fallback
+      }
+    };
+
+    rafId = window.requestAnimationFrame(() => {
+      rafId = 0;
+      if (!disposed) void mountEcoPin();
+    });
+
+    return () => {
+      disposed = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      mm?.revert();
+    };
+  }, [reducedMotion, ecosystemNodes]);
 
   const activeEcoNode =
     ecosystemNodes.find((n) => n.id === activeEcoId) ?? ecosystemNodes[0];
@@ -83,28 +317,43 @@ export default function HomePage() {
       <Section
         id="home-hero"
         surface="hero-adaptive"
-        className="min-h-[calc(100svh-var(--header-height,76px))] flex items-center py-8 sm:py-16 lg:py-20"
+        className="min-h-[calc(100svh-var(--header-height,76px))] flex items-center py-10 sm:py-20 lg:py-24"
       >
         <Container>
-          <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7 space-y-5 sm:space-y-7">
-              <SectionHeading as="p" size="subheading" tone="auto">
+          <div className="grid gap-10 lg:gap-14 lg:grid-cols-12 lg:items-center">
+            <div ref={heroCopyRef} className="lg:col-span-7 space-y-6 sm:space-y-8">
+              <SectionHeading as="p" size="subheading" tone="auto" data-hero-eyebrow="">
                 {isAr ? 'الأداء في سياقه الكامل' : 'Performance in Context'}
               </SectionHeading>
 
               <SectionHeading as="h1" size="display" tone="auto">
                 {isAr ? (
                   <>
-                    نرى <AccentWord>المشهد كاملاً.</AccentWord>
+                    نرى{' '}
+                    <AccentWord
+                      className="df-hero-underline"
+                      data-drawn={heroUnderlineDrawn ? 'true' : undefined}
+                    >
+                      المشهد كاملاً.
+                    </AccentWord>
                   </>
                 ) : (
                   <>
-                    See the whole <AccentWord>field.</AccentWord>
+                    See the whole{' '}
+                    <AccentWord
+                      className="df-hero-underline"
+                      data-drawn={heroUnderlineDrawn ? 'true' : undefined}
+                    >
+                      field.
+                    </AccentWord>
                   </>
                 )}
               </SectionHeading>
 
-              <p className="max-w-[46ch] text-[length:var(--text-body)] leading-relaxed text-[var(--text-muted)]">
+              <p
+                data-hero-lead=""
+                className="max-w-[60ch] text-[length:var(--text-body)] leading-relaxed text-[var(--text-muted)]"
+              >
                 {isAr ? (
                   <>
                     Digital Field. شركة {positioningLine} توحّد الإشارات التي تقيسها الجهات الأخرى
@@ -118,7 +367,7 @@ export default function HomePage() {
                 )}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-1 sm:pt-2">
+              <div data-hero-cta="" className="flex flex-wrap items-center gap-3 sm:gap-5 pt-2">
                 <LinkButton
                   to="/contact"
                   variant="primary"
@@ -147,13 +396,13 @@ export default function HomePage() {
 
             {/* Right Architectural Studio Stage: Live 3D Sculpted DF. Monolith + Crisp Intelligence Ledger */}
             <div className="lg:col-span-5">
-              <div className="relative overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border-strong)] bg-[var(--bg-elevated)]">
+              <div className="relative overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-[var(--shadow-card)]">
                 {/* Unobstructed 3D Studio Viewport */}
                 <Suspense
                   fallback={
                     <div
-                      className={`flex h-[235px] sm:h-[340px] items-center justify-center ${
-                        theme === 'day' ? 'bg-[#EAE5DA]' : 'bg-[#010102]'
+                      className={`flex h-[240px] sm:h-[340px] items-center justify-center ${
+                        theme === 'day' ? 'bg-[#EAE7E0]' : 'bg-[#07070A]'
                       }`}
                     >
                       <Logo
@@ -166,46 +415,74 @@ export default function HomePage() {
                 >
                   <DfStudioStage
                     variant="emblem"
-                    className="h-[235px] sm:h-[340px] w-full border-b border-[var(--border-subtle)]"
+                    poseIndex={activeHeroPose}
+                    className="h-[240px] sm:h-[340px] w-full border-b border-[var(--border-subtle)]"
                   />
                 </Suspense>
 
-                {/* Crisp Solid-Surface Pipeline Ledger below 3D Stage for razor-sharp text legibility */}
-                <div className="relative z-10 p-4 sm:p-7 space-y-3.5 sm:space-y-4">
+                {/* Crisp Solid-Surface Pipeline Ledger below 3D Stage */}
+                <div className="relative z-10 p-6 sm:p-8 space-y-4">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                    <p className="df-eyebrow text-[var(--text-primary)]">
                       {isAr
                         ? 'البيانات ← السياق ← الذكاء ← الإجراء'
                         : 'Data → Context → Intelligence → Action'}
                     </p>
-                    <TridiMark size={22} tone="auto" className="opacity-75 shrink-0" />
+                    <span data-gsap="parallax" className="inline-flex">
+                      <TridiMark size={20} tone="auto" className="opacity-70 shrink-0" />
+                    </span>
                   </div>
 
-                  <ol className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
-                    {intelligenceStages.map((stage, idx) => (
-                      <li key={stage.id}>
-                        <Link
-                          to={localePath('/services/intelligence')}
-                          className="group flex flex-wrap sm:flex-nowrap items-baseline justify-between gap-x-3 gap-y-0.5 py-2.5 text-sm transition-colors hover:text-[var(--link-accent)]"
-                        >
-                          <div className="flex items-baseline gap-2.5 sm:gap-3 min-w-0">
-                            <span className="text-xs font-semibold tabular-nums text-[var(--text-subtle)]">
-                              0{idx + 1}
+                  <ol
+                    onMouseLeave={() => setHoveredHeroPose(null)}
+                    className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]"
+                  >
+                    {intelligenceStages.map((stage, idx) => {
+                      const isStageHighlighted = idx === activeHeroPose;
+                      return (
+                        <li key={stage.id}>
+                          <Link
+                            to={localePath('/services/intelligence')}
+                            onMouseEnter={() => setHoveredHeroPose(idx)}
+                            onFocus={() => setHoveredHeroPose(idx)}
+                            onBlur={() => setHoveredHeroPose(null)}
+                            className={`group flex min-h-[48px] items-center justify-between gap-4 py-2.5 px-2 -mx-2 rounded-[10px] text-sm transition-[color,background-color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] ${
+                              isStageHighlighted
+                                ? 'bg-[var(--bg-page)]/70 text-[var(--link-accent)]'
+                                : 'hover:text-[var(--link-accent)]'
+                            }`}
+                          >
+                            <div className="flex items-baseline gap-3 min-w-0 shrink-0">
+                              <span
+                                className={`text-xs font-semibold tabular-nums transition-colors duration-[var(--dur-fast)] ${
+                                  isStageHighlighted
+                                    ? 'text-[var(--pink)]'
+                                    : 'text-[var(--text-subtle)]'
+                                }`}
+                              >
+                                0{idx + 1}
+                              </span>
+                              <span
+                                className={`font-bold transition-colors duration-[var(--dur-fast)] ${
+                                  isStageHighlighted
+                                    ? 'text-[var(--link-accent)]'
+                                    : 'text-[var(--text-primary)] group-hover:text-[var(--link-accent)]'
+                                }`}
+                              >
+                                {stage.label}
+                              </span>
+                            </div>
+                            <span className="text-xs text-[var(--text-muted)] text-end truncate">
+                              {stage.question}
                             </span>
-                            <span className="font-bold text-[var(--text-primary)] group-hover:text-[var(--link-accent)]">
-                              {stage.label}
-                            </span>
-                          </div>
-                          <span className="text-xs text-[var(--text-muted)] sm:truncate">
-                            {stage.question}
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
+                          </Link>
+                        </li>
+                      );
+                    })}
                   </ol>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
                       {isAr ? 'دبي · الرياض' : 'Dubai · Riyadh'}
                     </p>
                     <Link
@@ -224,12 +501,12 @@ export default function HomePage() {
       </Section>
 
       {/* 02 THE PROBLEM & REFRAME — L-Shaped Editorial Framing */}
-      <Section surface="page" className="py-12 sm:py-20 lg:py-24">
+      <Section surface="page" className="py-16 sm:py-24 lg:py-28">
         <Container>
-          <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 lg:items-start">
+          <div className="grid gap-10 lg:gap-14 lg:grid-cols-12 lg:items-start">
             {/* Vertical L-Stem Anchor: Claim-then-Reframe */}
             <aside className="lg:col-span-4 lg:sticky lg:top-28 border-t border-[var(--border-strong)] pt-6 space-y-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+              <p className="df-eyebrow">
                 {isAr ? 'الفجوة التجارية' : 'The Silo Gap'}
               </p>
               <blockquote className="space-y-4">
@@ -262,7 +539,7 @@ export default function HomePage() {
                     </>
                   )}
                 </SectionHeading>
-                <div className="grid gap-6 sm:grid-cols-2 pt-2">
+                <div data-gsap="body" className="grid gap-6 sm:grid-cols-2 pt-2">
                   <p className="text-[length:var(--text-body)] leading-relaxed text-[var(--text-primary)]">
                     {isAr
                       ? 'أخصائي يدير الوسائط المدفوعة، وآخر يدير SEO، وثالث المحتوى، ورابع الموقع الإلكتروني، وخامس التحليلات.'
@@ -287,12 +564,18 @@ export default function HomePage() {
       <MarqueeDivider />
 
       {/* 03 ECOSYSTEM FRAMEWORK & SIGNAL ALIGNMENT — T-Shaped Editorial Chapter */}
-      <Section id="ecosystem-chapter" surface="tint" className="py-12 sm:py-20 lg:py-24">
-        <Container className="space-y-8 sm:space-y-12">
+      <Section
+        ref={ecoPinRef}
+        id="ecosystem-chapter"
+        surface="tint"
+        data-gsap-pinned={!reducedMotion ? 'true' : undefined}
+        className="py-16 sm:py-24 lg:py-28"
+      >
+        <Container className="space-y-10 sm:space-y-14">
           {/* Top T-Bar */}
-          <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end border-b border-[var(--border-strong)] pb-7 sm:pb-10">
+          <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end border-b border-[var(--border-strong)] pb-8 sm:pb-12">
             <TextReveal className="lg:col-span-7 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-subtle)]">
+              <p className="df-eyebrow">
                 {isAr ? 'إطار المنظومة الرقمية' : 'The Ecosystem Framework'}
               </p>
               <SectionHeading as="h2" size="h2">
@@ -344,7 +627,7 @@ export default function HomePage() {
 
             <div className="lg:col-span-5 space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-subtle)]">
+                <p className="df-eyebrow">
                   {isAr ? 'مسار الأثر من الهدف إلى الإيرادات' : 'Connected Signal Chain · 01 to 10'}
                 </p>
                 <span className="text-xs font-bold tabular-nums text-[var(--link-accent)]">
@@ -365,13 +648,13 @@ export default function HomePage() {
                         type="button"
                         role="option"
                         aria-selected={isNodeActive}
-                        onMouseEnter={() => selectHomeEcoNode(node.id)}
-                        onFocus={() => selectHomeEcoNode(node.id)}
-                        onClick={() => selectHomeEcoNode(node.id)}
-                        className={`w-full flex items-baseline justify-between gap-4 py-2.5 px-2 text-start text-sm transition-[color,background-color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] cursor-pointer ${
+                        onMouseEnter={() => selectHomeEcoNode(node.id, true)}
+                        onFocus={() => selectHomeEcoNode(node.id, true)}
+                        onClick={() => selectHomeEcoNode(node.id, true)}
+                        className={`w-full flex items-baseline justify-between gap-4 py-2.5 px-3 text-start text-sm transition-[color,background-color,transform,opacity,box-shadow] duration-[var(--dur-fast)] ease-[var(--ease-out)] cursor-pointer ${
                           isNodeActive
-                            ? 'bg-[var(--bg-elevated)] text-[var(--link-accent)] translate-x-1 rtl:-translate-x-1'
-                            : 'text-[var(--text-primary)] hover:text-[var(--link-accent)]'
+                            ? 'bg-[var(--bg-elevated)] text-[var(--link-accent)] translate-x-1 rtl:-translate-x-1 scale-[1.015] shadow-[var(--shadow-subtle)] opacity-100 border-s-2 border-[var(--pink)]'
+                            : 'text-[var(--text-primary)] opacity-75 hover:opacity-100 hover:text-[var(--link-accent)]'
                         }`}
                       >
                         <span className="font-bold">{node.shortTitle}</span>
@@ -391,7 +674,7 @@ export default function HomePage() {
               {/* Contextual Node Intelligence Readout */}
               <div
                 aria-live="polite"
-                className="df-card-surface df-panel-hairline p-4 sm:p-5 space-y-2.5 transition-[border-color] duration-[var(--dur-fast)] ease-[var(--ease-out)]"
+                className="df-card-surface df-panel-hairline rounded-[20px] p-5 sm:p-6 space-y-2.5 transition-[border-color] duration-[var(--dur-fast)] ease-[var(--ease-out)]"
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <p className="text-sm font-extrabold text-[var(--text-primary)]">
@@ -414,14 +697,15 @@ export default function HomePage() {
       </Section>
 
       {/* 04 THE DF. INTELLIGENCE FRAMEWORK™ — Dedicated Dark Chapter */}
-      <Section surface="dark-mesh" className="relative overflow-hidden py-12 sm:py-20 lg:py-24">
-        <DfPattern tone="dark" opacity={0.04} />
-        <Container className="relative z-10 space-y-8 sm:space-y-12">
-          <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end border-b border-[var(--border-dark)] pb-7 sm:pb-10">
-            <div className="lg:col-span-8 space-y-3">
+      <Section surface="dark-mesh" className="relative overflow-hidden py-16 sm:py-24 lg:py-28">
+        <Container className="relative z-10 space-y-10 sm:space-y-14">
+          <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end border-b border-[var(--border-dark)] pb-8 sm:pb-12">
+            <div data-gsap="headline" className="lg:col-span-8 space-y-3">
               <div className="flex items-center gap-3">
-                <TridiMark size={24} tone="dark" className="opacity-80 shrink-0" />
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+                <span data-gsap="parallax" className="inline-flex">
+                  <TridiMark size={24} tone="dark" className="opacity-80 shrink-0" />
+                </span>
+                <p className="df-eyebrow df-eyebrow-dark">
                   {isAr
                     ? 'إطار الذكاء التجاري من DF.'
                     : SHOW_TM
@@ -456,35 +740,36 @@ export default function HomePage() {
             {/* Progression Hairline Rail across DATA -> CONTEXT -> INTELLIGENCE -> ACTION */}
             <div className="hidden md:block relative h-px bg-[var(--border-dark)]" aria-hidden="true">
               <div
-                className="h-[2px] -mt-px df-gradient-accent transition-[width] duration-[var(--dur-base)] ease-[var(--ease-out)]"
+                className="h-[2px] -mt-px bg-[var(--pink)] transition-[width] duration-[var(--dur-base)] ease-[var(--ease-out)]"
                 style={{ width: `${((activeIntelIdx + 1) / Math.max(1, intelligenceStages.length)) * 100}%` }}
               />
             </div>
 
-            <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4 [perspective:1200px]">
+            <div data-gsap="stagger" className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4 [perspective:1200px]">
               {intelligenceStages.map((stage, idx) => {
                 const isSelected = idx === activeIntelIdx;
                 return (
                   <button
                     key={stage.id}
                     type="button"
+                    data-gsap-item=""
                     onMouseEnter={() => setActiveIntelIdx(idx)}
                     onFocus={() => setActiveIntelIdx(idx)}
                     onClick={() => setActiveIntelIdx(idx)}
                     aria-pressed={isSelected}
-                    className={`group text-start border-t pt-5 pb-4 px-3.5 rounded-[10px] space-y-3 transition-[transform,border-color,background-color,opacity] duration-[var(--dur-base)] ease-[var(--ease-out)] cursor-pointer ${
+                    className={`group text-start border-t pt-6 pb-5 px-5 rounded-[20px] space-y-3 transition-[transform,border-color,background-color,opacity] duration-[var(--dur-base)] ease-[var(--ease-out)] cursor-pointer ${
                       isSelected
-                        ? 'border-[var(--purple)] bg-[rgba(179,79,255,0.08)] opacity-100 -translate-y-1'
-                        : 'border-[var(--border-dark-strong)] bg-transparent opacity-68 hover:opacity-95 hover:border-[var(--purple)]/60'
+                        ? 'border-[var(--pink)] bg-[rgba(226,51,137,0.08)] opacity-100 -translate-y-1'
+                        : 'border-[var(--border-dark-strong)] bg-transparent opacity-70 hover:opacity-95 hover:border-[var(--pink)]/50'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)] tabular-nums">
+                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--on-dark-subtle)] tabular-nums">
                         0{idx + 1} · {stage.label}
                       </p>
                       <span
                         aria-hidden="true"
-                        className={`h-1.5 w-3 transition-colors duration-[var(--dur-fast)] ${
+                        className={`h-1.5 w-3 rounded-[1px] transition-colors duration-[var(--dur-fast)] ${
                           isSelected ? 'bg-[var(--pink)]' : 'bg-[var(--border-dark-strong)]'
                         }`}
                       />
@@ -504,13 +789,13 @@ export default function HomePage() {
       </Section>
 
       {/* 05 CORE PRACTICES + DF. STUDIO — L-Shaped Architectural Chapter */}
-      <Section surface="page" className="py-12 sm:py-20 lg:py-24">
-        <Container className="space-y-10 sm:space-y-16">
-          <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 lg:items-start">
+      <Section surface="page" className="py-16 sm:py-24 lg:py-28">
+        <Container className="space-y-12 sm:space-y-16">
+          <div className="grid gap-10 lg:gap-14 lg:grid-cols-12 lg:items-start">
             {/* Sticky Left Anchor: Thesis + Live Practice Context */}
             <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
               <div className="space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-subtle)]">
+                <p className="df-eyebrow">
                   {isAr ? 'الممارسات الخمس' : 'Core Practices'}
                 </p>
                 <SectionHeading as="h2" size="h2">
@@ -538,11 +823,11 @@ export default function HomePage() {
                 ref={practicePlateRef}
                 style={practicePlateStyle}
                 {...(practicePlateCanTrack ? practicePlateHandlers : {})}
-                className="df-project-plate df-mesh relative min-h-[220px] sm:min-h-[280px] w-full overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border-dark)] p-5 sm:p-7 flex flex-col justify-between"
+                className="df-project-plate df-mesh relative min-h-[240px] sm:min-h-[296px] w-full overflow-hidden rounded-[28px] border border-[var(--border-dark)] p-6 sm:p-8 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+                    <p className="df-eyebrow df-eyebrow-dark">
                       {activePractice.roleLabel}
                     </p>
                     <Logo variant="icon" theme="dark" size="sm" />
@@ -592,7 +877,7 @@ export default function HomePage() {
                         to={localePath(practice.path)}
                         onMouseEnter={() => setActivePracticeId(practice.id)}
                         onFocus={() => setActivePracticeId(practice.id)}
-                        className={`relative z-10 flex items-center justify-between gap-4 py-4 sm:py-6 px-2.5 sm:px-3 transition-colors ${
+                        className={`relative z-10 flex items-center justify-between gap-4 py-5 sm:py-6 px-3 transition-colors ${
                           isActive
                             ? 'text-[var(--text-primary)]'
                             : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -624,9 +909,9 @@ export default function HomePage() {
           </div>
 
           {/* Integrated DF. Studio Ledger Band (Clean hairline index, zero repetitive card rows) */}
-          <div className="border-t border-[var(--border-strong)] pt-10 sm:pt-14 grid gap-8 lg:gap-10 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-5 space-y-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+          <div className="border-t border-[var(--border-strong)] pt-12 sm:pt-16 grid gap-10 lg:grid-cols-12 lg:items-start">
+            <div data-gsap="headline" className="lg:col-span-5 space-y-5">
+              <p className="df-eyebrow">
                 {isAr ? 'الذراع الإبداعي · DF. Studio' : 'Creative Arm · DF. Studio'}
               </p>
               <SectionHeading as="h2" size="h2">
@@ -640,7 +925,7 @@ export default function HomePage() {
                   </>
                 )}
               </SectionHeading>
-              <div className="space-y-2">
+              <div data-gsap="body" className="space-y-2">
                 <p className="text-[length:var(--text-body)] text-[var(--text-muted)]">
                   {isAr
                     ? 'معظم الاستوديوهات تسأل عمّا يبدو جميلاً.'
@@ -661,13 +946,14 @@ export default function HomePage() {
             </div>
 
             <div className="lg:col-span-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-subtle)] pb-4">
+              <p className="df-eyebrow pb-4">
                 {isAr ? 'ستة تخصصات إنتاجية' : 'Six Production Disciplines'}
               </p>
-              <ol className="grid sm:grid-cols-2 border-t border-[var(--border-subtle)]">
+              <ol data-gsap="stagger" className="grid sm:grid-cols-2 border-t border-[var(--border-subtle)]">
                 {studioDisciplines.map((disc, idx) => (
                   <li
                     key={disc.id}
+                    data-gsap-item=""
                     className="border-b border-[var(--border-subtle)] py-4 sm:pe-6 flex items-baseline gap-3"
                   >
                     <span className="text-xs font-bold tabular-nums text-[var(--text-subtle)]">
@@ -688,18 +974,19 @@ export default function HomePage() {
       </Section>
 
       {/* 06 HOSPITALITY & INDUSTRIES — Asymmetric Contrast Split */}
-      <Section surface="tint" className="py-12 sm:py-20 lg:py-24">
+      <Section surface="tint" className="py-16 sm:py-24 lg:py-28">
         <Container>
-          <div className="grid gap-8 lg:gap-10 lg:grid-cols-12 lg:items-stretch">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-stretch">
             {/* Dark Hospitality Anchor */}
-            <div className="lg:col-span-7 relative overflow-hidden df-mesh rounded-[var(--radius-panel)] border border-[var(--border-dark)] p-5 sm:p-10 flex flex-col justify-between gap-6 sm:gap-8">
-              <DfPattern tone="dark" opacity={0.04} />
-              <div className="relative z-10 space-y-5">
+            <div className="lg:col-span-7 relative overflow-hidden df-mesh rounded-[28px] border border-[var(--border-dark)] p-6 sm:p-10 flex flex-col justify-between gap-8">
+              <div data-gsap="headline" className="relative z-10 space-y-5">
                 <div className="flex items-center justify-between gap-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+                  <p className="df-eyebrow df-eyebrow-dark">
                     {isAr ? 'تخصص الضيافة' : 'Hospitality Practice'}
                   </p>
-                  <TridiMark size={26} tone="dark" className="opacity-75 shrink-0" />
+                  <span data-gsap="parallax" className="inline-flex">
+                    <TridiMark size={26} tone="dark" className="opacity-75 shrink-0" />
+                  </span>
                 </div>
 
                 <SectionHeading as="h2" size="h2" tone="dark">
@@ -738,9 +1025,9 @@ export default function HomePage() {
             </div>
 
             {/* Clean Neutral Industries Ledger */}
-            <div className="lg:col-span-5 flex flex-col justify-between gap-6 border-t border-[var(--border-strong)] lg:border-t-0 lg:border-s lg:ps-10 pt-6 lg:pt-0">
+            <div className="lg:col-span-5 flex flex-col justify-between gap-6 border-t border-[var(--border-strong)] lg:border-t-0 lg:border-s lg:ps-10 pt-8 lg:pt-0">
               <div className="space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-subtle)]">
+                <p className="df-eyebrow">
                   {isAr ? 'القطاعات' : 'Industries'}
                 </p>
                 <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">

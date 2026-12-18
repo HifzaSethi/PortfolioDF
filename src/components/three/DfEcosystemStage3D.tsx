@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
-import { BRAND_DOT, IDENTITY_PALETTE, getCssToken } from '../../config/brand';
+import { BRAND_DOT } from '../../config/brand';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useTheme, type DfTheme } from '../../hooks/useTheme';
 import { useLanguage } from '../../i18n/useLanguage';
@@ -183,23 +183,23 @@ export function DfEcosystemStage3D({
     );
 
     const deckMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(isDayInit ? '#DCD5C6' : '#0A0B11'),
-      metalness: 0.14,
+      color: new THREE.Color(isDayInit ? '#DFDCD4' : '#0A0B11'),
+      metalness: 0.12,
       roughness: 0.86,
       roughnessMap: matteRoughness,
-      envMapIntensity: isDayInit ? 0.65 : 0.85,
+      envMapIntensity: isDayInit ? 0.6 : 0.85,
     });
     const plinthMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(isDayInit ? '#CFC6B4' : '#12141E'),
+      color: new THREE.Color(isDayInit ? '#D1CDC2' : '#12141E'),
       metalness: 0.24,
       roughness: 0.78,
       roughnessMap: matteRoughness,
-      envMapIntensity: isDayInit ? 0.8 : 1.0,
+      envMapIntensity: isDayInit ? 0.75 : 1.0,
     });
     const shadowMat = new THREE.MeshBasicMaterial({
       map: contactShadow,
       transparent: true,
-      opacity: isDayInit ? 0.26 : 0.52,
+      opacity: isDayInit ? 0.48 : 0.56,
       depthWrite: false,
     });
     const hitMat = new THREE.MeshBasicMaterial({
@@ -210,14 +210,14 @@ export function DfEcosystemStage3D({
     const beadMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(BRAND_DOT),
       emissive: new THREE.Color(BRAND_DOT),
-      emissiveIntensity: isDayInit ? 0.45 : 0.95,
+      emissiveIntensity: isDayInit ? 0.42 : 0.9,
       metalness: 0.2,
       roughness: 0.14,
     });
     const gridLineMat = new THREE.LineBasicMaterial({
-      color: new THREE.Color(isDayInit ? '#8F887A' : '#262A3E'),
+      color: new THREE.Color(isDayInit ? '#969288' : '#262A3E'),
       transparent: true,
-      opacity: isDayInit ? 0.34 : 0.55,
+      opacity: isDayInit ? 0.36 : 0.5,
     });
     disposables.push(deckMat, plinthMat, shadowMat, hitMat, beadMat, gridLineMat);
 
@@ -358,8 +358,8 @@ export function DfEcosystemStage3D({
       const segCurve = new THREE.CatmullRomCurve3([p0, mid, p1]);
       const segGeo = new THREE.TubeGeometry(segCurve, 14, 0.028, 8, false);
       const segMat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(isDayInit ? '#8F909D' : '#25293A'),
-        emissive: new THREE.Color(IDENTITY_PALETTE.blue),
+        color: new THREE.Color(isDayInit ? '#8D8F9B' : '#25293A'),
+        emissive: new THREE.Color(BRAND_DOT),
         emissiveIntensity: 0,
         metalness: 0.72,
         roughness: 0.28,
@@ -395,14 +395,14 @@ export function DfEcosystemStage3D({
     updateThemeRef.current = (nextTheme: DfTheme) => {
       const isDay = nextTheme === 'day';
       lighting.updateTheme(nextTheme);
-      deckMat.color.set(isDay ? '#DCD5C6' : '#0A0B11');
-      deckMat.envMapIntensity = isDay ? 0.65 : 0.85;
-      plinthMat.color.set(isDay ? '#CFC6B4' : '#12141E');
-      plinthMat.envMapIntensity = isDay ? 0.8 : 1.0;
-      shadowMat.opacity = isDay ? 0.26 : 0.52;
-      beadMat.emissiveIntensity = isDay ? 0.45 : 0.95;
-      gridLineMat.color.set(isDay ? '#8F887A' : '#262A3E');
-      gridLineMat.opacity = isDay ? 0.34 : 0.55;
+      deckMat.color.set(isDay ? '#DFDCD4' : '#0A0B11');
+      deckMat.envMapIntensity = isDay ? 0.6 : 0.85;
+      plinthMat.color.set(isDay ? '#D1CDC2' : '#12141E');
+      plinthMat.envMapIntensity = isDay ? 0.75 : 1.0;
+      shadowMat.opacity = isDay ? 0.48 : 0.56;
+      beadMat.emissiveIntensity = isDay ? 0.42 : 0.9;
+      gridLineMat.color.set(isDay ? '#969288' : '#262A3E');
+      gridLineMat.opacity = isDay ? 0.36 : 0.5;
     };
 
     let disposed = false;
@@ -439,12 +439,12 @@ export function DfEcosystemStage3D({
     };
 
     const tempPink = new THREE.Color(BRAND_DOT);
-    const tempPurple = new THREE.Color(IDENTITY_PALETTE.purple);
-    const tempBlue = new THREE.Color(IDENTITY_PALETTE.blue);
+    const tempPurple = new THREE.Color('#383B4A');
+    const tempBlue = new THREE.Color(BRAND_DOT);
     const tempNeutralDark = new THREE.Color('#2E3348');
-    const tempNeutralLight = new THREE.Color('#242736');
+    const tempNeutralLight = new THREE.Color('#191B24');
     const tempRingDark = new THREE.Color('#34394E');
-    const tempRingLight = new THREE.Color('#535666');
+    const tempRingLight = new THREE.Color('#474A59');
     const tempSegInactiveDark = new THREE.Color('#25293A');
     const tempSegInactiveLight = new THREE.Color('#9A9CA8');
     const tempColor = new THREE.Color();
@@ -452,10 +452,7 @@ export function DfEcosystemStage3D({
 
     const applyVisualState = (dt: number, instant = false) => {
       const isDay = themeRef.current === 'day';
-      const purpleHex = isDay
-        ? getCssToken('--accent', '#7D2AE8')
-        : getCssToken('--purple', IDENTITY_PALETTE.purple);
-      tempPurple.set(purpleHex);
+      tempPurple.set(isDay ? '#2B2E3A' : '#4A4E62');
 
       const activeIdxRaw = nodeRigs.findIndex((r) => r.id === activeIdRef.current);
       const activeIdx = activeIdxRaw >= 0 ? activeIdxRaw : 0;
@@ -882,9 +879,9 @@ export function DfEcosystemStage3D({
     nodes[0];
 
   const isDay = theme === 'day';
-  const stageBgClass = isDay ? 'bg-[#EAE5DA]' : 'bg-[#010102]';
-  const overlayTextClass = isDay ? 'text-[#010102]' : 'text-[#F4F1EA]';
-  const overlayMutedClass = isDay ? 'text-[rgba(1,1,2,0.62)]' : 'text-[rgba(244,241,234,0.64)]';
+  const stageBgClass = isDay ? 'bg-[#EAE7E0]' : 'bg-[#07070A]';
+  const overlayTextClass = isDay ? 'text-[#0B0B0F]' : 'text-[#F4F4F6]';
+  const overlayMutedClass = isDay ? 'text-[rgba(11,11,15,0.58)]' : 'text-[rgba(244,244,246,0.58)]';
 
   return (
     <div

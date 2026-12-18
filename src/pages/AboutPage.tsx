@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { DfPattern } from '../components/brand/DfPattern';
 import { Logo } from '../components/brand/Logo';
 import { TridiMark } from '../components/brand/TridiMark';
 import { EcosystemDiagram } from '../components/diagrams/EcosystemDiagram';
@@ -19,6 +18,7 @@ import { SITE_CONFIG } from '../config/site';
 import { LEADERSHIP_MEMBERS } from '../data/leadership';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useTilt } from '../hooks/useTilt';
 import { useLocalizedData } from '../i18n/data.ar';
 import { useLanguage } from '../i18n/useLanguage';
 import { usePageChoreography } from '../lib/motion';
@@ -30,6 +30,7 @@ const CYCLING_WORDS_EN = ['Connects', 'Explains', 'Directs', 'Grows'] as const;
 export default function AboutPage() {
   usePageMeta('/about');
   const pageRef = useRef<HTMLDivElement | null>(null);
+  const originTiltRef = useTilt<HTMLDListElement>(true);
   const reducedMotion = useReducedMotion();
   usePageChoreography(pageRef);
 
@@ -87,7 +88,7 @@ export default function AboutPage() {
         <Container>
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6 space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+              <p className="df-eyebrow">
                 {isAr ? 'لماذا نوجد' : 'Why We Exist'}
               </p>
               <SectionHeading as="h2" size="h2">
@@ -109,7 +110,7 @@ export default function AboutPage() {
             </div>
 
             <div className="lg:col-span-6 space-y-4 border-s border-[var(--border-subtle)] ps-5 sm:ps-6 pt-4 lg:pt-0 lg:ps-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+              <p className="df-eyebrow">
                 {isAr ? 'تموضعنا' : 'Our Positioning'}
               </p>
               <p className="text-xl font-bold text-[var(--text-primary)]">
@@ -149,7 +150,7 @@ export default function AboutPage() {
         <Container>
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
             <TextReveal className="lg:col-span-7 space-y-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+              <p className="df-eyebrow">
                 {isAr ? 'النشأة والحضور الإقليمي' : 'Origin & Presence'}
               </p>
               <SectionHeading as="h2" size="h2">
@@ -172,9 +173,15 @@ export default function AboutPage() {
               </p>
             </TextReveal>
 
-            <div className="lg:col-span-5">
-              <dl className="df-card-surface df-ambient p-6 sm:p-8 space-y-5 border border-[var(--border-strong)]">
-                <div className="grid grid-cols-2 gap-4">
+            <div className="lg:col-span-5 df-tilt-scene">
+              <dl
+                ref={originTiltRef}
+                className="df-card-surface df-tilt rounded-[20px] p-6 sm:p-8 space-y-5 border border-[var(--border-subtle)]"
+              >
+                <div className="df-tilt-clip" aria-hidden="true">
+                  <div className="df-tilt-glare" />
+                </div>
+                <div className="relative z-10 grid grid-cols-2 gap-4">
                   <div>
                     <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
                       {isAr ? 'المؤسس' : 'Founder'}
@@ -187,12 +194,16 @@ export default function AboutPage() {
                     <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
                       {isAr ? 'سنة التأسيس' : 'Established'}
                     </dt>
-                    <dd className="mt-1 text-lg font-bold text-[var(--text-primary)] tabular-nums">
+                    <dd
+                      data-countup={String(FOUNDING_YEAR)}
+                      data-countup-start={String(Math.max(2000, (Number(FOUNDING_YEAR) || 2024) - 12))}
+                      className="mt-1 text-lg font-bold text-[var(--text-primary)] tabular-nums"
+                    >
                       {FOUNDING_YEAR}
                     </dd>
                   </div>
                 </div>
-                <div className="border-t border-[var(--border-subtle)] pt-4 space-y-2.5">
+                <div className="relative z-10 border-t border-[var(--border-subtle)] pt-4 space-y-2.5">
                   <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
                     {isAr ? 'المكاتب' : 'Offices'}
                   </dt>
@@ -213,10 +224,9 @@ export default function AboutPage() {
 
       {/* The Name & The Dot */}
       <Section surface="dark-mesh" className="relative overflow-hidden">
-        <DfPattern className="opacity-90" />
-        <Container className="relative z-[1] space-y-10">
+        <Container className="relative z-[1] space-y-12">
           <div data-gsap="headline" className="max-w-3xl space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+            <p className="df-eyebrow df-eyebrow-dark">
               {isAr ? 'الاسم "Digital Field."' : 'The Name “Digital Field.”'}
             </p>
             <SectionHeading as="h2" size="h2" tone="dark">
@@ -240,7 +250,7 @@ export default function AboutPage() {
                 className="border-t border-[var(--border-dark-strong)] pt-5 space-y-3"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+                  <p className="df-eyebrow df-eyebrow-dark">
                     {meaning.aspect}
                   </p>
                   <span className="text-xs font-bold tabular-nums text-[var(--on-dark-subtle)]">
@@ -255,32 +265,32 @@ export default function AboutPage() {
             ))}
           </div>
 
-          <div className="rounded-[var(--radius-panel)] border border-[var(--border-dark-strong)] bg-[rgba(1,1,2,0.55)] overflow-hidden grid lg:grid-cols-12 lg:items-center">
+          <div className="rounded-[28px] border border-[rgba(255,255,255,0.08)] bg-[#14141B] overflow-hidden grid lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
               <Suspense
                 fallback={
-                  <div className="flex h-[240px] sm:h-[260px] items-center justify-center bg-[#010102]">
+                  <div className="flex h-[260px] sm:h-[300px] items-center justify-center bg-[#07070A]">
                     <Logo variant="icon" theme="dark" size="md" />
                   </div>
                 }
               >
                 <DfStudioStage
-                  variant="prism-node"
-                  className="h-[240px] sm:h-[260px] w-full border-b lg:border-b-0 lg:border-e border-[var(--border-dark-strong)]"
+                  variant="dot-snap"
+                  className="h-[260px] sm:h-[300px] w-full border-b lg:border-b-0 lg:border-e border-[rgba(255,255,255,0.08)]"
                 />
               </Suspense>
             </div>
-            <div className="lg:col-span-7 p-6 sm:p-8 space-y-3">
+            <div data-gsap="body" className="lg:col-span-7 p-6 sm:p-12 space-y-4">
               <div className="flex items-center gap-3">
                 <Logo variant="icon" theme="dark" size="sm" />
-                <span className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--pink)]">
+                <span className="df-eyebrow df-eyebrow-dark">
                   {theDotCopy.eyebrow}
                 </span>
               </div>
-              <h3 className="text-2xl font-extrabold text-[var(--white)]">
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-[var(--white)]">
                 {theDotCopy.headline}
               </h3>
-              <p className="text-base leading-relaxed text-[var(--on-dark-muted)]">
+              <p className="text-base leading-relaxed text-[var(--on-dark-muted)] max-w-[54ch]">
                 {theDotCopy.body}
               </p>
             </div>
@@ -292,7 +302,7 @@ export default function AboutPage() {
       <Section surface="page">
         <Container className="space-y-8">
           <TextReveal className="max-w-3xl space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+            <p className="df-eyebrow">
               {isAr ? 'القيم الخمس الأساسية' : 'Five Core Values'}
             </p>
             <SectionHeading as="h2" size="h2">
@@ -345,7 +355,7 @@ export default function AboutPage() {
       <Section surface="tint">
         <Container className="space-y-8">
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+            <p className="df-eyebrow">
               {isAr ? 'إطار المنظومة الرقمية' : 'Digital Ecosystem Framework'}
             </p>
             <SectionHeading as="h2" size="h2">
@@ -371,7 +381,7 @@ export default function AboutPage() {
             <div className="space-y-2">
               <div className="flex items-center gap-2.5">
                 <TridiMark size={20} tone="dark" className="opacity-75 shrink-0" />
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+                <p className="df-eyebrow df-eyebrow-dark">
                   {isAr
                     ? 'إطار الذكاء التجاري من DF.'
                     : SHOW_TM
@@ -402,13 +412,14 @@ export default function AboutPage() {
             </Link>
           </div>
 
-          <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div data-gsap="stagger" className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {intelligenceStages.map((stage, idx) => (
               <div
                 key={stage.id}
+                data-gsap-item=""
                 className="border-t border-[var(--border-dark-strong)] pt-4 space-y-2"
               >
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--eyebrow-accent)] tabular-nums">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--on-dark-subtle)] tabular-nums">
                   0{idx + 1} · {stage.label}
                 </p>
                 <p className="text-lg font-extrabold text-[var(--white)]">{stage.question}</p>

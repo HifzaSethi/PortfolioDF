@@ -29,26 +29,88 @@ function getNavLabel(path: string, fallback: string, t: ReturnType<typeof useT>)
 
 export function Header() {
   const [condensed, setCondensed] = useState(false);
+  const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
+  const navItemRefs = useRef<Record<string, HTMLElement | null>>({});
+  const [indicator, setIndicator] = useState<{ left: number; width: number; visible: boolean }>({
+    left: 0,
+    width: 0,
+    visible: false,
+  });
   const closeTimeoutRef = useRef<number | null>(null);
   const hoverOpenedAtRef = useRef<number>(0);
+  const lastScrollYRef = useRef<number>(0);
   const location = useLocation();
   const { theme, setTheme } = useTheme();
   const { lang, localePath, switchTargetPath, setLanguagePreference } = useLanguage();
   const t = useT();
 
+  const isDay = theme === 'day';
+
   useEffect(() => {
-    const onScroll = () => setCondensed(window.scrollY > 80);
+    const measureIndicator = () => {
+      const navEl = navRef.current;
+      if (!navEl) return;
+      const normalized = stripArPrefix(location.pathname);
+      const activeNav = PRIMARY_NAV.find(
+        (item) =>
+          normalized === item.path ||
+          (Boolean(item.children) && normalized.startsWith('/services'))
+      );
+      const targetEl = activeNav ? navItemRefs.current[activeNav.path] : null;
+      if (!targetEl) {
+        setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+        return;
+      }
+      const navRect = navEl.getBoundingClientRect();
+      const targetRect = targetEl.getBoundingClientRect();
+      setIndicator({
+        left: targetRect.left - navRect.left,
+        width: targetRect.width,
+        visible: targetRect.width > 0,
+      });
+    };
+
+    measureIndicator();
+    const raf = window.requestAnimationFrame(measureIndicator);
+    window.addEventListener('resize', measureIndicator, { passive: true });
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(measureIndicator);
+    }
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('resize', measureIndicator);
+    };
+  }, [location.pathname, lang, condensed]);
+
+  useEffect(() => {
+    lastScrollYRef.current = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setCondensed(y > 80);
+
+      const delta = y - lastScrollYRef.current;
+      if (y <= 140) {
+        setHiddenOnScroll(false);
+      } else if (delta > 6 && !megaOpen && !mobileOpen) {
+        setHiddenOnScroll(true);
+      } else if (delta < -6) {
+        setHiddenOnScroll(false);
+      }
+      lastScrollYRef.current = y;
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [megaOpen, mobileOpen]);
 
   useEffect(() => {
     setMegaOpen(false);
     setMobileOpen(false);
+    setHiddenOnScroll(false);
   }, [location.pathname]);
 
   const condensedRef = useRef(condensed);
@@ -151,22 +213,34 @@ export function Header() {
       <header
         ref={headerRef}
         onMouseLeave={scheduleCloseMega}
-        className={`fixed top-0 inset-x-0 z-[var(--z-header)] pointer-events-none transition-[padding] duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+        className={`fixed top-0 inset-x-0 z-[var(--z-header)] pointer-events-none transition-[transform,opacity,padding] duration-[var(--dur-base)] ease-[var(--ease-out)] ${
           condensed ? 'lg:pt-2.5 lg:pb-1 lg:px-6' : 'lg:pt-4 lg:pb-1.5 lg:px-6'
+        } ${
+          hiddenOnScroll && !megaOpen && !mobileOpen
+            ? '-translate-y-[120%] opacity-0'
+            : 'translate-y-0 opacity-100'
         }`}
       >
         {/* Mobile Pinned Top Bar (< 1024px) */}
         <div
-          className={`pointer-events-auto flex lg:hidden items-center justify-between gap-3 border-b border-[var(--border-dark)] bg-[rgba(1,1,2,0.92)] backdrop-blur-xl text-[var(--white)] px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 ${
-            condensed ? 'shadow-[0_10px_30px_rgba(0,0,0,0.55)]' : ''
+          className={`pointer-events-auto flex lg:hidden items-center justify-between gap-3 border-b backdrop-blur-[18px] saturate-[140%] px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 ${
+            isDay
+              ? 'border-[rgba(11,11,15,0.08)] bg-[rgba(255,255,255,0.82)] text-[#0B0B0F]'
+              : 'border-[rgba(255,255,255,0.08)] bg-[rgba(14,14,19,0.82)] text-[#F4F4F6]'
+          } ${
+            condensed
+              ? isDay
+                ? 'shadow-[0_12px_32px_rgba(0,0,0,0.06)]'
+                : 'shadow-[0_12px_32px_rgba(0,0,0,0.5)]'
+              : ''
           }`}
         >
           <Link
             to={localePath('/')}
             aria-label={t.nav.homeAriaLabel}
-            className="df-header-logo-link inline-flex min-h-[44px] min-w-[44px] items-center justify-center shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--blue-hi)]"
+            className="df-header-logo-link inline-flex min-h-[44px] min-w-[44px] items-center justify-center shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--focus-color)]"
           >
-            <Logo variant="icon" theme="dark" size="md" interactive />
+            <Logo variant="icon" theme={isDay ? 'light' : 'dark'} size="md" interactive />
           </Link>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -179,7 +253,11 @@ export function Header() {
                   : t.actions.switchLanguageToEnAria
               }
               hrefLang={lang === 'en' ? 'ar' : 'en'}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[var(--border-dark-strong)] bg-[rgba(244,241,234,0.06)] px-3.5 text-xs font-bold tracking-tight text-[var(--white)] hover:border-[var(--blue-hi)] hover:text-[var(--blue-hi)] whitespace-nowrap"
+              className={`inline-flex min-h-[44px] items-center justify-center rounded-full border px-3.5 text-xs font-bold tracking-tight whitespace-nowrap transition-colors ${
+                isDay
+                  ? 'border-[rgba(11,11,15,0.14)] bg-[rgba(11,11,15,0.04)] text-[#0B0B0F] hover:border-[var(--pink)] hover:text-[var(--link-accent)]'
+                  : 'border-[rgba(255,255,255,0.14)] bg-[rgba(255,255,255,0.05)] text-[#F4F4F6] hover:border-[var(--pink)] hover:text-[var(--pink)]'
+              }`}
             >
               {lang === 'en' ? t.actions.switchToAr : t.actions.switchToEn}
             </Link>
@@ -190,7 +268,11 @@ export function Header() {
               aria-label={mobileOpen ? t.actions.closeMenu : t.actions.openMenu}
               aria-expanded={mobileOpen}
               aria-controls="df-mobile-drawer"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-[11px] border border-[var(--border-dark-strong)] bg-[rgba(244,241,234,0.06)] text-[var(--white)] hover:border-[var(--blue-hi)] cursor-pointer shrink-0 transition-colors"
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-[12px] border cursor-pointer shrink-0 transition-colors ${
+                isDay
+                  ? 'border-[rgba(11,11,15,0.14)] bg-[rgba(11,11,15,0.04)] text-[#0B0B0F] hover:border-[var(--pink)]'
+                  : 'border-[rgba(255,255,255,0.14)] bg-[rgba(255,255,255,0.05)] text-[#F4F4F6] hover:border-[var(--pink)]'
+              }`}
             >
               <span aria-hidden="true" className="relative flex h-4 w-5 flex-col items-center justify-center">
                 <span
@@ -210,24 +292,43 @@ export function Header() {
 
         {/* Desktop Studio Floating Header (>= 1024px) */}
         <div
-          className={`pointer-events-auto relative mx-auto hidden lg:flex items-center justify-between gap-3 xl:gap-5 rounded-full border border-[var(--border-dark-strong)] bg-[rgba(1,1,2,0.88)] backdrop-blur-xl text-[var(--white)] transition-[max-width,padding,background-color,box-shadow] duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+          className={`pointer-events-auto relative mx-auto hidden lg:flex items-center justify-between gap-3 xl:gap-5 rounded-full border backdrop-blur-[18px] saturate-[140%] transition-[max-width,padding,background-color,border-color,box-shadow] duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+            isDay
+              ? 'border-[rgba(11,11,15,0.09)] bg-[rgba(255,255,255,0.76)] text-[#0B0B0F]'
+              : 'border-[rgba(255,255,255,0.09)] bg-[rgba(14,14,19,0.74)] text-[#F4F4F6]'
+          } ${
             condensed
-              ? 'max-w-[1160px] px-4 py-1.5 bg-[rgba(1,1,2,0.95)] shadow-[0_18px_46px_rgba(0,0,0,0.62)]'
-              : 'max-w-[1260px] px-5 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.38)]'
+              ? isDay
+                ? 'max-w-[1140px] px-4 py-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_rgba(0,0,0,0.08)]'
+                : 'max-w-[1140px] px-4 py-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.58)]'
+              : isDay
+                ? 'max-w-[1260px] px-5 py-2 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_rgba(0,0,0,0.06)]'
+                : 'max-w-[1260px] px-5 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.36)]'
           }`}
         >
           <Link
             to={localePath('/')}
             aria-label={t.nav.homeAriaLabel}
-            className="df-header-logo-link inline-flex min-h-[44px] items-center shrink-0 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--blue-hi)]"
+            className="df-header-logo-link inline-flex min-h-[44px] items-center shrink-0 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--focus-color)]"
           >
-            <Logo variant="lockup-standard" theme="dark" size="sm" interactive />
+            <Logo variant="lockup-standard" theme={isDay ? 'light' : 'dark'} size="sm" interactive />
           </Link>
 
           <nav
+            ref={navRef}
             aria-label={t.nav.primaryNavAriaLabel}
-            className="flex items-center justify-center gap-3 xl:gap-5 text-[13px] xl:text-sm font-semibold text-[var(--white)]"
+            className="relative flex items-center justify-center gap-3.5 xl:gap-6 text-[13px] xl:text-sm font-medium"
           >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-0.5 left-0 h-[2px] rounded-full bg-[var(--pink)] transition-[transform,width,opacity] duration-[280ms] ease-[var(--ease-out)]"
+              style={{
+                width: `${indicator.width}px`,
+                transform: `translate3d(${indicator.left}px, 0, 0)`,
+                opacity: indicator.visible ? 1 : 0,
+              }}
+            />
+
             {PRIMARY_NAV.map((item) => {
               const isServices = Boolean(item.children);
               const normalizedActive = stripArPrefix(location.pathname);
@@ -240,17 +341,22 @@ export function Header() {
                 return (
                   <div
                     key={item.path}
+                    ref={(el) => {
+                      navItemRefs.current[item.path] = el;
+                    }}
                     className="relative flex items-center shrink-0"
                     onMouseEnter={openMega}
                   >
                     <Link
                       to={localePath(item.path)}
                       onFocus={openMega}
-                      className={`df-link-sweep whitespace-nowrap shrink-0 py-1.5 transition-colors ${
-                        isActive ? 'text-[var(--blue-hi)]' : 'text-[var(--white)] hover:text-[var(--blue-hi)]'
+                      className={`df-link-sweep inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 py-1.5 transition-colors ${
+                        isActive
+                          ? 'font-semibold text-[var(--link-accent)]'
+                          : 'text-[var(--text-primary)] hover:text-[var(--link-accent)]'
                       }`}
                     >
-                      {label}
+                      <span>{label}</span>
                     </Link>
                     <button
                       type="button"
@@ -268,7 +374,7 @@ export function Header() {
                           setMegaOpen((v) => !v);
                         }
                       }}
-                      className="ms-0.5 inline-flex h-10 w-8 items-center justify-center text-[var(--white)]/85 hover:text-[var(--blue-hi)] cursor-pointer"
+                      className="ms-0.5 inline-flex h-10 w-7 items-center justify-center text-[var(--text-muted)] hover:text-[var(--link-accent)] cursor-pointer"
                     >
                       <ChevronDown
                         aria-hidden="true"
@@ -284,20 +390,25 @@ export function Header() {
               return (
                 <Link
                   key={item.path}
+                  ref={(el) => {
+                    navItemRefs.current[item.path] = el;
+                  }}
                   to={localePath(item.path)}
                   onMouseEnter={() => setMegaOpen(false)}
-                  className={`df-link-sweep whitespace-nowrap shrink-0 py-1.5 transition-colors ${
-                    isActive ? 'text-[var(--blue-hi)]' : 'text-[var(--white)] hover:text-[var(--blue-hi)]'
+                  className={`df-link-sweep inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 py-1.5 transition-colors ${
+                    isActive
+                      ? 'font-semibold text-[var(--link-accent)]'
+                      : 'text-[var(--text-primary)] hover:text-[var(--link-accent)]'
                   }`}
                 >
-                  {label}
+                  <span>{label}</span>
                 </Link>
               );
             })}
           </nav>
 
-          {/* Right: Hairline divider + Language Switcher + Day/Night Toggle + Primary CTA */}
-          <div className="flex items-center gap-2 border-s border-[var(--border-dark)] ps-3 shrink-0">
+          {/* Right: Hairline divider + Language Switcher + Day/Night Toggle + Single Primary CTA */}
+          <div className="flex items-center gap-2 border-s border-[var(--border-subtle)] ps-3 shrink-0">
             <Link
               to={switchTargetPath}
               onClick={() => setLanguagePreference(lang === 'en' ? 'ar' : 'en')}
@@ -307,7 +418,11 @@ export function Header() {
                   : t.actions.switchLanguageToEnAria
               }
               hrefLang={lang === 'en' ? 'ar' : 'en'}
-              className="inline-flex min-h-[38px] items-center justify-center rounded-full border border-[var(--border-dark-strong)] bg-[rgba(244,241,234,0.07)] px-3 text-xs font-bold tracking-tight text-[var(--white)] hover:border-[var(--blue-hi)] hover:text-[var(--blue-hi)] whitespace-nowrap"
+              className={`inline-flex min-h-[38px] items-center justify-center rounded-full border px-3 text-xs font-semibold tracking-tight whitespace-nowrap transition-colors ${
+                isDay
+                  ? 'border-[rgba(11,11,15,0.14)] bg-[rgba(11,11,15,0.03)] text-[#0B0B0F] hover:border-[var(--pink)] hover:text-[var(--link-accent)]'
+                  : 'border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.04)] text-[#F4F4F6] hover:border-[var(--pink)] hover:text-[var(--pink)]'
+              }`}
             >
               {lang === 'en' ? t.actions.switchToAr : t.actions.switchToEn}
             </Link>
@@ -315,14 +430,18 @@ export function Header() {
             <div
               role="group"
               aria-label={t.actions.themeModeAriaLabel}
-              className="relative grid grid-cols-2 items-center rounded-full border border-[var(--border-dark-strong)] bg-[rgba(244,241,234,0.07)] p-0.5 shrink-0"
+              className={`relative grid grid-cols-2 items-center rounded-full border p-0.5 shrink-0 ${
+                isDay
+                  ? 'border-[rgba(11,11,15,0.12)] bg-[rgba(11,11,15,0.04)]'
+                  : 'border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.05)]'
+              }`}
             >
               <span
                 aria-hidden="true"
                 className={`pointer-events-none absolute top-0.5 bottom-0.5 start-0.5 w-[calc(50%-2px)] rounded-full transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${
                   theme === 'night'
-                    ? 'ltr:translate-x-full rtl:-translate-x-full bg-[var(--blue)]'
-                    : 'translate-x-0 bg-[var(--white)]'
+                    ? 'ltr:translate-x-full rtl:-translate-x-full bg-[#F4F4F6]'
+                    : 'translate-x-0 bg-[#0B0B0F]'
                 }`}
               />
 
@@ -331,10 +450,10 @@ export function Header() {
                 aria-pressed={theme === 'day'}
                 title={t.actions.switchToDayTitle}
                 onClick={(e) => triggerTheme('day', e.currentTarget)}
-                className={`relative z-10 inline-flex items-center justify-center gap-1 min-h-[38px] rounded-full px-2.5 py-1 text-xs font-bold tracking-tight whitespace-nowrap cursor-pointer transition-colors duration-[var(--dur-base)] focus-visible:outline-2 focus-visible:outline-[var(--blue-hi)] focus-visible:outline-offset-2 ${
+                className={`relative z-10 inline-flex items-center justify-center gap-1 min-h-[36px] rounded-full px-2.5 py-1 text-xs font-semibold tracking-tight whitespace-nowrap cursor-pointer transition-colors duration-[var(--dur-base)] focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2 ${
                   theme === 'day'
-                    ? 'text-[var(--black)]'
-                    : 'text-[var(--on-dark-muted)] hover:text-[var(--white)]'
+                    ? 'text-[#F4F4F6]'
+                    : 'text-[var(--on-dark-muted)] hover:text-[#F4F4F6]'
                 }`}
               >
                 <span className="df-theme-icon-wrap" data-flipped={theme === 'day' ? 'false' : 'true'}>
@@ -348,10 +467,10 @@ export function Header() {
                 aria-pressed={theme === 'night'}
                 title={t.actions.switchToNightTitle}
                 onClick={(e) => triggerTheme('night', e.currentTarget)}
-                className={`relative z-10 inline-flex items-center justify-center gap-1 min-h-[38px] rounded-full px-2.5 py-1 text-xs font-bold tracking-tight whitespace-nowrap cursor-pointer transition-colors duration-[var(--dur-base)] focus-visible:outline-2 focus-visible:outline-[var(--blue-hi)] focus-visible:outline-offset-2 ${
+                className={`relative z-10 inline-flex items-center justify-center gap-1 min-h-[36px] rounded-full px-2.5 py-1 text-xs font-semibold tracking-tight whitespace-nowrap cursor-pointer transition-colors duration-[var(--dur-base)] focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-2 ${
                   theme === 'night'
-                    ? 'text-[var(--white)]'
-                    : 'text-[var(--on-dark-muted)] hover:text-[var(--white)]'
+                    ? 'text-[#07070A]'
+                    : 'text-[var(--text-muted)] hover:text-[#0B0B0F]'
                 }`}
               >
                 <span className="df-theme-icon-wrap" data-flipped={theme === 'night' ? 'false' : 'true'}>

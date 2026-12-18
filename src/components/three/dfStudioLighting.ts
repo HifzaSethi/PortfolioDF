@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
-import { BRAND_DOT, IDENTITY_PALETTE, getCssToken } from '../../config/brand';
+import { BRAND_DOT, getCssToken } from '../../config/brand';
 import type { DfTheme } from '../../hooks/useTheme';
 
 let rectAreaInitialized = false;
@@ -16,14 +16,15 @@ export interface DfStudioLightingRig {
   rightSoftbox: THREE.RectAreaLight | null;
   envTarget: THREE.WebGLRenderTarget;
   updateTheme: (theme: DfTheme) => void;
+  tweenTheme: (theme: DfTheme, alpha: number) => void;
   dispose: () => void;
 }
 
 export function getStudioBackdropHex(theme: DfTheme): string {
   if (theme === 'day') {
-    return '#EAE5DA';
+    return '#EAE7E0';
   }
-  return getCssToken('--black', IDENTITY_PALETTE.black);
+  return getCssToken('--black', '#07070A');
 }
 
 export function createDfStudioLighting(
@@ -77,16 +78,16 @@ export function createDfStudioLighting(
   fillLight.position.set(4.6, 1.8, 4.4);
   scene.add(fillLight);
 
-  // 3. Violet/Blue Rim Backlight carving crisp edge highlights
-  const rimHex = isDay ? getCssToken('--accent', '#7D2AE8') : IDENTITY_PALETTE.purple;
-  const rimLight = new THREE.DirectionalLight(new THREE.Color(rimHex), isDay ? 1.25 : 2.15);
+  // 3. Silver-Rose Rim Backlight carving crisp edge highlights
+  const rimHex = isDay ? '#C8C5D0' : '#A9ADC4';
+  const rimLight = new THREE.DirectionalLight(new THREE.Color(rimHex), isDay ? 1.35 : 1.9);
   rimLight.position.set(1.8, 3.2, -5.2);
   scene.add(rimLight);
 
   // 4. Magenta Focal Accent Light hugging the sculpted dot bevels
   const dotAccentLight = new THREE.PointLight(
     new THREE.Color(BRAND_DOT),
-    isDay ? 2.2 : 5.4,
+    isDay ? 2.4 : 4.8,
     7.5,
     1.6
   );
@@ -104,8 +105,8 @@ export function createDfStudioLighting(
     }
 
     leftSoftbox = new THREE.RectAreaLight(
-      new THREE.Color(isDay ? '#F4EDFF' : '#D5B0FF'),
-      isDay ? 2.8 : 4.2,
+      new THREE.Color(isDay ? '#FAF7F5' : '#E6D6E4'),
+      isDay ? 2.9 : 3.8,
       3.4,
       5.2
     );
@@ -114,8 +115,8 @@ export function createDfStudioLighting(
     scene.add(leftSoftbox);
 
     rightSoftbox = new THREE.RectAreaLight(
-      new THREE.Color('#DCEBFF'),
-      isDay ? 2.2 : 3.2,
+      new THREE.Color('#EAEFF8'),
+      isDay ? 2.2 : 3.0,
       2.6,
       4.4
     );
@@ -123,6 +124,12 @@ export function createDfStudioLighting(
     rightSoftbox.lookAt(0, 0, 0);
     scene.add(rightSoftbox);
   }
+
+  const tmpBg = new THREE.Color();
+  const tmpHemiSky = new THREE.Color();
+  const tmpHemiGround = new THREE.Color();
+  const tmpRim = new THREE.Color();
+  const tmpSoftbox = new THREE.Color();
 
   const updateTheme = (nextTheme: DfTheme) => {
     const nextIsDay = nextTheme === 'day';
@@ -138,26 +145,71 @@ export function createDfStudioLighting(
 
     hemisphereLight.color.setHex(nextIsDay ? 0xffffff : 0xc8d4ff);
     hemisphereLight.groundColor.setHex(nextIsDay ? 0xd4cdc0 : 0x090910);
-    hemisphereLight.intensity = nextIsDay ? 1.1 : 0.48;
+    hemisphereLight.intensity = nextIsDay ? 1.05 : 0.48;
 
-    keyLight.intensity = nextIsDay ? 2.35 : 2.1;
-    fillLight.intensity = nextIsDay ? 1.15 : 0.85;
+    keyLight.intensity = nextIsDay ? 2.45 : 2.1;
+    fillLight.intensity = nextIsDay ? 1.1 : 0.85;
 
-    const nextRimHex = nextIsDay ? getCssToken('--accent', '#7D2AE8') : IDENTITY_PALETTE.purple;
+    const nextRimHex = nextIsDay ? '#C8C5D0' : '#A9ADC4';
     rimLight.color.set(nextRimHex);
-    rimLight.intensity = nextIsDay ? 1.25 : 2.15;
+    rimLight.intensity = nextIsDay ? 1.35 : 1.9;
 
-    dotAccentLight.intensity = nextIsDay ? 2.2 : 5.4;
+    dotAccentLight.intensity = nextIsDay ? 2.4 : 4.8;
 
     if (leftSoftbox) {
-      leftSoftbox.color.set(nextIsDay ? '#F4EDFF' : '#D5B0FF');
-      leftSoftbox.intensity = nextIsDay ? 2.8 : 4.2;
+      leftSoftbox.color.set(nextIsDay ? '#FAF7F5' : '#E6D6E4');
+      leftSoftbox.intensity = nextIsDay ? 2.9 : 3.8;
     }
     if (rightSoftbox) {
-      rightSoftbox.intensity = nextIsDay ? 2.2 : 3.2;
+      rightSoftbox.intensity = nextIsDay ? 2.2 : 3.0;
     }
 
-    renderer.toneMappingExposure = nextIsDay ? 1.06 : 1.18;
+    renderer.toneMappingExposure = nextIsDay ? 1.02 : 1.16;
+  };
+
+  const tweenTheme = (nextTheme: DfTheme, alpha: number) => {
+    const a = THREE.MathUtils.clamp(alpha, 0, 1);
+    const nextIsDay = nextTheme === 'day';
+    tmpBg.set(getStudioBackdropHex(nextTheme));
+
+    if (scene.background instanceof THREE.Color) {
+      scene.background.lerp(tmpBg, a);
+    } else {
+      scene.background = tmpBg.clone();
+    }
+    if (scene.fog instanceof THREE.Fog) {
+      scene.fog.color.lerp(tmpBg, a);
+    }
+
+    tmpHemiSky.setHex(nextIsDay ? 0xffffff : 0xc8d4ff);
+    tmpHemiGround.setHex(nextIsDay ? 0xd4cdc0 : 0x090910);
+    hemisphereLight.color.lerp(tmpHemiSky, a);
+    hemisphereLight.groundColor.lerp(tmpHemiGround, a);
+    hemisphereLight.intensity = THREE.MathUtils.lerp(hemisphereLight.intensity, nextIsDay ? 1.05 : 0.48, a);
+
+    keyLight.intensity = THREE.MathUtils.lerp(keyLight.intensity, nextIsDay ? 2.45 : 2.1, a);
+    fillLight.intensity = THREE.MathUtils.lerp(fillLight.intensity, nextIsDay ? 1.1 : 0.85, a);
+
+    tmpRim.set(nextIsDay ? '#C8C5D0' : '#A9ADC4');
+    rimLight.color.lerp(tmpRim, a);
+    rimLight.intensity = THREE.MathUtils.lerp(rimLight.intensity, nextIsDay ? 1.35 : 1.9, a);
+
+    dotAccentLight.intensity = THREE.MathUtils.lerp(dotAccentLight.intensity, nextIsDay ? 2.4 : 4.8, a);
+
+    if (leftSoftbox) {
+      tmpSoftbox.set(nextIsDay ? '#FAF7F5' : '#E6D6E4');
+      leftSoftbox.color.lerp(tmpSoftbox, a);
+      leftSoftbox.intensity = THREE.MathUtils.lerp(leftSoftbox.intensity, nextIsDay ? 2.9 : 3.8, a);
+    }
+    if (rightSoftbox) {
+      rightSoftbox.intensity = THREE.MathUtils.lerp(rightSoftbox.intensity, nextIsDay ? 2.2 : 3.0, a);
+    }
+
+    renderer.toneMappingExposure = THREE.MathUtils.lerp(
+      renderer.toneMappingExposure,
+      nextIsDay ? 1.02 : 1.16,
+      a
+    );
   };
 
   const dispose = () => {
@@ -177,6 +229,7 @@ export function createDfStudioLighting(
     rightSoftbox,
     envTarget,
     updateTheme,
+    tweenTheme,
     dispose,
   };
 }

@@ -1,9 +1,9 @@
 import { ArrowUpRight } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../../hooks/useTheme';
 import { useLocalizedData } from '../../i18n/data.ar';
 import { useLanguage, useT } from '../../i18n/useLanguage';
-import { DfPattern } from '../brand/DfPattern';
 import { TridiMark } from '../brand/TridiMark';
 
 interface MegaMenuProps {
@@ -31,18 +31,21 @@ export function MegaMenu({ isOpen, onClose }: MegaMenuProps) {
     >
       <div
         data-lenis-prevent
-        className={`max-h-[calc(100dvh-110px)] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--border-strong)] bg-[var(--bg-page)] text-[var(--text-primary)] ${
+        className={`df-megamenu-panel max-h-[calc(100dvh-110px)] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] ${
           theme === 'night'
             ? 'shadow-[0_24px_56px_rgba(0,0,0,0.68)]'
-            : 'shadow-[0_20px_48px_rgba(1,1,2,0.14)]'
+            : 'shadow-[0_1px_2px_rgba(0,0,0,0.04),0_20px_48px_rgba(0,0,0,0.08)]'
         }`}
       >
         <div className="grid gap-8 px-6 py-7 lg:grid-cols-12 lg:px-8">
           {/* Core Practice */}
           {core && (
-            <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-e border-[var(--border-subtle)] pb-6 lg:pb-0 lg:pe-8 flex flex-col justify-between">
+            <div
+              style={{ '--mm-idx': 0 } as CSSProperties}
+              className="df-megamenu-item lg:col-span-4 border-b lg:border-b-0 lg:border-e border-[var(--border-subtle)] pb-6 lg:pb-0 lg:pe-8 flex flex-col justify-between"
+            >
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+                <p className="df-eyebrow">
                   {core.roleLabel}
                 </p>
                 <Link
@@ -69,14 +72,15 @@ export function MegaMenu({ isOpen, onClose }: MegaMenuProps) {
             </div>
           )}
 
-          {/* Four Action Practices — Clean hairline editorial grid */}
+          {/* Four Action Practices — Clean hairline editorial grid with subtle stagger */}
           <div className="lg:col-span-5 grid gap-x-6 gap-y-5 sm:grid-cols-2 content-start">
             {actions.map((practice, idx) => (
               <Link
                 key={practice.id}
                 to={localePath(practice.path)}
                 onClick={onClose}
-                className="group block border-t border-[var(--border-strong)] pt-3.5 transition-colors hover:border-[var(--link-accent)]"
+                style={{ '--mm-idx': idx + 1 } as CSSProperties}
+                className="df-megamenu-item group block border-t border-[var(--border-strong)] pt-3.5 transition-colors hover:border-[var(--link-accent)]"
               >
                 <div className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
                   <span className="tabular-nums">0{idx + 2} · {practice.roleLabel}</span>
@@ -96,14 +100,16 @@ export function MegaMenu({ isOpen, onClose }: MegaMenuProps) {
           </div>
 
           {/* DF. Studio Creative Arm — Structured Dark Anchor */}
-          <div className="lg:col-span-3 relative overflow-hidden df-mesh rounded-[var(--radius-lg)] border border-[var(--border-dark)] p-5 flex flex-col justify-between text-[var(--white)]">
-            <DfPattern tone="dark" opacity={0.055} />
+          <div
+            style={{ '--mm-idx': 5 } as CSSProperties}
+            className="df-megamenu-item lg:col-span-3 relative overflow-hidden df-mesh rounded-[var(--radius-md)] border border-[var(--border-dark)] p-6 flex flex-col justify-between text-[var(--white)]"
+          >
             <div className="relative z-10 space-y-2.5">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+                <p className="df-eyebrow df-eyebrow-dark">
                   {studioSummary.roleLabel}
                 </p>
-                <TridiMark size={22} tone="dark" className="opacity-80 shrink-0" />
+                <TridiMark size={20} tone="dark" className="opacity-75 shrink-0" />
               </div>
               <Link
                 to={localePath(studioSummary.path)}

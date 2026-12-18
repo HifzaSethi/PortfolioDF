@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { ConsentBanner } from '../components/consent/ConsentBanner';
 import { IntroProvider } from '../components/intro/IntroContext';
+import { IntroOverlay } from '../components/intro/IntroOverlay';
 import { ConsentProvider } from '../context/ConsentContext';
 import { ContentProvider } from '../context/ContentContext';
 import { ThemeProvider } from '../hooks/useTheme';
@@ -24,6 +25,7 @@ function AppShell() {
           <AppRoutes />
         </Layout>
       </div>
+      <IntroOverlay />
       <ConsentBanner />
     </>
   );

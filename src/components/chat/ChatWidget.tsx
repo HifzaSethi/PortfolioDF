@@ -219,12 +219,12 @@ export function ChatWidget() {
           aria-label={isExpanded ? t.chat.closeAssistantAria : t.chat.openAssistantAria}
           className={`${
             hideLauncher ? 'pointer-events-none' : 'pointer-events-auto cursor-pointer'
-          } relative z-10 inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border transition-[background-color,border-color,translate,opacity] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-4 ${
+          } relative z-10 inline-flex h-11 items-center justify-center gap-2 rounded-[12px] border transition-[background-color,border-color,translate,opacity] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-4 ${
             isExpanded ? 'w-11 px-0' : 'w-11 sm:w-auto sm:px-3.5'
           } ${
             isNight
-              ? 'border-[var(--border-dark-strong)] bg-[#0B0B10] text-[var(--white)] shadow-[0_8px_24px_rgba(0,0,0,0.48)] hover:border-[var(--purple)]'
-              : 'border-[var(--black)] bg-[var(--black)] text-[var(--white)] shadow-[0_8px_20px_rgba(1,1,2,0.16)] hover:border-[var(--blue)]'
+              ? 'border-[var(--border-dark-strong)] bg-[#14141B] text-[#F4F4F6] shadow-[0_8px_24px_rgba(0,0,0,0.48)] hover:border-[var(--pink)]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[var(--shadow-card)] hover:border-[var(--pink)]'
           }`}
         >
           {isExpanded ? (

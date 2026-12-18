@@ -84,17 +84,17 @@ export default function IntelligencePage() {
       <Section surface="tint">
         <Container className="space-y-8">
           <TextReveal className="max-w-3xl space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+            <p className="df-eyebrow">
               {isAr ? 'تسع قدرات في الذكاء التجاري' : 'Nine Intelligence Capabilities'}
             </p>
             <SectionHeading as="h2" size="h2">
               {isAr ? (
                 <>
-                  من الأرقام المجردة إلى الوضوح <AccentWord tone="purple">التجاري.</AccentWord>
+                  من الأرقام المجردة إلى الوضوح <AccentWord>التجاري.</AccentWord>
                 </>
               ) : (
                 <>
-                  From raw metrics to commercial <AccentWord tone="purple">clarity.</AccentWord>
+                  From raw metrics to commercial <AccentWord>clarity.</AccentWord>
                 </>
               )}
             </SectionHeading>
@@ -109,7 +109,7 @@ export default function IntelligencePage() {
                   className="border-t border-[var(--border-strong)] pt-5 space-y-3"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-page)] text-[var(--accent)]">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--pink)]">
                       <Icon aria-hidden="true" className="h-4.5 w-4.5" />
                     </span>
                     <span className="text-xs font-bold tabular-nums tracking-[0.14em] text-[var(--text-subtle)]">

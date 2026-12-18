@@ -16,7 +16,7 @@ export default function NotFoundPage() {
     <>
       <Section surface="dark-mesh" className="py-24 sm:py-32">
         <Container className="space-y-6 max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+          <p className="df-eyebrow df-eyebrow-dark">
             {t.notFound.eyebrow}
           </p>
           <SectionHeading as="h1" size="display" tone="dark">
@@ -30,18 +30,10 @@ export default function NotFoundPage() {
               <span>{t.nav.home}</span>
               <ArrowRight aria-hidden="true" className="h-4 w-4 df-btn-arrow rtl:rotate-180" />
             </LinkButton>
-            <LinkButton
-              to="/services"
-              variant="secondary"
-              className="!text-[var(--white)] !border-[var(--border-dark-strong)] hover:!border-[var(--link-accent)]"
-            >
+            <LinkButton to="/services" variant="secondary">
               <span>{t.nav.services}</span>
             </LinkButton>
-            <LinkButton
-              to="/contact"
-              variant="secondary"
-              className="!text-[var(--white)] !border-[var(--border-dark-strong)] hover:!border-[var(--link-accent)]"
-            >
+            <LinkButton to="/contact" variant="secondary">
               <span>{t.nav.contact}</span>
             </LinkButton>
           </div>

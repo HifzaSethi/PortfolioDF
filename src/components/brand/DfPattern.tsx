@@ -17,17 +17,21 @@ export function DfPattern({
 }: DfPatternProps) {
   const patternId = useId().replace(/:/g, '');
   const strokeColor =
-    tone === 'dark' ? 'rgba(244, 241, 234, 0.9)' : 'rgba(1, 1, 2, 0.75)';
+    tone === 'dark' ? 'rgba(244, 244, 246, 0.7)' : 'rgba(11, 11, 15, 0.55)';
   const accentStroke =
-    tone === 'dark' ? 'rgba(179, 79, 255, 0.9)' : 'rgba(125, 42, 232, 0.65)';
+    tone === 'dark' ? 'rgba(226, 51, 137, 0.65)' : 'rgba(196, 28, 111, 0.45)';
   const resolvedOpacity =
-    opacity ?? (tone === 'dark' ? 0.042 : 0.03);
+    Math.min(opacity ?? 0.02, 0.024);
 
   return (
     <svg
       aria-hidden="true"
       className={`pointer-events-none absolute inset-0 h-full w-full select-none ${className}`}
-      style={{ opacity: resolvedOpacity }}
+      style={{
+        opacity: resolvedOpacity,
+        WebkitMaskImage: 'radial-gradient(ellipse 70% 70% at 85% 20%, rgba(0,0,0,0.9) 0%, transparent 80%)',
+        maskImage: 'radial-gradient(ellipse 70% 70% at 85% 20%, rgba(0,0,0,0.9) 0%, transparent 80%)',
+      }}
     >
       <defs>
         <pattern

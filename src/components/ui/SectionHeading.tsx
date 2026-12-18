@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 
-interface SectionHeadingProps {
+interface SectionHeadingProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   as?: 'h1' | 'h2' | 'h3' | 'p';
   size?: 'display' | 'h1' | 'h2' | 'subheading';
   slanted?: boolean;
@@ -10,10 +10,10 @@ interface SectionHeadingProps {
 }
 
 const SIZE_CLASSES: Record<NonNullable<SectionHeadingProps['size']>, string> = {
-  display: 'text-[length:var(--text-display)] font-extrabold leading-[0.95] tracking-[-0.035em]',
-  h1: 'text-[length:var(--text-h1-sub)] font-bold leading-[1.02] tracking-[-0.03em]',
-  h2: 'text-[length:var(--text-h2)] font-bold leading-[1.08] tracking-[-0.025em]',
-  subheading: 'text-[length:var(--text-subheading)] font-semibold uppercase tracking-[0.12em] leading-[1.2]',
+  display: 'text-[length:var(--text-display)] font-extrabold leading-[0.98] tracking-[-0.03em]',
+  h1: 'text-[length:var(--text-h1-sub)] font-bold leading-[1.04] tracking-[-0.028em]',
+  h2: 'text-[length:var(--text-h2)] font-bold leading-[1.06] tracking-[-0.025em]',
+  subheading: 'df-eyebrow',
 };
 
 export function SectionHeading({
@@ -23,6 +23,7 @@ export function SectionHeading({
   tone = 'auto',
   className = '',
   children,
+  ...rest
 }: SectionHeadingProps) {
   const colorClass =
     tone === 'dark'
@@ -34,6 +35,7 @@ export function SectionHeading({
   return (
     <Tag
       data-df-heading={Tag === 'h1' || Tag === 'h2' ? 'true' : undefined}
+      {...rest}
       className={`${SIZE_CLASSES[size]} ${colorClass} ${
         slanted ? 'ltr:italic' : ''
       } ${className}`}

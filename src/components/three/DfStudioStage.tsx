@@ -1,30 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { HERO_STAGE_POSES, MOTION_CONFIG } from '../../config/motion';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useTheme, type DfTheme } from '../../hooks/useTheme';
 import { useLanguage } from '../../i18n/useLanguage';
 import { detectSoftwareGl } from '../brand/dfMark3D';
 import { Logo } from '../brand/Logo';
 import { TridiMark } from '../brand/TridiMark';
-import { applyThemeToMaterials, createDfStudioMaterials } from './dfMaterials';
+import {
+  applyThemeToMaterials,
+  computeClampedDpr,
+  createDfStudioMaterials,
+  tweenMaterialsTowardTheme,
+} from './dfMaterials';
 import { buildDfSculpture, type DfSculptureVariant } from './dfSculpture';
 import { createDfStudioLighting } from './dfStudioLighting';
 
 export interface DfStudioStageProps {
   variant?: DfSculptureVariant;
+  /** Optional interactive pose index (0..3 matching Data, Context, Intelligence, Action) */
+  poseIndex?: number | null;
   className?: string;
   label?: string;
 }
 
-function computeClampedDpr(isSoftwareGl: boolean, width: number): number {
-  if (isSoftwareGl) return 1;
-  const raw = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-  const cap = width < 768 ? 1.5 : 2;
-  return Math.min(raw, cap);
-}
-
 export function DfStudioStage({
   variant = 'emblem',
+  poseIndex = null,
   className = '',
   label,
 }: DfStudioStageProps) {
@@ -37,22 +39,28 @@ export function DfStudioStage({
 
   const themeRef = useRef<DfTheme>(theme);
   const reducedMotionRef = useRef<boolean>(reducedMotion);
-  const updateThemeRef = useRef<((next: DfTheme) => void) | null>(null);
+  const poseIndexRef = useRef<number | null>(poseIndex);
+  const snapThemeRef = useRef<((next: DfTheme) => void) | null>(null);
+  const targetThemeRef = useRef<DfTheme>(theme);
   const requestRenderRef = useRef<(() => void) | null>(null);
 
   const [fallbackActive, setFallbackActive] = useState(false);
 
   themeRef.current = theme;
+  targetThemeRef.current = theme;
   reducedMotionRef.current = reducedMotion;
+  poseIndexRef.current = poseIndex;
 
   useEffect(() => {
-    updateThemeRef.current?.(theme);
+    if (reducedMotion) {
+      snapThemeRef.current?.(theme);
+    }
     requestRenderRef.current?.();
-  }, [theme]);
+  }, [theme, reducedMotion]);
 
   useEffect(() => {
     requestRenderRef.current?.();
-  }, [reducedMotion]);
+  }, [poseIndex]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -121,7 +129,7 @@ export function DfStudioStage({
       renderer.compile(scene, camera);
     }
 
-    updateThemeRef.current = (nextTheme: DfTheme) => {
+    snapThemeRef.current = (nextTheme: DfTheme) => {
       lighting.updateTheme(nextTheme);
       applyThemeToMaterials(materials, nextTheme, isSoftwareGl);
     };
@@ -132,6 +140,8 @@ export function DfStudioStage({
     let inViewport = true;
     let renderBusy = false;
     let renderDirty = false;
+    let activeThemeApplied: DfTheme = themeRef.current;
+    let themeTweenRemaining = 0;
 
     const motionState = {
       pointerTargetX: 0,
@@ -140,8 +150,11 @@ export function DfStudioStage({
       pointerY: 0,
       scrollProgress: 0,
       scrollDamped: 0,
+      dotSnapProgress: 1,
+      dotSnapDamped: variant === 'dot-snap' ? 0 : 1,
       yaw: -0.24,
       pitch: 0.08,
+      roll: 0,
       velYaw: 0,
       velPitch: 0,
       dragging: false,
@@ -196,6 +209,9 @@ export function DfStudioStage({
           return;
         }
         renderDirty = false;
+        if (variant === 'dot-snap' && sculpture.dotMesh) {
+          sculpture.dotMesh.position.copy(sculpture.dotHomePosition);
+        }
         sculpture.emblemGroup.rotation.set(motionState.pitch, motionState.yaw, 0);
         camera.position.set(0, 0.16, baseZ);
         camera.lookAt(0, -0.08, 0);
@@ -264,6 +280,13 @@ export function DfStudioStage({
       const viewH = Math.max(1, window.innerHeight);
       const centered = 0.5 - (rect.top + rect.height * 0.5) / viewH;
       motionState.scrollProgress = THREE.MathUtils.clamp(centered, -1, 1);
+
+      if (variant === 'dot-snap') {
+        // Starts drifting as the card enters bottom of viewport (rect.top ~ 0.92vh)
+        // and snaps flush into the DF. foot block by center viewport (rect.top ~ 0.34vh)
+        const enterRatio = (viewH * 0.92 - rect.top) / Math.max(1, viewH * 0.58);
+        motionState.dotSnapProgress = THREE.MathUtils.clamp(enterRatio, 0, 1);
+      }
     };
     onScrollWindow();
 
@@ -351,7 +374,23 @@ export function DfStudioStage({
       motionState.lastFrameMs = now;
       motionState.elapsed += dt;
 
-      // Damped pointer & scroll parallax
+      // Smooth Day/Night material & lighting crossfade
+      if (activeThemeApplied !== targetThemeRef.current) {
+        activeThemeApplied = targetThemeRef.current;
+        themeTweenRemaining = MOTION_CONFIG.durations.themeTweenMs / 1000;
+      }
+      if (themeTweenRemaining > 0) {
+        themeTweenRemaining = Math.max(0, themeTweenRemaining - dt);
+        const themeAlpha = 1 - Math.exp(-8.5 * dt);
+        lighting.tweenTheme(targetThemeRef.current, themeAlpha);
+        tweenMaterialsTowardTheme(materials, targetThemeRef.current, isSoftwareGl, themeAlpha);
+        if (themeTweenRemaining === 0) {
+          lighting.updateTheme(targetThemeRef.current);
+          applyThemeToMaterials(materials, targetThemeRef.current, isSoftwareGl);
+        }
+      }
+
+      // Damped pointer (±12°) & scroll parallax
       motionState.pointerX = THREE.MathUtils.damp(
         motionState.pointerX,
         motionState.pointerTargetX,
@@ -371,7 +410,13 @@ export function DfStudioStage({
         dt
       );
 
-      // Drag inertia + soft return to natural showcase pose
+      const maxPtrRad = MOTION_CONFIG.three.maxPointerParallaxRad; // ±12° = 0.2094rad
+      const activePose =
+        poseIndexRef.current !== null && poseIndexRef.current >= 0
+          ? HERO_STAGE_POSES[poseIndexRef.current % HERO_STAGE_POSES.length]
+          : null;
+
+      // Drag inertia + soft return to natural showcase pose or hovered stage pose
       if (!motionState.dragging) {
         motionState.yaw += motionState.velYaw * dt;
         motionState.pitch = THREE.MathUtils.clamp(
@@ -385,21 +430,69 @@ export function DfStudioStage({
 
         const idleElapsed = now - motionState.lastInteractMs;
         if (motionState.lastInteractMs === 0 || idleElapsed > 1600) {
-          const idleYaw =
-            -0.24 + Math.sin(motionState.elapsed * 0.42) * 0.16 + motionState.pointerX * 0.14;
-          const idlePitch = 0.08 + motionState.pointerY * 0.07;
-          motionState.yaw = THREE.MathUtils.damp(motionState.yaw, idleYaw, 2.2, dt);
-          motionState.pitch = THREE.MathUtils.damp(motionState.pitch, idlePitch, 2.2, dt);
+          const baseYaw = activePose
+            ? activePose.yaw
+            : -0.24 + Math.sin(motionState.elapsed * 0.42) * 0.14;
+          const basePitch = activePose ? activePose.pitch : 0.08;
+          const baseRoll = activePose ? activePose.roll : 0;
+
+          const idleYaw = baseYaw + motionState.pointerX * maxPtrRad;
+          const idlePitch = basePitch + motionState.pointerY * (maxPtrRad * 0.55);
+
+          motionState.yaw = THREE.MathUtils.damp(motionState.yaw, idleYaw, activePose ? 4.8 : 2.4, dt);
+          motionState.pitch = THREE.MathUtils.damp(motionState.pitch, idlePitch, activePose ? 4.8 : 2.4, dt);
+          motionState.roll = THREE.MathUtils.damp(motionState.roll, baseRoll, 4.5, dt);
         }
       }
 
       // Subtle vertical breathing & orbital calibration node
       const breathY = Math.sin(motionState.elapsed * 1.15) * 0.045;
       sculpture.emblemGroup.position.y = (variant === 'prism-node' ? 0.14 : 0.24) + breathY;
-      sculpture.emblemGroup.rotation.set(motionState.pitch, motionState.yaw, 0);
+      sculpture.emblemGroup.rotation.set(motionState.pitch, motionState.yaw, motionState.roll);
 
-      sculpture.violetRingMesh.rotation.z = 0.14 + motionState.elapsed * 0.08;
-      sculpture.glassRingMesh.rotation.y = -0.14 + Math.sin(motionState.elapsed * 0.35) * 0.12;
+      // Scroll-driven "The Dot" snap into DF. mark
+      if (variant === 'dot-snap' && sculpture.dotMesh) {
+        motionState.dotSnapDamped = THREE.MathUtils.damp(
+          motionState.dotSnapDamped,
+          motionState.dotSnapProgress,
+          5.2,
+          dt
+        );
+        const loose = 1 - THREE.MathUtils.smoothstep(motionState.dotSnapDamped, 0.08, 0.88);
+        const driftX = (isRtl ? 1 : -1) * 1.65 * loose;
+        const driftY = 0.72 * loose + Math.sin(motionState.elapsed * 1.6) * 0.06 * loose;
+        const driftZ = 0.88 * loose;
+        sculpture.dotMesh.position.set(
+          sculpture.dotHomePosition.x + driftX,
+          sculpture.dotHomePosition.y + driftY,
+          sculpture.dotHomePosition.z + driftZ
+        );
+        sculpture.dotMesh.rotation.set(loose * 0.35, loose * -0.45, loose * 0.25);
+      }
+
+      const ringTarget = activePose ? activePose.ringTilt : 0.14;
+      sculpture.violetRingMesh.rotation.z =
+        ringTarget + motionState.elapsed * 0.08;
+      sculpture.glassRingMesh.rotation.y =
+        -0.14 + Math.sin(motionState.elapsed * 0.35) * 0.12 + (activePose ? activePose.yaw * 0.2 : 0);
+
+      // Subtle dot highlight boost when hovering Data/Context/Intelligence/Action
+      if (themeTweenRemaining === 0 && activePose) {
+        const baseDotIntensity =
+          targetThemeRef.current === 'day'
+            ? isSoftwareGl
+              ? 0.16
+              : 0.12
+            : isSoftwareGl
+              ? 0.34
+              : 0.28;
+        materials.markDotMaterial.emissiveIntensity = THREE.MathUtils.damp(
+          materials.markDotMaterial.emissiveIntensity,
+          baseDotIntensity + activePose.dotEmissiveBoost,
+          5.0,
+          dt
+        );
+      }
 
       const orbitAngle = motionState.elapsed * 0.55;
       const orbitRadius = variant === 'prism-node' ? 1.24 : 1.72;
@@ -410,11 +503,11 @@ export function DfStudioStage({
       );
       sculpture.blueNodeMesh.rotation.y = orbitAngle * 1.5;
 
-      // Subtle camera parallax tied to pointer and scroll (typography outside never moves)
+      // Subtle camera parallax tied to pointer and scroll
       const camAspect = camera.aspect || 1;
-      const distZ = baseZ * (camAspect < 1.15 ? 1.18 : 1.0);
-      camera.position.x = motionState.pointerX * 0.24;
-      camera.position.y = 0.16 + motionState.pointerY * 0.14 - motionState.scrollDamped * 0.26;
+      const distZ = baseZ * (camAspect < 0.85 ? 1.24 : camAspect < 1.15 ? 1.18 : 1.0);
+      camera.position.x = motionState.pointerX * 0.26;
+      camera.position.y = 0.16 + motionState.pointerY * 0.15 - motionState.scrollDamped * 0.26;
       camera.position.z = distZ;
       camera.lookAt(0, -0.08, 0);
 
@@ -469,14 +562,12 @@ export function DfStudioStage({
         mount.removeChild(domEl);
       }
       renderer.dispose();
-      updateThemeRef.current = null;
+      snapThemeRef.current = null;
       requestRenderRef.current = null;
     };
-  }, [variant]);
+  }, [variant, isRtl]);
 
-  const stageBgClass = theme === 'day' ? 'bg-[#EAE5DA]' : 'bg-[#010102]';
-  const hintColorClass =
-    theme === 'day' ? 'text-[rgba(1,1,2,0.56)]' : 'text-[rgba(244,241,234,0.56)]';
+  const stageBgClass = theme === 'day' ? 'bg-[#EAE7E0]' : 'bg-[#07070A]';
   const interactionHint =
     label ??
     (reducedMotion
@@ -503,6 +594,7 @@ export function DfStudioStage({
   return (
     <div
       ref={hostRef}
+      data-cursor="drag"
       className={`relative overflow-hidden select-none cursor-grab active:cursor-grabbing ${stageBgClass} ${className}`}
       aria-label={
         isRtl ? 'مجسم Digital Field ثلاثي الأبعاد التفاعلي' : 'Interactive 3D Digital Field sculpture'
@@ -511,7 +603,11 @@ export function DfStudioStage({
       <div ref={mountRef} className="absolute inset-0 h-full w-full" />
       <p
         aria-hidden="true"
-        className={`pointer-events-none absolute bottom-3 start-4 text-[11px] font-semibold uppercase tracking-[0.14em] ${hintColorClass}`}
+        className={`pointer-events-none absolute top-3.5 start-3.5 inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] backdrop-blur-md ${
+          theme === 'day'
+            ? 'border-[rgba(11,11,15,0.1)] bg-[rgba(255,255,255,0.72)] text-[rgba(11,11,15,0.68)]'
+            : 'border-[rgba(255,255,255,0.1)] bg-[rgba(14,14,19,0.72)] text-[rgba(244,244,246,0.72)]'
+        }`}
       >
         {interactionHint}
       </p>

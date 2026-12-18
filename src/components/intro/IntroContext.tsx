@@ -2,11 +2,12 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from 'react';
-import { markIntroSeen } from './introStorage';
+import { markIntroSeen, shouldPlayIntro } from './introStorage';
 
 export type IntroPhase = 'playing' | 'settling' | 'done';
 
@@ -14,7 +15,7 @@ interface IntroContextValue {
   phase: IntroPhase;
   /** True only while an intro transition timeline is actively running */
   isActive: boolean;
-  /** True on homepage initial visit when the convergence sequence was eligible to run */
+  /** True on homepage initial visit when the intro sequence is eligible to run */
   shouldPlayConvergence: boolean;
   introWebGLDisposed: boolean;
   contentRevealAllowed: boolean;
@@ -26,11 +27,13 @@ interface IntroContextValue {
 const IntroContext = createContext<IntroContextValue | null>(null);
 
 export function IntroProvider({ children }: { children: ReactNode }) {
-  const [shouldPlayConvergence] = useState<boolean>(false);
-  const [phase, setPhase] = useState<IntroPhase>('done');
+  const [shouldPlayConvergence] = useState<boolean>(() => shouldPlayIntro());
+  const [phase, setPhase] = useState<IntroPhase>(() =>
+    shouldPlayIntro() ? 'playing' : 'done'
+  );
 
   const markSettled = useCallback(() => {
-    setPhase('done');
+    setPhase('settling');
   }, []);
 
   const completeIntro = useCallback(() => {
@@ -38,14 +41,24 @@ export function IntroProvider({ children }: { children: ReactNode }) {
     setPhase('done');
   }, []);
 
+  // Hard safety ceiling (< 1.5s) so slow JS/timers never block content
+  useEffect(() => {
+    if (phase === 'done') return;
+    const safetyTimer = window.setTimeout(() => {
+      markIntroSeen();
+      setPhase('done');
+    }, 1500);
+    return () => window.clearTimeout(safetyTimer);
+  }, [phase]);
+
   const value = useMemo<IntroContextValue>(() => {
-    const isActive = phase !== 'done';
+    const isActive = phase === 'playing';
     return {
       phase,
       isActive,
       shouldPlayConvergence,
-      introWebGLDisposed: true,
-      contentRevealAllowed: true,
+      introWebGLDisposed: phase === 'done',
+      contentRevealAllowed: phase !== 'playing',
       setPhase,
       markSettled,
       completeIntro,

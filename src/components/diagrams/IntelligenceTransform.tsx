@@ -520,16 +520,16 @@ export function IntelligenceTransform({
         radGrad.addColorStop(
           0,
           darkBg
-            ? hexToRgba(purpleSoft, 0.54 * wIntel)
-            : hexToRgba(purple, 0.42 * wIntel)
+            ? hexToRgba('#EC56A0', 0.48 * wIntel)
+            : hexToRgba('#E23389', 0.36 * wIntel)
         );
         radGrad.addColorStop(
           0.55,
           darkBg
-            ? hexToRgba(blueHi, 0.28 * wIntel)
-            : hexToRgba(blue, 0.2 * wIntel)
+            ? hexToRgba('#F4F4F6', 0.14 * wIntel)
+            : hexToRgba('#0B0B0F', 0.10 * wIntel)
         );
-        radGrad.addColorStop(1, darkBg ? hexToRgba(blueHi, 0) : hexToRgba(blue, 0));
+        radGrad.addColorStop(1, darkBg ? hexToRgba('#E23389', 0) : hexToRgba('#E23389', 0));
         ctx.fillStyle = radGrad;
         ctx.beginPath();
         ctx.arc(dotCx, dotCy, haloR, 0, Math.PI * 2);
@@ -539,7 +539,7 @@ export function IntelligenceTransform({
         // Central slanted DF square dot
         ctx.save();
         ctx.globalAlpha = wIntel;
-        ctx.fillStyle = darkBg ? purpleSoft : purple;
+        ctx.fillStyle = '#E23389';
         const dotSize = lerp(10, 18, wIntel) * (1 - wAction * 0.12);
         drawSlantRectDirect(dotCx, dotCy, dotSize, dotSize);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -665,7 +665,7 @@ export function IntelligenceTransform({
             <div className="flex flex-wrap items-center gap-5">
               <span
                 aria-hidden="true"
-                className="h-7 w-7 bg-[var(--blue-hi)] ltr:-skew-x-12 rtl:skew-x-12"
+                className="h-7 w-7 bg-[var(--pink)] ltr:-skew-x-12 rtl:skew-x-12"
               />
               <div className="flex flex-wrap gap-2.5">
                 {t.diagrams.intelligenceCauseTags.map((tag) => (
@@ -684,18 +684,18 @@ export function IntelligenceTransform({
             <div className="flex flex-wrap items-center gap-6">
               <span
                 aria-hidden="true"
-                className="h-6 w-6 bg-[var(--blue-hi)] ltr:-skew-x-12 rtl:skew-x-12"
+                className="h-6 w-6 bg-[var(--pink)] ltr:-skew-x-12 rtl:skew-x-12"
               />
               <span
                 aria-hidden="true"
-                className="h-0.5 w-20 df-gradient-accent"
+                className="h-0.5 w-20 bg-[var(--pink)]"
               />
               <div className="flex items-end gap-1.5 h-16" aria-hidden="true">
                 {[24, 34, 44, 56, 64].map((h, idx) => (
                   <span
                     key={h}
                     className={`w-3 ${
-                      idx >= 3 ? 'bg-[var(--blue-hi)]' : idx >= 1 ? 'bg-[var(--gray)]' : 'bg-[var(--accent)]'
+                      idx >= 3 ? 'bg-[var(--pink)]' : 'bg-[var(--gray)]'
                     }`}
                     style={{
                       height: `${h}%`,
@@ -734,10 +734,10 @@ export function IntelligenceTransform({
                 key={stage.id}
                 type="button"
                 onClick={() => onSelectStage(idx)}
-                className={`min-h-[44px] md:min-h-[34px] px-3 md:px-2.5 py-2 md:py-1 text-[12px] font-bold uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
+                className={`min-h-[44px] md:min-h-[34px] rounded-[12px] px-3 md:px-2.5 py-2 md:py-1 text-[12px] font-bold uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
                   current
-                    ? 'border-transparent df-gradient-accent text-[var(--white)]'
-                    : 'border-[var(--border-dark-strong)] bg-[var(--black)]/85 text-[var(--white)]/85 hover:border-[var(--purple-soft)]'
+                    ? 'border-[var(--pink)] bg-[var(--pink)] text-[#07070A]'
+                    : 'border-[var(--border-dark-strong)] bg-[#14141B]/90 text-[#F4F4F6]/85 hover:border-[var(--pink)]'
                 }`}
               >
                 <span>{stage.label}</span>
@@ -750,7 +750,7 @@ export function IntelligenceTransform({
           <button
             type="button"
             onClick={onReplay}
-            className="md:pointer-events-auto min-h-[44px] md:min-h-[34px] px-3 md:px-2.5 py-2 md:py-1 text-[12px] font-bold uppercase tracking-[0.12em] border border-[var(--border-dark-strong)] bg-[var(--black)]/85 text-[var(--white)] hover:border-[var(--purple-soft)] cursor-pointer"
+            className="md:pointer-events-auto min-h-[44px] md:min-h-[34px] rounded-[12px] px-3 md:px-2.5 py-2 md:py-1 text-[12px] font-bold uppercase tracking-[0.12em] border border-[var(--border-dark-strong)] bg-[#14141B]/90 text-[#F4F4F6] hover:border-[var(--pink)] cursor-pointer"
           >
             <span>{t.diagrams.intelligenceReplay}</span>
           </button>
@@ -759,7 +759,7 @@ export function IntelligenceTransform({
 
       <div
         ref={hostRef}
-        className="relative df-glass-dark overflow-hidden h-[240px] sm:h-[260px] xl:h-[280px] border border-[var(--border-dark-strong)]"
+        className="relative df-glass-dark rounded-[20px] overflow-hidden h-[240px] sm:h-[260px] xl:h-[280px] border border-[var(--border-dark-strong)]"
       >
         <canvas
           ref={canvasRef}

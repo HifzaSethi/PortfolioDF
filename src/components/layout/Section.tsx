@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { useTheme } from '../../hooks/useTheme';
 import { useInView } from '../../hooks/useInView';
 
@@ -9,7 +9,7 @@ export type SectionSurface =
   | 'near-black'
   | 'hero-adaptive';
 
-interface SectionProps {
+interface SectionProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   id?: string;
   surface?: SectionSurface;
   compact?: boolean;
@@ -26,15 +26,19 @@ const SURFACE_CLASSES: Record<Exclude<SectionSurface, 'hero-adaptive'>, string> 
   'near-black': 'df-surface-near-black text-[var(--white)]',
 };
 
-export function Section({
-  id,
-  surface = 'page',
-  compact = false,
-  reveal = false,
-  backdrop,
-  className = '',
-  children,
-}: SectionProps) {
+export const Section = forwardRef<HTMLElement, SectionProps>(function Section(
+  {
+    id,
+    surface = 'page',
+    compact = false,
+    reveal = false,
+    backdrop,
+    className = '',
+    children,
+    ...rest
+  },
+  forwardedRef
+) {
   const { ref: revealRef, isInView } = useInView<HTMLElement>({ threshold: 0.08, once: true });
   const { theme } = useTheme();
 
@@ -47,11 +51,23 @@ export function Section({
         : 'df-surface-hero-day text-[var(--text-primary)]'
       : SURFACE_CLASSES[surface];
 
+  const setRefs = (node: HTMLElement | null) => {
+    if (revealVariant) {
+      revealRef.current = node;
+    }
+    if (typeof forwardedRef === 'function') {
+      forwardedRef(node);
+    } else if (forwardedRef) {
+      forwardedRef.current = node;
+    }
+  };
+
   return (
     <section
       id={id}
-      ref={revealVariant ? revealRef : undefined}
+      ref={setRefs}
       data-reveal={revealVariant}
+      {...rest}
       className={`relative overflow-x-clip ${surfaceClass} ${
         compact ? 'py-[var(--section-py-compact)]' : 'py-[var(--section-py)]'
       } ${revealVariant ? `df-reveal ${isInView ? 'is-visible' : ''}` : ''} ${className}`}
@@ -60,7 +76,7 @@ export function Section({
       <div className="relative z-20 w-full">{children}</div>
     </section>
   );
-}
+});
 
 export function TextReveal({
   className = '',

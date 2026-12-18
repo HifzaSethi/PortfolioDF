@@ -9,7 +9,7 @@ export function ScrollProgressBar() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (reducedMotion) {
+    if (reducedMotion || pathname.startsWith('/admin')) {
       setVisible(false);
       return;
     }
@@ -26,14 +26,7 @@ export function ScrollProgressBar() {
         barRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
       }
 
-      if (pathname === '/') {
-        const hero = document.getElementById('home-hero');
-        const heroBottom = hero ? hero.getBoundingClientRect().bottom : 0;
-        const pastHero = window.scrollY > 120 && heroBottom < window.innerHeight * 0.45;
-        setVisible(pastHero);
-      } else {
-        setVisible(window.scrollY > 24);
-      }
+      setVisible(window.scrollY > 12);
     };
 
     const scheduleUpdate = () => {
@@ -52,12 +45,12 @@ export function ScrollProgressBar() {
     };
   }, [pathname, reducedMotion]);
 
-  if (reducedMotion) return null;
+  if (reducedMotion || pathname.startsWith('/admin')) return null;
 
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-x-0 top-0 z-[var(--z-skip)] h-[3px] transition-opacity duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+      className={`pointer-events-none fixed inset-x-0 top-0 z-[var(--z-skip)] h-[2px] transition-opacity duration-[var(--dur-base)] ease-[var(--ease-out)] ${
         visible ? 'opacity-100' : 'opacity-0'
       }`}
     >

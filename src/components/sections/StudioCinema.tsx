@@ -178,7 +178,7 @@ export function StudioCinema() {
       className="space-y-4 [perspective:1400px] focus-visible:outline-2 focus-visible:outline-[var(--focus-color)] focus-visible:outline-offset-4"
     >
       <div
-        className="relative overflow-hidden rounded-[12px] border border-[var(--border-dark-strong)] bg-[var(--black)] transition-[transform,border-color,box-shadow] duration-[var(--dur-slow)] ease-[var(--ease-out)] hover:border-[var(--purple)]/70 hover:shadow-[var(--shadow-lift)]"
+        className="relative overflow-hidden rounded-[20px] border border-[var(--border-dark-strong)] bg-[var(--black)] transition-[transform,border-color,box-shadow] duration-[var(--dur-slow)] ease-[var(--ease-out)] hover:border-[var(--pink)]/65 hover:shadow-[var(--shadow-lift)]"
         aria-live="off"
       >
         <div className="relative overflow-hidden aspect-video lg:aspect-[21/9]">
@@ -249,7 +249,7 @@ export function StudioCinema() {
 
         <div className="relative sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-0 z-30 border-t border-[var(--border-dark)] sm:border-t-0 bg-[var(--black)] sm:bg-transparent sm:bg-gradient-to-t sm:from-[#010102]/95 sm:via-[#010102]/70 sm:to-transparent p-4 sm:p-8 sm:pt-16 text-[var(--white)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--eyebrow-accent)] tabular-nums">
+            <p className="df-eyebrow df-eyebrow-dark tabular-nums">
               {activeDiscipline.title}
             </p>
             <p className="hidden sm:block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--white)]/65 tabular-nums">
@@ -312,7 +312,7 @@ export function StudioCinema() {
             onClick={() => setUserPaused((p) => !p)}
             aria-pressed={userPaused}
             aria-label={userPaused ? t.diagrams.studioPlayReel : t.diagrams.studioPauseReel}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-primary)] df-interactive hover:border-[var(--link-accent)] cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-[12px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-primary)] df-interactive hover:border-[var(--pink)] cursor-pointer"
           >
             {userPaused ? (
               <>
@@ -331,7 +331,7 @@ export function StudioCinema() {
             type="button"
             onClick={() => goToIndex(activeIndex - 1)}
             aria-label={t.diagrams.studioPrevScene}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] df-interactive hover:border-[var(--link-accent)] cursor-pointer"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[12px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] df-interactive hover:border-[var(--pink)] cursor-pointer"
           >
             <ChevronLeft aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
           </button>
@@ -340,7 +340,7 @@ export function StudioCinema() {
             type="button"
             onClick={() => goToIndex(activeIndex + 1)}
             aria-label={t.diagrams.studioNextScene}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] df-interactive hover:border-[var(--link-accent)] cursor-pointer"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[12px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] df-interactive hover:border-[var(--pink)] cursor-pointer"
           >
             <ChevronRight aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
           </button>

@@ -99,7 +99,7 @@ export default function HospitalityPage() {
       <Section surface="dark-mesh">
         <Container className="space-y-8">
           <div className="max-w-3xl space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+            <p className="df-eyebrow df-eyebrow-dark">
               {isAr ? 'منظومة الضيافة (14 نقطة اتصال)' : 'The Hospitality Ecosystem (14 Touchpoints)'}
             </p>
             <SectionHeading as="h2" size="h2" tone="dark">
@@ -124,6 +124,7 @@ export default function HospitalityPage() {
 
           <div
             role="tablist"
+            data-gsap="stagger"
             aria-label={isAr ? 'أبعاد أداء الضيافة' : 'Hospitality performance dimensions'}
             className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
           >
@@ -134,13 +135,14 @@ export default function HospitalityPage() {
                   key={dim.id}
                   role="tab"
                   type="button"
+                  data-gsap-item=""
                   aria-selected={selected}
                   data-spotlight=""
                   onClick={() => setActiveDimensionId(dim.id)}
-                  className={`rounded-[11px] p-4 sm:p-5 text-start border min-h-[76px] df-interactive cursor-pointer ${
+                  className={`rounded-[12px] p-4 sm:p-5 text-start border min-h-[76px] df-interactive cursor-pointer ${
                     selected
-                      ? 'bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] border-[var(--link-accent)]'
-                      : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-strong)] hover:border-[var(--link-accent)]'
+                      ? 'bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] border-[var(--pink)]'
+                      : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:border-[var(--pink)]'
                   }`}
                 >
                   <span className="text-xs font-extrabold tracking-[0.14em] uppercase">
@@ -154,7 +156,7 @@ export default function HospitalityPage() {
           <div
             role="tabpanel"
             aria-live="polite"
-            className="df-card-surface df-ambient df-panel-hairline p-4 sm:p-8 grid gap-6 lg:grid-cols-12 lg:items-center"
+            className="df-card-surface df-panel-hairline rounded-[20px] p-6 sm:p-8 grid gap-6 lg:grid-cols-12 lg:items-center"
           >
             <div className="lg:col-span-5 space-y-2">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
@@ -188,11 +190,11 @@ export default function HospitalityPage() {
             </SectionHeading>
           </div>
 
-          <div className="df-card-surface df-ambient df-panel-hairline p-4 sm:p-10 space-y-6">
+          <div className="df-card-surface df-panel-hairline rounded-[28px] p-6 sm:p-10 space-y-6">
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               {hospitalityCopy.equationParts.map((part, idx) => (
                 <div key={part} className="flex items-center gap-2 sm:gap-3">
-                  <span className="rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+                  <span className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-bold text-[var(--text-primary)]">
                     {part}
                   </span>
                   {idx < hospitalityCopy.equationParts.length - 1 ? (
@@ -202,7 +204,7 @@ export default function HospitalityPage() {
                   )}
                 </div>
               ))}
-              <span className="rounded-[10px] bg-[var(--pink)] px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-[0.08em] text-[var(--black)]">
+              <span className="rounded-[12px] bg-[var(--pink)] px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-[0.08em] text-[#07070A]">
                 {hospitalityCopy.equationResult}
               </span>
             </div>
@@ -218,7 +220,7 @@ export default function HospitalityPage() {
         <Container className="space-y-14">
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5 space-y-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+              <p className="df-eyebrow">
                 {isAr ? 'النتائج التجارية' : 'Commercial Outcomes'}
               </p>
               <SectionHeading as="h2" size="h2">
@@ -232,8 +234,8 @@ export default function HospitalityPage() {
                   </>
                 )}
               </SectionHeading>
-              <div className="df-mesh rounded-[14px] border border-[var(--border-dark)] p-6 space-y-3">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--eyebrow-accent)]">
+              <div className="df-mesh rounded-[20px] border border-[var(--border-dark)] p-6 space-y-3">
+                <p className="df-eyebrow df-eyebrow-dark">
                   {isAr ? 'المؤشرات الأساسية KPIs' : 'Core KPIs'}
                 </p>
                 <p className="text-sm leading-relaxed text-[var(--on-dark-muted)]">
@@ -275,11 +277,12 @@ export default function HospitalityPage() {
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
                   {isAr ? 'ممارسات مترابطة لقطاع الضيافة' : 'Connected Practices for Hospitality'}
                 </p>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div data-gsap="stagger" className="grid gap-3 sm:grid-cols-2">
                   {connectedLinks.map((link) => (
                     <Link
                       key={link.path}
                       to={localePath(link.path)}
+                      data-gsap-item=""
                       data-spotlight=""
                       className="flex min-h-[48px] items-center justify-between gap-3 df-card-surface df-interactive px-4 py-3 text-sm font-bold text-[var(--text-primary)] hover:border-[var(--link-accent)] hover:text-[var(--link-accent)]"
                     >

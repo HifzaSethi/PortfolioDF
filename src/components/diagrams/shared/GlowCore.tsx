@@ -14,7 +14,7 @@ const RING_POINTS = '-12,-15 18,-15 12,15 -18,15';
 function hexToRgba(hex: string, alpha: number): string {
   const clean = hex.replace('#', '').trim();
   const parsed = Number.parseInt(clean, 16);
-  if (Number.isNaN(parsed)) return `rgba(179, 79, 255, ${alpha})`;
+  if (Number.isNaN(parsed)) return `rgba(226, 51, 137, ${alpha})`;
   return `rgba(${(parsed >> 16) & 255}, ${(parsed >> 8) & 255}, ${parsed & 255}, ${alpha})`;
 }
 
@@ -28,17 +28,15 @@ export function GlowCore({
   const showRings = isAligned && !reducedMotion && isRunning;
   const isNight = theme === 'night';
 
-  const purple = getCssToken('--purple', '#B34FFF');
-  const purpleSoft = getCssToken('--purple-soft', '#B34FFF');
-  const blue = getCssToken('--blue', '#0057FF');
-  const blueHi = getCssToken('--blue-hi', '#1A73FF');
+  const pink = getCssToken('--pink', '#E23389');
+  const pinkHi = getCssToken('--pink-hi', '#EC56A0');
   const gray = getCssToken('--gray', '#C1C1C1');
-  const black = getCssToken('--black', '#010102');
-  const white = getCssToken('--white', '#F4F1EA');
+  const black = getCssToken('--ink', '#0B0B0F');
+  const white = getCssToken('--white', '#F4F4F6');
 
-  const coreFill = isNight ? purpleSoft : purple;
-  const ringPrimary = isNight ? purpleSoft : purple;
-  const ringSecondary = isNight ? blueHi : blue;
+  const coreFill = isNight ? pinkHi : pink;
+  const ringPrimary = isNight ? pinkHi : pink;
+  const ringSecondary = isNight ? hexToRgba(white, 0.42) : hexToRgba(black, 0.28);
 
   return (
     <g>
@@ -46,8 +44,8 @@ export function GlowCore({
         <circle
           cx={0}
           cy={0}
-          r={isNight ? 30 : 24}
-          fill={isNight ? hexToRgba(purpleSoft, 0.2) : hexToRgba(purple, 0.14)}
+          r={isNight ? 28 : 22}
+          fill={isNight ? hexToRgba(pinkHi, 0.18) : hexToRgba(pink, 0.12)}
           style={{ transition: 'opacity 420ms ease' }}
         />
       )}

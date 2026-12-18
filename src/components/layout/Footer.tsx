@@ -5,7 +5,6 @@ import { useConsent } from '../../context/ConsentContext';
 import { useContent } from '../../context/ContentContext';
 import { useLocalizedData } from '../../i18n/data.ar';
 import { useLanguage, useT } from '../../i18n/useLanguage';
-import { DfPattern } from '../brand/DfPattern';
 import { Logo } from '../brand/Logo';
 import { TridiMark } from '../brand/TridiMark';
 import { Container } from './Container';
@@ -53,8 +52,7 @@ export function Footer() {
   const { phone, socialLinks } = content.siteSettings.contact;
 
   return (
-    <footer className="relative overflow-hidden df-surface-dark-section border-t border-[var(--border-dark)] text-[var(--white)] py-12 sm:py-20">
-      <DfPattern tone="dark" opacity={0.036} />
+    <footer className="relative overflow-hidden df-surface-dark-section border-t border-[var(--border-dark)] text-[var(--white)] py-14 sm:py-24">
       <Container className="relative z-20">
         <div className="grid gap-8 sm:gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4 space-y-6">
@@ -66,7 +64,9 @@ export function Footer() {
               >
                 <Logo variant="lockup-standard" theme="dark" size="lg" />
               </Link>
-              <TridiMark size={40} tone="dark" className="opacity-80 shrink-0" />
+              <span data-gsap="parallax" className="inline-flex">
+                <TridiMark size={40} tone="dark" className="opacity-80 shrink-0" />
+              </span>
             </div>
 
             <p className="max-w-sm text-sm leading-relaxed text-[var(--on-dark-muted)]">

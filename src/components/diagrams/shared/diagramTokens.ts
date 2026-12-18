@@ -31,7 +31,7 @@ function hexToRgba(hex: string, alpha: number): string {
           .join('')
       : clean;
   const parsed = Number.parseInt(full, 16);
-  if (Number.isNaN(parsed)) return `rgba(179, 79, 255, ${alpha})`;
+  if (Number.isNaN(parsed)) return `rgba(226, 51, 137, ${alpha})`;
   const r = (parsed >> 16) & 255;
   const g = (parsed >> 8) & 255;
   const b = parsed & 255;
@@ -39,51 +39,49 @@ function hexToRgba(hex: string, alpha: number): string {
 }
 
 export function getGroupPalette(group: SignalGroup, theme: DfTheme): GroupPalette {
-  const black = getCssToken('--black', '#010102');
-  const white = getCssToken('--white', '#F4F1EA');
+  const black = getCssToken('--ink', '#0B0B0F');
+  const white = getCssToken('--white', '#F4F4F6');
   const gray = getCssToken('--gray', '#C1C1C1');
-  const blue = getCssToken('--blue', '#0057FF');
-  const blueHi = getCssToken('--blue-hi', '#1A73FF');
-  const purple = getCssToken('--purple', '#B34FFF');
-  const purpleSoft = getCssToken('--purple-soft', '#B34FFF');
+  const pink = getCssToken('--pink', '#E23389');
+  const pinkHi = getCssToken('--pink-hi', '#EC56A0');
 
   if (theme === 'day') {
     const dayPalettes: Record<SignalGroup, GroupPalette> = {
       obsidian: {
         fill: black,
-        stroke: hexToRgba(black, 0.68),
+        stroke: hexToRgba(black, 0.56),
         topEdge: hexToRgba('#FFFFFF', 0.72),
-        glow: hexToRgba(black, 0.12),
-        chipBorder: hexToRgba(black, 0.38),
-        chipBg: hexToRgba(white, 0.96),
+        glow: hexToRgba(black, 0.08),
+        chipBorder: hexToRgba(black, 0.24),
+        chipBg: hexToRgba('#FFFFFF', 0.96),
         chipText: black,
       },
       cobalt: {
-        fill: blue,
-        stroke: hexToRgba(blue, 0.68),
+        fill: pink,
+        stroke: hexToRgba(pink, 0.65),
         topEdge: hexToRgba('#FFFFFF', 0.78),
-        glow: hexToRgba(blue, 0.16),
-        chipBorder: hexToRgba(blue, 0.48),
-        chipBg: hexToRgba(white, 0.96),
+        glow: hexToRgba(pink, 0.14),
+        chipBorder: hexToRgba(pink, 0.42),
+        chipBg: hexToRgba('#FFFFFF', 0.96),
         chipText: black,
       },
       silver: {
-        fill: purple,
-        stroke: hexToRgba(purple, 0.68),
-        topEdge: hexToRgba('#FFFFFF', 0.76),
-        glow: hexToRgba(purple, 0.16),
-        chipBorder: hexToRgba(purple, 0.48),
-        chipBg: hexToRgba(white, 0.96),
+        fill: '#4B4E5C',
+        stroke: hexToRgba(black, 0.36),
+        topEdge: hexToRgba('#FFFFFF', 0.72),
+        glow: hexToRgba(black, 0.08),
+        chipBorder: hexToRgba(black, 0.22),
+        chipBg: hexToRgba('#FFFFFF', 0.96),
         chipText: black,
       },
       neutral: {
-        fill: hexToRgba(black, 0.28),
-        stroke: hexToRgba(black, 0.22),
+        fill: hexToRgba(black, 0.26),
+        stroke: hexToRgba(black, 0.18),
         topEdge: hexToRgba('#FFFFFF', 0.44),
-        glow: hexToRgba(black, 0.06),
-        chipBorder: hexToRgba(black, 0.2),
-        chipBg: hexToRgba(white, 0.94),
-        chipText: hexToRgba(black, 0.8),
+        glow: hexToRgba(black, 0.05),
+        chipBorder: hexToRgba(black, 0.16),
+        chipBg: hexToRgba('#FFFFFF', 0.94),
+        chipText: hexToRgba(black, 0.78),
       },
     };
     return dayPalettes[group];
@@ -92,39 +90,39 @@ export function getGroupPalette(group: SignalGroup, theme: DfTheme): GroupPalett
   const nightPalettes: Record<SignalGroup, GroupPalette> = {
     obsidian: {
       fill: white,
-      stroke: hexToRgba(purpleSoft, 0.72),
+      stroke: hexToRgba(white, 0.48),
       topEdge: hexToRgba(white, 0.92),
-      glow: hexToRgba(purpleSoft, 0.24),
-      chipBorder: hexToRgba(purpleSoft, 0.52),
-      chipBg: hexToRgba(black, 0.92),
+      glow: hexToRgba(pink, 0.18),
+      chipBorder: hexToRgba(white, 0.24),
+      chipBg: hexToRgba('#14141B', 0.92),
       chipText: white,
     },
     cobalt: {
-      fill: blueHi,
-      stroke: hexToRgba(blueHi, 0.74),
+      fill: pink,
+      stroke: hexToRgba(pinkHi, 0.72),
       topEdge: hexToRgba(white, 0.85),
-      glow: hexToRgba(blue, 0.26),
-      chipBorder: hexToRgba(blueHi, 0.56),
-      chipBg: hexToRgba(black, 0.92),
+      glow: hexToRgba(pink, 0.24),
+      chipBorder: hexToRgba(pinkHi, 0.52),
+      chipBg: hexToRgba('#14141B', 0.92),
       chipText: white,
     },
     silver: {
-      fill: purpleSoft,
-      stroke: hexToRgba(purpleSoft, 0.72),
-      topEdge: hexToRgba(white, 0.82),
-      glow: hexToRgba(purple, 0.24),
-      chipBorder: hexToRgba(purpleSoft, 0.56),
-      chipBg: hexToRgba(black, 0.92),
+      fill: gray,
+      stroke: hexToRgba(white, 0.38),
+      topEdge: hexToRgba(white, 0.78),
+      glow: hexToRgba(white, 0.12),
+      chipBorder: hexToRgba(white, 0.22),
+      chipBg: hexToRgba('#14141B', 0.92),
       chipText: white,
     },
     neutral: {
-      fill: hexToRgba(gray, 0.28),
-      stroke: hexToRgba(white, 0.26),
-      topEdge: hexToRgba(white, 0.38),
-      glow: hexToRgba(purple, 0.14),
-      chipBorder: hexToRgba(white, 0.24),
-      chipBg: hexToRgba(black, 0.88),
-      chipText: hexToRgba(white, 0.84),
+      fill: hexToRgba(gray, 0.26),
+      stroke: hexToRgba(white, 0.22),
+      topEdge: hexToRgba(white, 0.35),
+      glow: hexToRgba(pink, 0.10),
+      chipBorder: hexToRgba(white, 0.18),
+      chipBg: hexToRgba('#14141B', 0.88),
+      chipText: hexToRgba(white, 0.82),
     },
   };
 

@@ -2,6 +2,7 @@ import type Lenis from 'lenis';
 
 let activeLenis: Lenis | null = null;
 let scrollTriggerRef: typeof import('gsap/ScrollTrigger').ScrollTrigger | null = null;
+const velocityListeners = new Set<(velocity: number) => void>();
 
 export function getActiveLenis(): Lenis | null {
   return activeLenis;
@@ -9,6 +10,19 @@ export function getActiveLenis(): Lenis | null {
 
 export function refreshScrollTriggers(): void {
   scrollTriggerRef?.refresh();
+}
+
+export function subscribeScrollVelocity(cb: (velocity: number) => void): () => void {
+  velocityListeners.add(cb);
+  return () => {
+    velocityListeners.delete(cb);
+  };
+}
+
+function emitScrollVelocity(velocity: number): void {
+  for (const listener of velocityListeners) {
+    listener(velocity);
+  }
 }
 
 export function scrollLenisTo(target: number | HTMLElement, immediate = false): void {
@@ -30,19 +44,34 @@ export interface SmoothScrollControllerOptions {
 
 /**
  * Lazily mounts Lenis synchronized with GSAP's ticker and ScrollTrigger.update AFTER first paint.
+ * Refreshes ScrollTrigger once web fonts settle so SplitText/pins measure cleanly.
  * Automatically disabled on touch/coarse devices, reduced-motion preferences, /admin,
- * and during IntroGate overlays so native UX never feels intercepted.
+ * and during Intro overlays.
  */
 export function mountSmoothScroll(options: SmoothScrollControllerOptions): () => void {
-  if (options.disabled || typeof window === 'undefined') {
+  if (typeof window === 'undefined') {
     return () => {};
   }
 
-  if (
+  // Always allow native velocity fallback even when Lenis isn't active (mobile / reduced-motion off)
+  const isTouchOrReduced =
+    options.disabled ||
     window.matchMedia('(pointer: coarse)').matches ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    return () => {};
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (isTouchOrReduced) {
+    let lastY = window.scrollY;
+    let lastMs = performance.now();
+    const onNativeScroll = () => {
+      const now = performance.now();
+      const dt = Math.max(8, now - lastMs);
+      const dy = window.scrollY - lastY;
+      lastY = window.scrollY;
+      lastMs = now;
+      emitScrollVelocity((dy / dt) * 16.67);
+    };
+    window.addEventListener('scroll', onNativeScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onNativeScroll);
   }
 
   let disposed = false;
@@ -75,8 +104,11 @@ export function mountSmoothScroll(options: SmoothScrollControllerOptions): () =>
       activeLenis = lenis;
       document.documentElement.classList.add('lenis', 'lenis-smooth');
 
-      const onScroll = () => {
+      const onScroll = (e: { velocity?: number }) => {
         ScrollTrigger.update();
+        if (typeof e?.velocity === 'number') {
+          emitScrollVelocity(e.velocity);
+        }
       };
       lenis.on('scroll', onScroll);
 
@@ -85,6 +117,12 @@ export function mountSmoothScroll(options: SmoothScrollControllerOptions): () =>
       };
       gsap.ticker.add(onTick);
       gsap.ticker.lagSmoothing(0);
+
+      if (document.fonts?.ready) {
+        void document.fonts.ready.then(() => {
+          if (!disposed) ScrollTrigger.refresh();
+        });
+      }
 
       teardown = () => {
         gsap.ticker.remove(onTick);

@@ -115,7 +115,7 @@ export default function StudioPage() {
 
             <WorksCarousel items={portfolioItems} disciplineLabelMap={disciplineLabelMap} />
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div data-gsap="stagger" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {portfolioItems.map((item) => {
                 const imgUrl = getPortfolioImageUrl(item.imagePath);
                 const disciplineName =
@@ -124,18 +124,21 @@ export default function StudioPage() {
                 return (
                   <article
                     key={item.id}
+                    data-gsap-item=""
                     className="df-card-surface df-ambient flex flex-col overflow-hidden"
                   >
                     {imgUrl && (
-                      <ProjectPlate className="aspect-[4/3] w-full">
-                        <img
-                          src={imgUrl}
-                          alt={item.client ? `${item.title} — ${item.client}` : item.title}
-                          loading="lazy"
-                          decoding="async"
-                          className="df-project-plate-img h-full w-full object-cover"
-                        />
-                      </ProjectPlate>
+                      <div data-gsap="clip" className="overflow-hidden">
+                        <ProjectPlate className="aspect-[4/3] w-full">
+                          <img
+                            src={imgUrl}
+                            alt={item.client ? `${item.title} — ${item.client}` : item.title}
+                            loading="lazy"
+                            decoding="async"
+                            className="df-project-plate-img h-full w-full object-cover"
+                          />
+                        </ProjectPlate>
+                      </div>
                     )}
 
                     <div className="flex flex-1 flex-col justify-between gap-4 p-5">
@@ -229,7 +232,7 @@ export default function StudioPage() {
                   className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-start border-b border-[var(--border-subtle)] pb-8 sm:pb-12 last:border-b-0 last:pb-0"
                 >
                   {effectiveSrc && (
-                    <div className="lg:col-span-5">
+                    <div data-gsap="clip" className="lg:col-span-5 overflow-hidden rounded-[var(--radius-panel)]">
                       <ProjectPlate className="aspect-[4/3] w-full">
                         <img
                           src={effectiveSrc}
@@ -244,7 +247,7 @@ export default function StudioPage() {
                     </div>
                   )}
 
-                  <div className={`${effectiveSrc ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-5`}>
+                  <div data-gsap="body" className={`${effectiveSrc ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-5`}>
                     <div className="space-y-2">
                       <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
                         {discipline.title}

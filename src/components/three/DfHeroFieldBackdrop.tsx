@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { BRAND_DOT, IDENTITY_PALETTE } from '../../config/brand';
+import { BRAND_DOT } from '../../config/brand';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useTheme, type DfTheme } from '../../hooks/useTheme';
 import { useLanguage } from '../../i18n/useLanguage';
@@ -31,94 +31,39 @@ interface BlobSpec {
 
 const BLOB_SPECS: BlobSpec[] = [
   {
-    // Upper-left outer studio corner (tri-lobed cluster echoing Quicksilver top-left)
+    // Restraint accent piece tucked cleanly at upper-outer corner
     id: 'tri-ul',
-    basePos: [-4.45, 2.25, 0.75],
-    scale: 0.42,
-    rotSpeed: [0.16, 0.22, -0.1],
+    basePos: [-5.15, 2.38, 0.65],
+    scale: 0.34,
+    rotSpeed: [0.12, 0.16, -0.08],
     initialRot: [0.4, -0.5, 0.35],
-    floatAmp: [0.09, 0.14, 0.06],
-    floatFreq: 0.48,
+    floatAmp: [0.06, 0.09, 0.05],
+    floatFreq: 0.42,
     phase: 0.2,
-    parallaxFactor: 0.42,
+    parallaxFactor: 0.34,
     smoothK: 0.46,
     lobes: [
       { cx: 0.0, cy: 0.0, cz: 0.0, r: 0.44 },
       { cx: -0.34, cy: 0.28, cz: 0.08, r: 0.34 },
-      { cx: 0.38, cy: -0.18, cz: -0.06, r: 0.32 },
-      { cx: 0.05, cy: 0.42, cz: -0.12, r: 0.24 },
+      { cx: 0.36, cy: -0.18, cz: -0.06, r: 0.31 },
     ],
   },
   {
-    // Upper-right outer studio flank (bent bi-lobe echoing top-right droplet)
-    id: 'bi-ur',
-    basePos: [4.62, 2.15, 0.45],
-    scale: 0.46,
-    rotSpeed: [-0.14, 0.2, 0.12],
-    initialRot: [-0.25, 0.7, -0.45],
-    floatAmp: [0.1, 0.15, 0.08],
-    floatFreq: 0.42,
-    phase: 1.5,
-    parallaxFactor: 0.38,
-    smoothK: 0.5,
-    lobes: [
-      { cx: 0.0, cy: 0.0, cz: 0.0, r: 0.4 },
-      { cx: 0.36, cy: 0.3, cz: 0.06, r: 0.35 },
-      { cx: -0.34, cy: -0.26, cz: -0.05, r: 0.28 },
-    ],
-  },
-  {
-    // Lower-left foreground edge droplet (closer Z plane, strictly outside button zone)
-    id: 'drop-ll',
-    basePos: [-4.58, -2.18, 1.45],
-    scale: 0.38,
-    rotSpeed: [0.18, -0.16, 0.14],
-    initialRot: [0.6, 0.4, -0.3],
-    floatAmp: [0.11, 0.12, 0.08],
-    floatFreq: 0.52,
-    phase: 2.7,
-    parallaxFactor: 0.56,
-    smoothK: 0.48,
-    lobes: [
-      { cx: 0.0, cy: 0.0, cz: 0.0, r: 0.42 },
-      { cx: -0.28, cy: 0.34, cz: 0.1, r: 0.34 },
-      { cx: 0.34, cy: -0.3, cz: -0.06, r: 0.29 },
-    ],
-  },
-  {
-    // Lower-right foreground flank droplet
+    // Lower-outer right flank droplet (strictly outside main reading corridor)
     id: 's-lr',
-    basePos: [4.56, -2.12, 1.35],
-    scale: 0.39,
-    rotSpeed: [-0.15, -0.18, -0.11],
+    basePos: [5.18, -2.25, 1.15],
+    scale: 0.35,
+    rotSpeed: [-0.11, -0.14, -0.09],
     initialRot: [0.2, -0.8, 0.55],
-    floatAmp: [0.09, 0.13, 0.07],
-    floatFreq: 0.45,
+    floatAmp: [0.07, 0.09, 0.05],
+    floatFreq: 0.4,
     phase: 4.0,
-    parallaxFactor: 0.54,
+    parallaxFactor: 0.42,
     smoothK: 0.45,
     lobes: [
       { cx: 0.0, cy: 0.0, cz: 0.0, r: 0.38 },
-      { cx: -0.26, cy: 0.36, cz: -0.08, r: 0.31 },
-      { cx: 0.28, cy: -0.34, cz: 0.08, r: 0.33 },
-    ],
-  },
-  {
-    // Mid-corridor recessed signal satellite bridging left copy & right stage
-    id: 'bridge-mid',
-    basePos: [0.22, 1.88, -1.75],
-    scale: 0.34,
-    rotSpeed: [0.11, 0.19, 0.08],
-    initialRot: [-0.4, 0.2, 0.25],
-    floatAmp: [0.08, 0.1, 0.06],
-    floatFreq: 0.36,
-    phase: 5.1,
-    parallaxFactor: 0.22,
-    smoothK: 0.44,
-    lobes: [
-      { cx: 0.0, cy: 0.0, cz: 0.0, r: 0.44 },
-      { cx: 0.35, cy: 0.18, cz: 0.08, r: 0.3 },
-      { cx: -0.32, cy: -0.18, cz: -0.06, r: 0.27 },
+      { cx: -0.26, cy: 0.34, cz: -0.08, r: 0.31 },
+      { cx: 0.28, cy: -0.32, cz: 0.08, r: 0.32 },
     ],
   },
 ];
@@ -456,66 +401,66 @@ export function DfHeroFieldBackdrop({
 
     const isDayInit = themeRef.current === 'day';
 
-    // Studio Light Rig calibrated to Quicksilver cobalt/violet/magenta accents
+    // Studio Light Rig calibrated to restrained platinum/graphite chrome + single DF magenta highlight
     const hemiLight = new THREE.HemisphereLight(
-      isDayInit ? 0xf8f6ff : 0x8ea8ff,
-      isDayInit ? 0xd9d4ca : 0x05050b,
-      isDayInit ? 1.1 : 0.65
+      isDayInit ? 0xfbf9f6 : 0xb8bdd0,
+      isDayInit ? 0xd2cec4 : 0x07070a,
+      isDayInit ? 0.95 : 0.55
     );
     scene.add(hemiLight);
 
-    const cobaltRim = new THREE.DirectionalLight(
-      new THREE.Color(IDENTITY_PALETTE.blue),
-      isDayInit ? 1.35 : 3.2
+    const silverRim = new THREE.DirectionalLight(
+      new THREE.Color(isDayInit ? '#B8BCC8' : '#8E94A8'),
+      isDayInit ? 1.25 : 2.3
     );
-    cobaltRim.position.set(-4.5, 4.2, -3.5);
-    scene.add(cobaltRim);
+    silverRim.position.set(-4.5, 4.2, -3.5);
+    scene.add(silverRim);
 
-    const violetKey = new THREE.DirectionalLight(
-      new THREE.Color(IDENTITY_PALETTE.purple),
-      isDayInit ? 1.15 : 2.6
+    const keyWash = new THREE.DirectionalLight(
+      new THREE.Color(isDayInit ? '#E6E2D8' : '#B7BCCF'),
+      isDayInit ? 1.2 : 1.9
     );
-    violetKey.position.set(4.8, 3.6, 2.8);
-    scene.add(violetKey);
+    keyWash.position.set(4.8, 3.6, 2.8);
+    scene.add(keyWash);
 
     const magentaEdge = new THREE.DirectionalLight(
       new THREE.Color(BRAND_DOT),
-      isDayInit ? 0.72 : 1.75
+      isDayInit ? 0.65 : 1.55
     );
     magentaEdge.position.set(2.4, -3.6, -2.5);
     scene.add(magentaEdge);
 
-    const coolSpecular = new THREE.DirectionalLight(0xeef3ff, isDayInit ? 1.55 : 2.05);
+    const coolSpecular = new THREE.DirectionalLight(0xf6f6fa, isDayInit ? 1.45 : 1.85);
     coolSpecular.position.set(-1.5, 5.2, 5.5);
     scene.add(coolSpecular);
 
     const sharedUniforms: SharedShaderUniforms = {
       uTime: { value: 0 },
       uThemeMix: { value: isDayInit ? 1 : 0 },
-      uCobalt: { value: new THREE.Color(IDENTITY_PALETTE.blue) },
-      uViolet: { value: new THREE.Color(IDENTITY_PALETTE.purple) },
+      uCobalt: { value: new THREE.Color('#8A8F9E') },
+      uViolet: { value: new THREE.Color('#C4C7D4') },
       uMagenta: { value: new THREE.Color(BRAND_DOT) },
     };
 
     const createChromeMaterial = (waveAmp: number) => {
       const mat = isSoftwareGl
         ? new THREE.MeshStandardMaterial({
-            color: new THREE.Color(isDayInit ? '#C7CEE0' : '#12172A'),
+            color: new THREE.Color(isDayInit ? '#3E414E' : '#161822'),
             metalness: 0.92,
-            roughness: 0.14,
-            envMapIntensity: isDayInit ? 1.45 : 2.35,
+            roughness: 0.16,
+            envMapIntensity: isDayInit ? 1.45 : 2.1,
           })
         : new THREE.MeshPhysicalMaterial({
-            color: new THREE.Color(isDayInit ? '#CFD5E6' : '#0E1222'),
+            color: new THREE.Color(isDayInit ? '#363945' : '#12141E'),
             metalness: 0.96,
-            roughness: 0.09,
+            roughness: 0.11,
             clearcoat: 1.0,
-            clearcoatRoughness: 0.04,
-            iridescence: 1.0,
-            iridescenceIOR: 1.46,
-            iridescenceThicknessRange: [190, 560],
+            clearcoatRoughness: 0.05,
+            iridescence: 0.38,
+            iridescenceIOR: 1.42,
+            iridescenceThicknessRange: [180, 420],
             reflectivity: 1.0,
-            envMapIntensity: isDayInit ? 1.55 : 2.45,
+            envMapIntensity: isDayInit ? 1.55 : 2.25,
           });
       attachQuicksilverIridescenceShader(mat, sharedUniforms, waveAmp);
       return mat;
@@ -523,18 +468,12 @@ export function DfHeroFieldBackdrop({
 
     const blobMaterial = createChromeMaterial(0);
     const ribbonMaterial = createChromeMaterial(1.0);
-    const ridgeMaterial = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(isDayInit ? '#DAD5C9' : '#07080F'),
-      metalness: 0.45,
-      roughness: 0.52,
-      envMapIntensity: isDayInit ? 0.55 : 0.85,
-    });
 
     const geometries: THREE.BufferGeometry[] = [];
     const worldGroup = new THREE.Group();
     scene.add(worldGroup);
 
-    // 1. Multi-lobed liquid mercury clusters
+    // 1. Minimal outer corner liquid-mercury accent pieces
     interface BlobEntry {
       mesh: THREE.Mesh;
       spec: BlobSpec;
@@ -552,57 +491,31 @@ export function DfHeroFieldBackdrop({
       blobEntries.push({ mesh, spec });
     }
 
-    // 2. Sweeping liquid-mercury signal horizon ribbons (background connection flow)
-    const buildRibbonPair = (dir: number) => {
-      const pPrimary = [
-        new THREE.Vector3(-6.2 * dir, -1.65, -3.4),
-        new THREE.Vector3(-2.6 * dir, -1.1, -2.9),
-        new THREE.Vector3(0.45 * dir, -0.35, -2.1),
-        new THREE.Vector3(3.1 * dir, 0.25, -2.5),
-        new THREE.Vector3(6.4 * dir, -0.45, -3.3),
+    // 2. Single sweeping horizon ribbon shifted cleanly along the visual flank (away from reading column)
+    const buildSingleRibbon = (dir: number) => {
+      const points = [
+        new THREE.Vector3(-0.4 * dir, -2.55, -3.5),
+        new THREE.Vector3(1.6 * dir, -1.65, -2.85),
+        new THREE.Vector3(3.6 * dir, -0.55, -2.4),
+        new THREE.Vector3(5.6 * dir, 0.35, -2.8),
+        new THREE.Vector3(7.1 * dir, -0.35, -3.4),
       ];
-      const pSecondary = [
-        new THREE.Vector3(-5.8 * dir, -2.25, -3.8),
-        new THREE.Vector3(-1.8 * dir, -1.7, -3.1),
-        new THREE.Vector3(1.1 * dir, -0.95, -2.4),
-        new THREE.Vector3(4.2 * dir, -0.55, -2.9),
-        new THREE.Vector3(6.6 * dir, -1.15, -3.6),
-      ];
-      return {
-        primaryGeo: buildFluidRibbonGeometry(pPrimary, 110, 0.22, 20),
-        secondaryGeo: buildFluidRibbonGeometry(pSecondary, 96, 0.125, 16),
-      };
+      return buildFluidRibbonGeometry(points, 110, 0.19, 20);
     };
 
     const initialDir = isRtlRef.current ? -1 : 1;
-    let ribbons = buildRibbonPair(initialDir);
-    geometries.push(ribbons.primaryGeo, ribbons.secondaryGeo);
+    let ribbonGeo = buildSingleRibbon(initialDir);
+    geometries.push(ribbonGeo);
 
-    const primaryRibbonMesh = new THREE.Mesh(ribbons.primaryGeo, ribbonMaterial);
-    const secondaryRibbonMesh = new THREE.Mesh(ribbons.secondaryGeo, ribbonMaterial);
-    worldGroup.add(primaryRibbonMesh, secondaryRibbonMesh);
-
-    // 3. Dark angular obsidian horizon facets at far lower corners (grounding depth like Quicksilver)
-    const ridgeGeoLeft = new THREE.ConeGeometry(1.7, 2.2, 4);
-    const ridgeGeoRight = new THREE.ConeGeometry(1.9, 2.4, 4);
-    geometries.push(ridgeGeoLeft, ridgeGeoRight);
-
-    const ridgeLeftMesh = new THREE.Mesh(ridgeGeoLeft, ridgeMaterial);
-    ridgeLeftMesh.position.set(-5.6, -2.95, -3.2);
-    ridgeLeftMesh.rotation.set(0.1, 0.55, -0.18);
-
-    const ridgeRightMesh = new THREE.Mesh(ridgeGeoRight, ridgeMaterial);
-    ridgeRightMesh.position.set(5.8, -3.0, -3.1);
-    ridgeRightMesh.rotation.set(-0.08, -0.45, 0.2);
-
-    worldGroup.add(ridgeLeftMesh, ridgeRightMesh);
+    const primaryRibbonMesh = new THREE.Mesh(ribbonGeo, ribbonMaterial);
+    worldGroup.add(primaryRibbonMesh);
 
     const layoutBlobs = (aspect: number, rtl: boolean) => {
       const dir = rtl ? -1 : 1;
-      const spreadX = THREE.MathUtils.clamp(aspect / 1.55, 0.52, 1.08);
-      const compactScale = aspect < 0.72 ? 0.66 : aspect < 0.9 ? 0.78 : 1.0;
-      const yStretch = aspect < 0.72 ? 1.2 : aspect < 0.9 ? 1.08 : 1.0;
-      const ribbonYScale = aspect < 0.9 ? 0.76 : 1.0;
+      const spreadX = THREE.MathUtils.clamp(aspect / 1.55, 0.56, 1.08);
+      const compactScale = aspect < 0.72 ? 0.64 : aspect < 0.9 ? 0.76 : 1.0;
+      const yStretch = aspect < 0.72 ? 1.18 : aspect < 0.9 ? 1.06 : 1.0;
+      const ribbonYScale = aspect < 0.9 ? 0.74 : 1.0;
 
       for (const entry of blobEntries) {
         const [bx, by, bz] = entry.spec.basePos;
@@ -611,48 +524,101 @@ export function DfHeroFieldBackdrop({
       }
 
       primaryRibbonMesh.scale.y = ribbonYScale;
-      secondaryRibbonMesh.scale.y = ribbonYScale;
-
-      ridgeLeftMesh.position.x = -5.6 * spreadX;
-      ridgeRightMesh.position.x = 5.8 * spreadX;
     };
 
     layoutBlobs(initialW / initialH, isRtlRef.current);
 
-    updateThemeRef.current = (nextTheme: DfTheme) => {
+    const tmpMetal = new THREE.Color();
+    const tmpHemiSky = new THREE.Color();
+    const tmpHemiGround = new THREE.Color();
+    const tmpRim = new THREE.Color();
+    const tmpKey = new THREE.Color();
+    let targetThemeForTween: DfTheme = themeRef.current;
+    let themeTweenLeft = 0;
+
+    const snapBackdropTheme = (nextTheme: DfTheme) => {
       const day = nextTheme === 'day';
       sharedUniforms.uThemeMix.value = day ? 1 : 0;
 
-      renderer!.toneMappingExposure = day ? 1.05 : 1.24;
-      hemiLight.color.setHex(day ? 0xf8f6ff : 0x8ea8ff);
-      hemiLight.groundColor.setHex(day ? 0xd9d4ca : 0x05050b);
-      hemiLight.intensity = day ? 1.1 : 0.65;
+      renderer!.toneMappingExposure = day ? 1.02 : 1.18;
+      hemiLight.color.setHex(day ? 0xfbf9f6 : 0xb8bdd0);
+      hemiLight.groundColor.setHex(day ? 0xd2cec4 : 0x07070a);
+      hemiLight.intensity = day ? 0.95 : 0.55;
 
-      cobaltRim.intensity = day ? 1.35 : 3.2;
-      violetKey.intensity = day ? 1.15 : 2.6;
-      magentaEdge.intensity = day ? 0.72 : 1.75;
-      coolSpecular.intensity = day ? 1.55 : 2.05;
+      silverRim.color.set(day ? '#B8BCC8' : '#8E94A8');
+      silverRim.intensity = day ? 1.25 : 2.3;
+      keyWash.color.set(day ? '#E6E2D8' : '#B7BCCF');
+      keyWash.intensity = day ? 1.2 : 1.9;
+      magentaEdge.intensity = day ? 0.65 : 1.55;
+      coolSpecular.intensity = day ? 1.45 : 1.85;
 
-      const metalHex = day ? '#CFD5E6' : '#0E1222';
+      const metalHex = day ? '#363945' : '#12141E';
       blobMaterial.color.set(metalHex);
-      blobMaterial.envMapIntensity = day ? 1.55 : 2.45;
+      blobMaterial.envMapIntensity = day ? 1.55 : 2.25;
       ribbonMaterial.color.set(metalHex);
-      ribbonMaterial.envMapIntensity = day ? 1.45 : 2.35;
+      ribbonMaterial.envMapIntensity = day ? 1.45 : 2.15;
+    };
 
-      ridgeMaterial.color.set(day ? '#DAD5C9' : '#07080F');
-      ridgeMaterial.envMapIntensity = day ? 0.55 : 0.85;
+    const tweenBackdropTheme = (nextTheme: DfTheme, alpha: number) => {
+      const day = nextTheme === 'day';
+      sharedUniforms.uThemeMix.value = THREE.MathUtils.lerp(
+        sharedUniforms.uThemeMix.value,
+        day ? 1 : 0,
+        alpha
+      );
+      renderer!.toneMappingExposure = THREE.MathUtils.lerp(
+        renderer!.toneMappingExposure,
+        day ? 1.02 : 1.18,
+        alpha
+      );
+      tmpHemiSky.setHex(day ? 0xfbf9f6 : 0xb8bdd0);
+      tmpHemiGround.setHex(day ? 0xd2cec4 : 0x07070a);
+      hemiLight.color.lerp(tmpHemiSky, alpha);
+      hemiLight.groundColor.lerp(tmpHemiGround, alpha);
+      hemiLight.intensity = THREE.MathUtils.lerp(hemiLight.intensity, day ? 0.95 : 0.55, alpha);
+
+      tmpRim.set(day ? '#B8BCC8' : '#8E94A8');
+      silverRim.color.lerp(tmpRim, alpha);
+      silverRim.intensity = THREE.MathUtils.lerp(silverRim.intensity, day ? 1.25 : 2.3, alpha);
+
+      tmpKey.set(day ? '#E6E2D8' : '#B7BCCF');
+      keyWash.color.lerp(tmpKey, alpha);
+      keyWash.intensity = THREE.MathUtils.lerp(keyWash.intensity, day ? 1.2 : 1.9, alpha);
+      magentaEdge.intensity = THREE.MathUtils.lerp(magentaEdge.intensity, day ? 0.65 : 1.55, alpha);
+      coolSpecular.intensity = THREE.MathUtils.lerp(coolSpecular.intensity, day ? 1.45 : 1.85, alpha);
+
+      tmpMetal.set(day ? '#363945' : '#12141E');
+      blobMaterial.color.lerp(tmpMetal, alpha);
+      blobMaterial.envMapIntensity = THREE.MathUtils.lerp(
+        blobMaterial.envMapIntensity,
+        day ? 1.55 : 2.25,
+        alpha
+      );
+      ribbonMaterial.color.lerp(tmpMetal, alpha);
+      ribbonMaterial.envMapIntensity = THREE.MathUtils.lerp(
+        ribbonMaterial.envMapIntensity,
+        day ? 1.45 : 2.15,
+        alpha
+      );
+    };
+
+    updateThemeRef.current = (nextTheme: DfTheme) => {
+      targetThemeForTween = nextTheme;
+      if (reducedMotionRef.current) {
+        snapBackdropTheme(nextTheme);
+        themeTweenLeft = 0;
+      } else {
+        themeTweenLeft = 0.55;
+      }
     };
 
     updateRtlRef.current = (nextRtl: boolean) => {
       const nextDir = nextRtl ? -1 : 1;
-      const prevPrimary = ribbons.primaryGeo;
-      const prevSecondary = ribbons.secondaryGeo;
-      ribbons = buildRibbonPair(nextDir);
-      geometries.push(ribbons.primaryGeo, ribbons.secondaryGeo);
-      primaryRibbonMesh.geometry = ribbons.primaryGeo;
-      secondaryRibbonMesh.geometry = ribbons.secondaryGeo;
-      prevPrimary.dispose();
-      prevSecondary.dispose();
+      const prevGeo = ribbonGeo;
+      ribbonGeo = buildSingleRibbon(nextDir);
+      geometries.push(ribbonGeo);
+      primaryRibbonMesh.geometry = ribbonGeo;
+      prevGeo.dispose();
       layoutBlobs(camera.aspect || 1.5, nextRtl);
     };
 
@@ -830,6 +796,15 @@ export function DfHeroFieldBackdrop({
       motionState.lastFrameMs = now;
       motionState.elapsed += dt;
 
+      if (themeTweenLeft > 0) {
+        themeTweenLeft = Math.max(0, themeTweenLeft - dt);
+        const alpha = 1 - Math.exp(-8.5 * dt);
+        tweenBackdropTheme(targetThemeForTween, alpha);
+        if (themeTweenLeft === 0) {
+          snapBackdropTheme(targetThemeForTween);
+        }
+      }
+
       motionState.pointerX = THREE.MathUtils.damp(
         motionState.pointerX,
         motionState.pointerTargetX,
@@ -934,7 +909,6 @@ export function DfHeroFieldBackdrop({
       }
       blobMaterial.dispose();
       ribbonMaterial.dispose();
-      ridgeMaterial.dispose();
       envTarget.dispose();
       scene.clear();
 
@@ -950,23 +924,28 @@ export function DfHeroFieldBackdrop({
 
   const isDay = theme === 'day';
 
-  // Contrast scrim protecting full-page typography (radial central veil in global mode, directional in section mode)
+  // Contrast scrim protecting body typography (keeps copy zone calm & crisp)
   const scrimStyle =
     placement === 'global'
       ? isDay
-        ? 'radial-gradient(ellipse 84% 78% at 50% 48%, rgba(244,241,234,0.62) 0%, rgba(244,241,234,0.44) 56%, rgba(244,241,234,0.18) 100%)'
-        : 'radial-gradient(ellipse 84% 78% at 50% 48%, rgba(1,1,2,0.52) 0%, rgba(1,1,2,0.34) 56%, rgba(1,1,2,0.14) 100%)'
+        ? 'radial-gradient(ellipse 84% 78% at 50% 48%, rgba(244,242,238,0.82) 0%, rgba(244,242,238,0.62) 56%, rgba(244,242,238,0.34) 100%)'
+        : 'radial-gradient(ellipse 84% 78% at 50% 48%, rgba(7,7,10,0.68) 0%, rgba(7,7,10,0.46) 56%, rgba(7,7,10,0.22) 100%)'
       : isDay
         ? isRtl
-          ? 'linear-gradient(265deg, rgba(244,241,234,0.88) 0%, rgba(244,241,234,0.68) 44%, rgba(244,241,234,0.16) 76%, transparent 100%)'
-          : 'linear-gradient(95deg, rgba(244,241,234,0.88) 0%, rgba(244,241,234,0.68) 44%, rgba(244,241,234,0.16) 76%, transparent 100%)'
+          ? 'linear-gradient(265deg, rgba(244,242,238,0.92) 0%, rgba(244,242,238,0.74) 46%, rgba(244,242,238,0.24) 78%, transparent 100%)'
+          : 'linear-gradient(95deg, rgba(244,242,238,0.92) 0%, rgba(244,242,238,0.74) 46%, rgba(244,242,238,0.24) 78%, transparent 100%)'
         : isRtl
-          ? 'linear-gradient(265deg, rgba(1,1,2,0.82) 0%, rgba(1,1,2,0.58) 44%, rgba(1,1,2,0.14) 76%, transparent 100%)'
-          : 'linear-gradient(95deg, rgba(1,1,2,0.82) 0%, rgba(1,1,2,0.58) 44%, rgba(1,1,2,0.14) 76%, transparent 100%)';
+          ? 'linear-gradient(265deg, rgba(7,7,10,0.88) 0%, rgba(7,7,10,0.64) 46%, rgba(7,7,10,0.2) 78%, transparent 100%)'
+          : 'linear-gradient(95deg, rgba(7,7,10,0.88) 0%, rgba(7,7,10,0.64) 46%, rgba(7,7,10,0.2) 78%, transparent 100%)';
 
+  // Subtle single-accent outer aura — zero competing purple/cobalt gradients
   const perimeterGlowStyle = isDay
-    ? 'radial-gradient(ellipse 68% 44% at 50% 106%, rgba(179,79,255,0.08) 0%, rgba(0,87,255,0.05) 48%, transparent 76%)'
-    : 'radial-gradient(ellipse 74% 48% at 50% 106%, rgba(0,87,255,0.22) 0%, rgba(179,79,255,0.18) 38%, rgba(226,51,137,0.12) 64%, transparent 82%)';
+    ? 'radial-gradient(ellipse 52% 40% at 88% 96%, rgba(226,51,137,0.045) 0%, transparent 72%)'
+    : 'radial-gradient(ellipse 58% 42% at 88% 96%, rgba(226,51,137,0.085) 0%, transparent 74%)';
+
+  const canvasMaskStyle = isRtl
+    ? 'linear-gradient(260deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.36) 44%, rgba(0,0,0,0.95) 82%)'
+    : 'linear-gradient(100deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.36) 44%, rgba(0,0,0,0.95) 82%)';
 
   const positionClass =
     placement === 'global'
@@ -975,48 +954,27 @@ export function DfHeroFieldBackdrop({
 
   return (
     <div ref={hostRef} aria-hidden="true" className={positionClass}>
-      {/* 1. Monumental architectural hairline wordmark underlay (echoing Quicksilver ghost depth) */}
-      <svg
-        viewBox="0 0 1440 720"
-        preserveAspectRatio="xMidYMid slice"
-        className="absolute inset-0 h-full w-full"
-      >
-        <g
-          fill="none"
-          stroke={isDay ? 'rgba(1,1,2,0.045)' : 'rgba(244,241,234,0.045)'}
-          strokeWidth="1.25"
-        >
-          <text
-            x="50%"
-            y="53%"
-            textAnchor="middle"
-            dominantBaseline="middle"
-            fontFamily="Sora, sans-serif"
-            fontWeight="800"
-            fontSize="215"
-            letterSpacing="-8"
-          >
-            DIGITAL FIELD
-          </text>
-          <line x1="0" y1="53%" x2="1440" y2="53%" strokeOpacity="0.45" />
-          <line x1="720" y1="0" x2="720" y2="720" strokeOpacity="0.35" />
-        </g>
-      </svg>
-
-      {/* 2. Soft lower-perimeter cobalt/violet/magenta studio ambient wash */}
+      {/* 1. Subtle single-accent corner ambient aura */}
       <div
         className="absolute inset-0"
         style={{ backgroundImage: perimeterGlowStyle }}
       />
 
-      {/* 3. Real-time 3D Quicksilver liquid-mercury signal canvas (with clean atmospheric fallback) */}
+      {/* 2. Restrained 3D accent chrome sculpture masked cleanly out of text column */}
       {!fallbackActive ? (
-        <div ref={mountRef} className="absolute inset-0 h-full w-full" />
+        <div
+          ref={mountRef}
+          className="absolute inset-0 h-full w-full"
+          style={{
+            WebkitMaskImage: canvasMaskStyle,
+            maskImage: canvasMaskStyle,
+          }}
+        />
       ) : null}
 
-      {/* 4. Directional text-readability contrast protection scrim */}
+      {/* 3. Contrast protection scrim */}
       <div
-        className="absolute inset-0 max-sm:bg-[var(--bg-page)]/20"
+        className="absolute inset-0 max-sm:bg-[var(--bg-page)]/28"
         style={{ backgroundImage: scrimStyle }}
       />
     </div>

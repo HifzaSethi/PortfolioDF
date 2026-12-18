@@ -1,12 +1,16 @@
 import { useEffect, type RefObject } from 'react';
+import { MOTION_CONFIG } from '../config/motion';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 /**
  * Scroll reveals scoped strictly to containerRef:
  * - LTR headings outside `#home-hero` use GSAP SplitText masked line rise and revert cleanly
- *   on completion/cleanup so typography, italic overhangs, and screen readers stay native.
+ *   on completion/cleanup so typography and screen readers stay native.
  * - RTL headings skip DOM splitting completely to preserve connected Arabic ligatures.
- * - Clip targets reveal with inset clip-path + gentle 1.12 -> 1 inner image scale.
+ * - Eyebrows slide gently from start edge (mirrored in RTL); body copy fades up staggered.
+ * - Clip targets reveal with inset clip-path + gentle 1.08 -> 1 inner image scale.
+ * - Background `[data-gsap="parallax"]` layers get subtle 8-10% scrubbed depth on desktop.
+ * - `[data-countup]` numeric stats count up cleanly once entering view.
  */
 export function usePageChoreography(
   containerRef: RefObject<HTMLElement | null>,
@@ -31,6 +35,7 @@ export function usePageChoreography(
     const setup = async () => {
       try {
         const isRtl = document.documentElement.dir === 'rtl';
+        const isDesktop = window.innerWidth >= 768;
         const [gsapMod, stMod, splitMod] = await Promise.all([
           import('gsap'),
           import('gsap/ScrollTrigger'),
@@ -47,8 +52,11 @@ export function usePageChoreography(
         }
 
         const activeScope = containerRef.current;
+        const ease = MOTION_CONFIG.easeGsap;
+        const revealDur = MOTION_CONFIG.durations.revealMs / 1000;
 
         ctx = gsap.context(() => {
+          // 1. Headlines (Masked SplitText line reveal in LTR, calm masked rise in RTL)
           const headlineTargets = new Set<HTMLElement>();
           gsap.utils.toArray<HTMLElement>('[data-gsap="headline"]', activeScope).forEach((wrap) => {
             const innerHeadings = wrap.querySelectorAll<HTMLElement>('h1, h2');
@@ -77,17 +85,17 @@ export function usePageChoreography(
               if (split.lines.length > 0) {
                 gsap.fromTo(
                   split.lines,
-                  { yPercent: 105, opacity: 0.1 },
+                  { yPercent: 105, opacity: 0.12 },
                   {
                     yPercent: 0,
                     opacity: 1,
-                    duration: 0.62,
-                    stagger: 0.06,
-                    ease: 'power3.out',
+                    duration: revealDur,
+                    stagger: MOTION_CONFIG.stagger.normal,
+                    ease,
                     clearProps: 'transform,opacity',
                     scrollTrigger: {
                       trigger: headingEl,
-                      start: 'top 90%',
+                      start: 'top 85%',
                       once: true,
                     },
                     onComplete: () => {
@@ -101,29 +109,80 @@ export function usePageChoreography(
 
             gsap.fromTo(
               headingEl,
-              { y: 14, opacity: 0 },
+              { y: MOTION_CONFIG.distance.revealY, opacity: 0 },
               {
                 y: 0,
                 opacity: 1,
-                duration: 0.5,
-                ease: 'power2.out',
+                duration: revealDur,
+                ease,
                 clearProps: 'transform,opacity',
                 scrollTrigger: {
                   trigger: headingEl,
-                  start: 'top 90%',
+                  start: 'top 85%',
                   once: true,
                 },
               }
             );
           }
 
+          // 2. Eyebrows slide gently from start edge (RTL-mirrored)
+          const eyebrows = gsap.utils.toArray<HTMLElement>(
+            'section:not(#home-hero) .df-eyebrow, [data-gsap="eyebrow"]',
+            activeScope
+          );
+          for (const el of eyebrows) {
+            if (el.closest('#home-hero')) continue;
+            gsap.fromTo(
+              el,
+              {
+                x: isRtl ? MOTION_CONFIG.distance.eyebrowX : -MOTION_CONFIG.distance.eyebrowX,
+                opacity: 0,
+              },
+              {
+                x: 0,
+                opacity: 1,
+                duration: 0.72,
+                ease,
+                clearProps: 'transform,opacity',
+                scrollTrigger: {
+                  trigger: el,
+                  start: 'top 88%',
+                  once: true,
+                },
+              }
+            );
+          }
+
+          // 3. Body copy fade-up groups
+          const bodyTargets = gsap.utils.toArray<HTMLElement>('[data-gsap="body"]', activeScope);
+          for (const el of bodyTargets) {
+            if (el.closest('#home-hero')) continue;
+            gsap.fromTo(
+              el,
+              { y: MOTION_CONFIG.distance.revealY, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.78,
+                ease,
+                clearProps: 'transform,opacity',
+                scrollTrigger: {
+                  trigger: el,
+                  start: 'top 85%',
+                  once: true,
+                },
+              }
+            );
+          }
+
+          // 4. Masked image / frame clip wipes (1.08 -> 1.0 settle)
           const clips = gsap.utils.toArray<HTMLElement>('[data-gsap="clip"]', activeScope);
           for (const el of clips) {
             const innerMedia = el.querySelector<HTMLElement>('img, video');
             const tl = gsap.timeline({
               scrollTrigger: {
                 trigger: el,
-                start: 'top 88%',
+                start: 'top 85%',
                 once: true,
               },
             });
@@ -133,8 +192,8 @@ export function usePageChoreography(
               {
                 clipPath: 'inset(0 0 0% 0)',
                 opacity: 1,
-                duration: 0.72,
-                ease: 'power3.out',
+                duration: 0.84,
+                ease,
                 clearProps: 'clipPath,opacity',
               },
               0
@@ -142,11 +201,11 @@ export function usePageChoreography(
             if (innerMedia) {
               tl.fromTo(
                 innerMedia,
-                { scale: 1.12 },
+                { scale: 1.08 },
                 {
                   scale: 1,
-                  duration: 0.85,
-                  ease: 'power3.out',
+                  duration: 0.96,
+                  ease,
                   clearProps: 'transform',
                 },
                 0
@@ -154,6 +213,7 @@ export function usePageChoreography(
             }
           }
 
+          // 5. Card / Row Stagger Groups
           const staggerGroups = gsap.utils.toArray<HTMLElement>('[data-gsap="stagger"]', activeScope);
           for (const group of staggerGroups) {
             const items = gsap.utils.toArray<HTMLElement>('[data-gsap-item]', group);
@@ -161,23 +221,24 @@ export function usePageChoreography(
 
             gsap.fromTo(
               items,
-              { y: 14, opacity: 0 },
+              { y: MOTION_CONFIG.distance.cardY, opacity: 0 },
               {
                 y: 0,
                 opacity: 1,
-                duration: 0.45,
-                stagger: 0.045,
-                ease: 'power2.out',
+                duration: 0.74,
+                stagger: MOTION_CONFIG.stagger.normal,
+                ease,
                 clearProps: 'transform,opacity',
                 scrollTrigger: {
                   trigger: group,
-                  start: 'top 88%',
+                  start: 'top 86%',
                   once: true,
                 },
               }
             );
           }
 
+          // 6. Directional Hairline Dividers (RTL-mirrored origin)
           const lines = gsap.utils.toArray<HTMLElement>('[data-gsap="line"]', activeScope);
           for (const el of lines) {
             gsap.fromTo(
@@ -185,22 +246,76 @@ export function usePageChoreography(
               { scaleX: 0, transformOrigin: isRtl ? 'right center' : 'left center' },
               {
                 scaleX: 1,
-                duration: 0.6,
-                ease: 'power2.out',
+                duration: 0.72,
+                ease,
                 clearProps: 'transform',
                 scrollTrigger: {
                   trigger: el,
-                  start: 'top 92%',
+                  start: 'top 90%',
                   once: true,
                 },
               }
             );
           }
+
+          // 7. Gentle 8–10% vertical parallax on background elements (desktop only)
+          if (isDesktop) {
+            const parallaxEls = gsap.utils.toArray<HTMLElement>('[data-gsap="parallax"]', activeScope);
+            for (const el of parallaxEls) {
+              const parentTrigger = el.closest('section') ?? el;
+              gsap.fromTo(
+                el,
+                { yPercent: -5 },
+                {
+                  yPercent: 5,
+                  ease: 'none',
+                  scrollTrigger: {
+                    trigger: parentTrigger,
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: MOTION_CONFIG.scrub.parallax,
+                  },
+                }
+              );
+            }
+          }
+
+          // 8. Tabular numeral count-up stats ([data-countup="2024"])
+          const countUpEls = gsap.utils.toArray<HTMLElement>('[data-countup]', activeScope);
+          for (const el of countUpEls) {
+            const rawAttr = el.getAttribute('data-countup') ?? el.textContent ?? '';
+            const targetVal = Number.parseInt(rawAttr.replace(/[^\d]/g, ''), 10);
+            if (!Number.isFinite(targetVal) || targetVal <= 0) continue;
+
+            const startVal = Number.parseInt(
+              el.getAttribute('data-countup-start') ?? (targetVal > 1000 ? String(targetVal - 24) : '0'),
+              10
+            );
+            const state = { val: startVal };
+            el.textContent = String(startVal);
+
+            gsap.to(state, {
+              val: targetVal,
+              duration: 0.85,
+              ease,
+              scrollTrigger: {
+                trigger: el,
+                start: 'top 88%',
+                once: true,
+              },
+              onUpdate: () => {
+                el.textContent = String(Math.round(state.val));
+              },
+              onComplete: () => {
+                el.textContent = String(targetVal);
+              },
+            });
+          }
         }, activeScope);
 
         refreshTimer = window.setTimeout(() => {
           if (!disposed) ScrollTrigger.refresh();
-        }, 90);
+        }, 100);
       } catch {
         // Fallback silently with natural CSS visibility
       }

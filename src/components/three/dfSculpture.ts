@@ -4,11 +4,13 @@ import dfMark3dRaw from '../../assets/brand/df-mark-3d.svg?raw';
 import { flipExtrudedGeometryY } from '../brand/dfMark3D';
 import type { DfStudioMaterialSet } from './dfMaterials';
 
-export type DfSculptureVariant = 'emblem' | 'prism-node';
+export type DfSculptureVariant = 'emblem' | 'prism-node' | 'dot-snap';
 
 export interface DfSculptureRig {
   root: THREE.Group;
   emblemGroup: THREE.Group;
+  dotMesh: THREE.Mesh | null;
+  dotHomePosition: THREE.Vector3;
   glassRingMesh: THREE.Mesh;
   violetRingMesh: THREE.Mesh;
   blueNodeMesh: THREE.Mesh;
@@ -89,6 +91,8 @@ export function buildDfSculpture(
   markBox.getCenter(markCenter);
   markPivot.position.sub(markCenter);
   emblemGroup.add(markPivot);
+
+  const dotHomePosition = dotMeshRef ? dotMeshRef.position.clone() : new THREE.Vector3();
 
   // Locate dot in emblemGroup local coordinates for focal lighting
   const dotCenterLocal = new THREE.Vector3(1.15, -0.52, 0.25);
@@ -182,6 +186,8 @@ export function buildDfSculpture(
   return {
     root,
     emblemGroup,
+    dotMesh: dotMeshRef,
+    dotHomePosition,
     glassRingMesh,
     violetRingMesh,
     blueNodeMesh,

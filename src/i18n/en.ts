@@ -248,7 +248,7 @@ export const EN_UI = {
       'offline-pr': 'Offline & PR',
     },
     siloedTitle: 'Siloed Channel Reports',
-    siloedIllustrative: 'Illustrative',
+    siloedIllustrative: 'Disconnected channel reporting',
     siloedNoObjective: 'No shared objective',
     siloedAria:
       'Diagram showing five independent channel reports — Paid media, SEO, Content, Website, and Analytics — operating inside separate silos with no shared business objective',

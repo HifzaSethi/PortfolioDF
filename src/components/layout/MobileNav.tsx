@@ -187,8 +187,8 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
       data-state={phase}
       className={`df-mobile-drawer fixed inset-0 z-[var(--z-drawer)] flex flex-col overflow-y-auto overscroll-contain backdrop-blur-2xl ${
         theme === 'night'
-          ? 'bg-[#010102]/96 df-mesh text-[var(--white)]'
-          : 'bg-[#F4F1EA]/98 text-[var(--text-primary)]'
+          ? 'bg-[#07070A]/96 text-[var(--white)]'
+          : 'bg-[#F4F2EE]/97 text-[var(--text-primary)]'
       }`}
     >
       {/* Top Bar */}
@@ -326,7 +326,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
           <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
             {t.actions.language}
           </span>
-          <div className="grid grid-cols-2 rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-tint)] p-0.5">
+          <div className="grid grid-cols-2 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-tint)] p-0.5">
             <Link
               to={withLangPrefix(basePath, 'en')}
               onClick={() => {
@@ -334,9 +334,9 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
                 onClose();
               }}
               hrefLang="en"
-              className={`inline-flex min-h-[40px] items-center justify-center rounded-[8px] px-3 text-xs font-bold transition-colors ${
+              className={`inline-flex min-h-[40px] items-center justify-center rounded-[10px] px-3 text-xs font-semibold transition-colors ${
                 lang === 'en'
-                  ? 'bg-[var(--blue)] text-[var(--white)]'
+                  ? 'bg-[var(--text-primary)] text-[var(--bg-page)]'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -349,9 +349,9 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
                 onClose();
               }}
               hrefLang="ar"
-              className={`inline-flex min-h-[40px] items-center justify-center rounded-[8px] px-3 text-xs font-bold transition-colors ${
+              className={`inline-flex min-h-[40px] items-center justify-center rounded-[10px] px-3 text-xs font-semibold transition-colors ${
                 lang === 'ar'
-                  ? 'bg-[var(--blue)] text-[var(--white)]'
+                  ? 'bg-[var(--text-primary)] text-[var(--bg-page)]'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -361,20 +361,20 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
             {t.actions.appearance}
           </span>
           <div
             role="group"
             aria-label={t.actions.themeModeAriaLabel}
-            className="relative grid grid-cols-2 items-center rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-tint)] p-0.5 shrink-0"
+            className="relative grid grid-cols-2 items-center rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-tint)] p-0.5 shrink-0"
           >
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute top-0.5 bottom-0.5 start-0.5 w-[calc(50%-2px)] rounded-[8px] transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+              className={`pointer-events-none absolute top-0.5 bottom-0.5 start-0.5 w-[calc(50%-2px)] rounded-[10px] transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${
                 theme === 'night'
-                  ? 'ltr:translate-x-full rtl:-translate-x-full bg-[var(--blue)]'
-                  : 'translate-x-0 bg-[var(--black)]'
+                  ? 'ltr:translate-x-full rtl:-translate-x-full bg-[#F4F4F6]'
+                  : 'translate-x-0 bg-[#0B0B0F]'
               }`}
             />
 
@@ -382,8 +382,8 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
               type="button"
               aria-pressed={theme === 'day'}
               onClick={(e) => triggerTheme('day', e.currentTarget)}
-              className={`relative z-10 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[8px] px-3 text-xs font-bold cursor-pointer transition-colors ${
-                theme === 'day' ? 'text-[var(--white)]' : 'text-[var(--text-muted)]'
+              className={`relative z-10 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[10px] px-3 text-xs font-semibold cursor-pointer transition-colors ${
+                theme === 'day' ? 'text-[#F4F4F6]' : 'text-[var(--text-muted)]'
               }`}
             >
               <span className="df-theme-icon-wrap" data-flipped={theme === 'day' ? 'false' : 'true'}>
@@ -396,8 +396,8 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
               type="button"
               aria-pressed={theme === 'night'}
               onClick={(e) => triggerTheme('night', e.currentTarget)}
-              className={`relative z-10 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[8px] px-3 text-xs font-bold cursor-pointer transition-colors ${
-                theme === 'night' ? 'text-[var(--white)]' : 'text-[var(--text-muted)]'
+              className={`relative z-10 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[10px] px-3 text-xs font-semibold cursor-pointer transition-colors ${
+                theme === 'night' ? 'text-[#07070A]' : 'text-[var(--text-muted)]'
               }`}
             >
               <span className="df-theme-icon-wrap" data-flipped={theme === 'night' ? 'false' : 'true'}>

@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 
-interface AccentWordProps {
+interface AccentWordProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   children: ReactNode;
   tone?: 'pink' | 'purple' | 'blue';
   variant?: 'display' | 'serif';
@@ -8,20 +8,17 @@ interface AccentWordProps {
 }
 
 /**
- * Highlights a single key word inside a display headline or section title using Sora
- * and a controlled Phase-1 brand accent color (Magenta, Violet, or Electric Blue).
+ * Highlights a single key word inside a display headline or section title using
+ * the single DF. hero magenta-pink accent color.
  */
 export function AccentWord({
   children,
-  tone = 'pink',
   className = '',
+  ...rest
 }: AccentWordProps) {
-  const colorVar =
-    tone === 'purple'
-      ? 'text-[var(--accent)]'
-      : tone === 'blue'
-        ? 'text-[var(--link-accent)]'
-        : 'text-[var(--pink)]';
-
-  return <span className={`inline font-extrabold ${colorVar} ${className}`}>{children}</span>;
+  return (
+    <span {...rest} className={`inline font-extrabold text-[var(--pink)] ${className}`}>
+      {children}
+    </span>
+  );
 }

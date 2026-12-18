@@ -200,7 +200,7 @@ export default function ServicesPage() {
               >
                 <div
                   ref={progressBarRef}
-                  className="h-full w-full ltr:origin-left rtl:origin-right ltr:bg-gradient-to-r rtl:bg-gradient-to-l from-[var(--purple-soft)] via-[var(--pink)] to-[var(--blue-hi)]"
+                  className="h-full w-full ltr:origin-left rtl:origin-right bg-[var(--pink)]"
                   style={{ transform: 'scaleX(0)' }}
                 />
               </div>
@@ -215,18 +215,18 @@ export default function ServicesPage() {
                       ref={(el) => {
                         cardRefs.current[idx] = el;
                       }}
-                      className={`w-[390px] shrink-0 flex flex-col justify-between rounded-[var(--radius-panel)] border p-7 transition-colors ${
+                      className={`w-[390px] shrink-0 flex flex-col justify-between rounded-[28px] border p-8 transition-colors ${
                         practice.isCore
-                          ? 'df-card-surface border-[var(--purple)]'
-                          : 'df-card-surface df-ambient border-[var(--border-strong)]'
+                          ? 'df-card-surface border-[var(--pink)]/65'
+                          : 'df-card-surface border-[var(--border-subtle)]'
                       }`}
                     >
                     <div className="space-y-4">
                       <div className="flex items-center justify-between gap-3">
                         <span
-                          className={`text-xs font-bold uppercase tracking-[0.16em] ${
+                          className={`df-eyebrow ${
                             practice.isCore
-                              ? 'text-[var(--accent)]'
+                              ? 'text-[var(--text-primary)]'
                               : 'text-[var(--text-subtle)]'
                           }`}
                         >
@@ -279,11 +279,11 @@ export default function ServicesPage() {
                   ref={(el) => {
                     cardRefs.current[orderedPractices.length] = el;
                   }}
-                  className="w-[410px] shrink-0 flex flex-col justify-between rounded-[var(--radius-panel)] df-mesh border border-[var(--pink)]/50 p-7 text-[var(--white)]"
+                  className="w-[410px] shrink-0 flex flex-col justify-between rounded-[28px] df-mesh border border-[var(--pink)]/50 p-8 text-[var(--white)]"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--eyebrow-accent)]">
+                      <span className="df-eyebrow df-eyebrow-dark">
                         {isAr ? 'الذراع الإبداعي' : 'Creative Arm'} · {studioPracticeSummary.roleLabel}
                       </span>
                       <span
@@ -336,14 +336,14 @@ export default function ServicesPage() {
               {orderedPractices.map((practice, idx) => (
                 <article
                   key={practice.id}
-                  className={`rounded-[14px] border p-5 space-y-4 ${
+                  className={`rounded-[20px] border p-6 space-y-4 ${
                     practice.isCore
-                      ? 'df-card-surface border-[var(--purple-soft)]/70'
-                      : 'df-card-surface df-ambient border-[var(--border-strong)]'
+                      ? 'df-card-surface border-[var(--pink)]/65'
+                      : 'df-card-surface border-[var(--border-subtle)]'
                   }`}
                 >
                   <div className="space-y-1.5">
-                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
+                    <p className="df-eyebrow">
                       0{idx + 1} · {practice.roleLabel}
                     </p>
                     <h3 className="text-2xl font-extrabold text-[var(--text-primary)]">
@@ -363,9 +363,9 @@ export default function ServicesPage() {
                 </article>
               ))}
 
-              <article className="rounded-[14px] df-mesh border border-[var(--pink)]/50 p-5 space-y-4 text-[var(--white)]">
+              <article className="rounded-[20px] df-mesh border border-[var(--pink)]/50 p-6 space-y-4 text-[var(--white)]">
                 <div className="space-y-1.5">
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--eyebrow-accent)]">
+                  <p className="df-eyebrow df-eyebrow-dark">
                     {isAr ? 'الذراع الإبداعي' : 'Creative Arm'} · {studioPracticeSummary.roleLabel}
                   </p>
                   <h3 className="text-2xl font-extrabold text-[var(--white)]">
