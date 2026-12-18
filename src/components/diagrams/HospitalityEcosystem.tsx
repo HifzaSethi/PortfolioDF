@@ -33,7 +33,7 @@ export function HospitalityEcosystem() {
           className={`min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] border df-interactive cursor-pointer ${
             selectedDimension === 'all'
               ? 'df-gradient-accent text-[var(--white)] border-transparent'
-              : 'border-[var(--border-dark-strong)] text-[var(--white)]/85 hover:border-[var(--purple-soft)]'
+              : 'border-[var(--border-dark-strong)] text-[var(--white)]/85 hover:border-[var(--pink)]'
           }`}
         >
           <span>{t.diagrams.hospitalityAll14}</span>
@@ -51,7 +51,7 @@ export function HospitalityEcosystem() {
             className={`min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] border df-interactive cursor-pointer ${
               selectedDimension === dim.id
                 ? 'df-gradient-accent text-[var(--white)] border-transparent'
-                : 'border-[var(--border-dark-strong)] text-[var(--white)]/85 hover:border-[var(--purple-soft)]'
+                : 'border-[var(--border-dark-strong)] text-[var(--white)]/85 hover:border-[var(--pink)]'
             }`}
           >
             <span>{dim.title}</span>
@@ -93,15 +93,15 @@ export function HospitalityEcosystem() {
                   data-spotlight=""
                   className={`p-3.5 text-start border min-h-[76px] flex flex-col justify-between df-interactive ${
                     isSelected
-                      ? 'border-[var(--purple)] bg-[rgba(179,79,255,0.14)] text-[var(--white)]'
+                      ? 'border-[var(--pink)] bg-[rgba(226,51,137,0.14)] text-[var(--white)]'
                       : matchesDimension
-                        ? 'border-[var(--border-dark-strong)] bg-[var(--black)]/65 text-[var(--white)] hover:border-[var(--purple-soft)]'
+                        ? 'border-[var(--border-dark-strong)] bg-[var(--black)]/65 text-[var(--white)] hover:border-[var(--pink)]'
                         : 'border-[var(--border-dark)] bg-[var(--black)]/35 text-[var(--white)]/40'
                   }`}
                 >
                   <span
                     className={`text-[12px] font-semibold uppercase tracking-[0.14em] ${
-                      isSelected ? 'text-[var(--eyebrow-accent)]' : 'text-[var(--eyebrow-blue)]'
+                      isSelected ? 'text-[var(--pink-hi)]' : 'text-[var(--on-dark-subtle)]'
                     }`}
                   >
                     {dimensionTitleMap[tp.dimension]}

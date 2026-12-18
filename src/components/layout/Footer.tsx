@@ -64,9 +64,7 @@ export function Footer() {
               >
                 <Logo variant="lockup-standard" theme="dark" size="lg" />
               </Link>
-              <span data-gsap="parallax" className="inline-flex">
-                <TridiMark size={40} tone="dark" className="opacity-80 shrink-0" />
-              </span>
+              <TridiMark size={40} tone="dark" className="opacity-80 shrink-0" />
             </div>
 
             <p className="max-w-sm text-sm leading-relaxed text-[var(--on-dark-muted)]">

@@ -386,9 +386,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
                 theme === 'day' ? 'text-[#F4F4F6]' : 'text-[var(--text-muted)]'
               }`}
             >
-              <span className="df-theme-icon-wrap" data-flipped={theme === 'day' ? 'false' : 'true'}>
-                <Sun aria-hidden="true" className="df-theme-icon h-3.5 w-3.5 shrink-0" />
-              </span>
+              <Sun aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
               <span>{t.actions.day}</span>
             </button>
 
@@ -400,9 +398,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
                 theme === 'night' ? 'text-[#07070A]' : 'text-[var(--text-muted)]'
               }`}
             >
-              <span className="df-theme-icon-wrap" data-flipped={theme === 'night' ? 'false' : 'true'}>
-                <Moon aria-hidden="true" className="df-theme-icon h-3.5 w-3.5 shrink-0" />
-              </span>
+              <Moon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
               <span>{t.actions.night}</span>
             </button>
           </div>

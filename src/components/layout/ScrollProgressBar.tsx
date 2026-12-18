@@ -1,16 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 export function ScrollProgressBar() {
   const { pathname } = useLocation();
   const reducedMotion = useReducedMotion();
+  const wrapRef = useRef<HTMLDivElement | null>(null);
   const barRef = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     if (reducedMotion || pathname.startsWith('/admin')) {
-      setVisible(false);
       return;
     }
 
@@ -25,8 +24,9 @@ export function ScrollProgressBar() {
       if (barRef.current) {
         barRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
       }
-
-      setVisible(window.scrollY > 12);
+      if (wrapRef.current) {
+        wrapRef.current.style.opacity = window.scrollY > 12 ? '1' : '0';
+      }
     };
 
     const scheduleUpdate = () => {
@@ -49,10 +49,9 @@ export function ScrollProgressBar() {
 
   return (
     <div
+      ref={wrapRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-x-0 top-0 z-[var(--z-skip)] h-[2px] transition-opacity duration-[var(--dur-base)] ease-[var(--ease-out)] ${
-        visible ? 'opacity-100' : 'opacity-0'
-      }`}
+      className="pointer-events-none fixed inset-x-0 top-0 z-[var(--z-skip)] h-[2px] opacity-0 transition-opacity duration-[var(--dur-base)] ease-[var(--ease-out)]"
     >
       <div
         ref={barRef}

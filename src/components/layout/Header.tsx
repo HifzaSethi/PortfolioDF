@@ -456,9 +456,7 @@ export function Header() {
                     : 'text-[var(--on-dark-muted)] hover:text-[#F4F4F6]'
                 }`}
               >
-                <span className="df-theme-icon-wrap" data-flipped={theme === 'day' ? 'false' : 'true'}>
-                  <Sun aria-hidden="true" className="df-theme-icon h-3.5 w-3.5 shrink-0" />
-                </span>
+                <Sun aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                 <span>{t.actions.day}</span>
               </button>
 
@@ -473,9 +471,7 @@ export function Header() {
                     : 'text-[var(--text-muted)] hover:text-[#0B0B0F]'
                 }`}
               >
-                <span className="df-theme-icon-wrap" data-flipped={theme === 'night' ? 'false' : 'true'}>
-                  <Moon aria-hidden="true" className="df-theme-icon h-3.5 w-3.5 shrink-0" />
-                </span>
+                <Moon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                 <span>{t.actions.night}</span>
               </button>
             </div>

@@ -188,7 +188,11 @@ function approxQuadraticLength(
   return len || 180;
 }
 
-export function SignalAlignmentModel() {
+interface SignalAlignmentModelProps {
+  disablePin?: boolean;
+}
+
+export function SignalAlignmentModel({ disablePin = false }: SignalAlignmentModelProps = {}) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const { theme } = useTheme();
   const t = useT();
@@ -281,7 +285,7 @@ export function SignalAlignmentModel() {
   // Desktop scroll-pinned scrub progression (scattered -> aligned)
   useEffect(() => {
     const el = containerRef.current;
-    if (reducedMotion || !isDesktopPin || !el || typeof window === 'undefined') {
+    if (reducedMotion || disablePin || !isDesktopPin || !el || typeof window === 'undefined') {
       scrollControlledRef.current = false;
       return;
     }
@@ -334,16 +338,16 @@ export function SignalAlignmentModel() {
       if (rafId) window.cancelAnimationFrame(rafId);
       trigger?.kill();
     };
-  }, [isDesktopPin, reducedMotion]);
+  }, [disablePin, isDesktopPin, reducedMotion]);
 
-  // Mobile / tablet (<1024px) autoplay fallback when scrolling into view
+  // Mobile / tablet (<1024px) or unpinned autoplay fallback when scrolling into view
   useEffect(() => {
     if (reducedMotion) {
       setIsAligned(true);
       simRef.current.targetAligned = true;
       return;
     }
-    if (isDesktopPin || !hasEntered || userInteractedRef.current) return;
+    if ((!disablePin && isDesktopPin) || !hasEntered || userInteractedRef.current) return;
 
     const timer = window.setTimeout(() => {
       if (!userInteractedRef.current) {
@@ -352,7 +356,7 @@ export function SignalAlignmentModel() {
     }, 650);
 
     return () => window.clearTimeout(timer);
-  }, [hasEntered, isDesktopPin, reducedMotion]);
+  }, [disablePin, hasEntered, isDesktopPin, reducedMotion]);
 
   // Synchronize transition start when isAligned flips (manual override or mobile autoplay)
   useEffect(() => {
@@ -662,7 +666,7 @@ export function SignalAlignmentModel() {
   return (
     <div
       ref={containerRef}
-      data-gsap-pinned={isDesktopPin && !reducedMotion ? 'true' : undefined}
+      data-gsap-pinned={!disablePin && isDesktopPin && !reducedMotion ? 'true' : undefined}
       data-diagram-paused={!shouldAnimate ? 'true' : 'false'}
       className="lg:col-span-6 df-card-surface df-panel-hairline rounded-[28px] p-5 sm:p-8 space-y-5"
     >

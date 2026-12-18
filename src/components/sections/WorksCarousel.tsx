@@ -50,6 +50,7 @@ export function WorksCarousel({ items, disciplineLabelMap }: WorksCarouselProps)
         const scale = Math.max(0.76, 0.85 + 0.15 * Math.cos(rad));
         const opacity = Math.abs(arcSlots) > 2.6 ? 0.18 : 0.48 + 0.52 * Math.max(0, Math.cos(rad));
 
+        card.style.transition = 'none';
         card.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
         card.style.opacity = opacity.toFixed(2);
         card.style.zIndex = String(Math.round(50 + Math.cos(rad) * 30));

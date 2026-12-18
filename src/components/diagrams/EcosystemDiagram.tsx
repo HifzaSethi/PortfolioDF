@@ -1,12 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowRight, ListTree } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useLocalizedData } from '../../i18n/data.ar';
 import { useLanguage, useT } from '../../i18n/useLanguage';
 import type { EcosystemNode } from '../../types/content';
-
-const DfEcosystemStage3D = lazy(() => import('../three/DfEcosystemStage3D'));
 
 interface EcosystemDiagramProps {
   compact?: boolean;
@@ -118,6 +116,17 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
   const selectManually = (id: string) => {
     manualPauseUntilRef.current = performance.now() + 1400;
     setActiveId(id);
+    if (typeof window !== 'undefined') {
+      const idx = Math.max(
+        0,
+        nodesRef.current.findIndex((n) => n.id === id)
+      );
+      window.dispatchEvent(
+        new CustomEvent('df:select-ecosystem-node', {
+          detail: { id, index: idx, total: nodesRef.current.length },
+        })
+      );
+    }
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -143,6 +152,7 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
   return (
     <div
       ref={pinHostRef}
+      data-scene-anchor="ecosystem"
       data-gsap-pinned={isDesktopPin && !reducedMotion && !showListView ? 'true' : undefined}
       className="space-y-6"
     >
@@ -180,74 +190,59 @@ export function EcosystemDiagram({ compact = false }: EcosystemDiagramProps) {
               role="group"
               aria-label={t.diagrams.ecosystemChainAria}
             >
-              {(() => {
-                const svgRailFallback = (
-                  <svg
-                    aria-hidden="true"
-                    className="w-full h-14 mb-2 rtl:-scale-x-100"
-                    viewBox="0 0 800 56"
-                    preserveAspectRatio="none"
-                  >
-                    <defs>
-                      <linearGradient id="df-eco-line-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="var(--link-accent)" />
-                        <stop offset="100%" stopColor="var(--accent)" />
-                      </linearGradient>
-                    </defs>
-                    <line
-                      x1="36"
-                      y1="42"
-                      x2="764"
-                      y2="14"
-                      stroke="var(--text-primary)"
-                      strokeOpacity="0.2"
-                      strokeWidth="2"
+              {/* Connected Signal Chain SVG Rail */}
+              <svg
+                aria-hidden="true"
+                className={`w-full ${compact ? 'h-14' : 'h-16'} mb-2 rtl:-scale-x-100`}
+                viewBox="0 0 800 56"
+                preserveAspectRatio="none"
+              >
+                <defs>
+                  <linearGradient id="df-eco-line-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="var(--link-accent)" />
+                    <stop offset="100%" stopColor="var(--accent)" />
+                  </linearGradient>
+                </defs>
+                <line
+                  x1="36"
+                  y1="42"
+                  x2="764"
+                  y2="14"
+                  stroke="var(--text-primary)"
+                  strokeOpacity="0.2"
+                  strokeWidth="2"
+                />
+                <line
+                  x1="36"
+                  y1="42"
+                  x2={36 + (safeIndex / 9) * 728}
+                  y2={42 - (safeIndex / 9) * 28}
+                  stroke="url(#df-eco-line-grad)"
+                  strokeWidth="3"
+                />
+                {ecosystemNodes.map((node, idx) => {
+                  const cx = 36 + (idx / 9) * 728;
+                  const cy = 42 - (idx / 9) * 28;
+                  const isCurrent = node.id === activeNode.id;
+                  const isLit = idx <= safeIndex;
+                  const isAnchor = idx === 0;
+                  return (
+                    <rect
+                      key={node.id}
+                      x={cx - (isCurrent ? 6 : 4)}
+                      y={cy - (isCurrent ? 6 : 4)}
+                      width={isCurrent ? 12 : 8}
+                      height={isCurrent ? 12 : 8}
+                      fill={
+                        isAnchor || isLit
+                          ? 'var(--link-accent)'
+                          : 'var(--text-primary)'
+                      }
+                      fillOpacity={isCurrent ? 1 : isLit ? 0.72 : 0.34}
                     />
-                    <line
-                      x1="36"
-                      y1="42"
-                      x2={36 + (safeIndex / 9) * 728}
-                      y2={42 - (safeIndex / 9) * 28}
-                      stroke="url(#df-eco-line-grad)"
-                      strokeWidth="3"
-                    />
-                    {ecosystemNodes.map((node, idx) => {
-                      const cx = 36 + (idx / 9) * 728;
-                      const cy = 42 - (idx / 9) * 28;
-                      const isCurrent = node.id === activeNode.id;
-                      const isLit = idx <= safeIndex;
-                      const isAnchor = idx === 0;
-                      return (
-                        <rect
-                          key={node.id}
-                          x={cx - (isCurrent ? 6 : 4)}
-                          y={cy - (isCurrent ? 6 : 4)}
-                          width={isCurrent ? 12 : 8}
-                          height={isCurrent ? 12 : 8}
-                          fill={
-                            isAnchor || isLit
-                              ? 'var(--link-accent)'
-                              : 'var(--text-primary)'
-                          }
-                          fillOpacity={isCurrent ? 1 : isLit ? 0.72 : 0.34}
-                        />
-                      );
-                    })}
-                  </svg>
-                );
-
-                return (
-                  <Suspense fallback={svgRailFallback}>
-                    <DfEcosystemStage3D
-                      nodes={ecosystemNodes}
-                      activeId={activeNode.id}
-                      onSelectNode={selectManually}
-                      fallback={svgRailFallback}
-                      className={compact ? 'h-[220px] lg:h-[250px] w-full' : 'h-[250px] lg:h-[280px] w-full'}
-                    />
-                  </Suspense>
-                );
-              })()}
+                  );
+                })}
+              </svg>
 
               {/* 10 Nodes arranged in 2 rows of 5 */}
               <div className="grid grid-cols-5 gap-2.5">

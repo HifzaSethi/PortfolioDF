@@ -25,8 +25,6 @@ import { useLocalizedData } from '../i18n/data.ar';
 import { useLanguage, useT } from '../i18n/useLanguage';
 import { usePageChoreography } from '../lib/motion';
 
-const DfStudioStage = lazy(() => import('../components/three/DfStudioStage'));
-
 const SignalAlignmentModel = lazy(() =>
   import('../components/diagrams/SignalAlignmentModel').then((m) => ({
     default: m.SignalAlignmentModel,
@@ -65,18 +63,41 @@ export default function HomePage() {
   const [activeIntelIdx, setActiveIntelIdx] = useState<number>(0);
   const [hoveredHeroPose, setHoveredHeroPose] = useState<number | null>(null);
   const [autoHeroPose, setAutoHeroPose] = useState<number>(0);
+  const [isHeroInView, setIsHeroInView] = useState<boolean>(true);
   const [heroUnderlineDrawn, setHeroUnderlineDrawn] = useState<boolean>(() => reducedMotion);
 
   const activeHeroPose = hoveredHeroPose ?? (reducedMotion ? 0 : autoHeroPose);
 
-  // Subtle ambient rotation across the 4 Intelligence stages when hero ledger is idle
+  // Track hero visibility so ambient hero pose timer pauses when scrolled offscreen
   useEffect(() => {
-    if (reducedMotion || hoveredHeroPose !== null) return;
+    const el = heroCopyRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setIsHeroInView(entry?.isIntersecting ?? true);
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Subtle ambient rotation across the 4 Intelligence stages when hero ledger is idle & visible
+  useEffect(() => {
+    if (reducedMotion || !isHeroInView || hoveredHeroPose !== null) return;
     const id = window.setInterval(() => {
       setAutoHeroPose((prev) => (prev + 1) % Math.max(1, intelligenceStages.length));
     }, 3600);
     return () => window.clearInterval(id);
-  }, [reducedMotion, hoveredHeroPose, intelligenceStages.length]);
+  }, [reducedMotion, isHeroInView, hoveredHeroPose, intelligenceStages.length]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('df:scene-pose', { detail: { poseIndex: activeHeroPose } })
+      );
+    }
+  }, [activeHeroPose]);
 
   // Hero masked headline reveal + accent underline sweep synced to intro gate
   useEffect(() => {
@@ -215,7 +236,15 @@ export default function HomePage() {
     }
     setActiveEcoId(id);
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('df:select-ecosystem-node', { detail: { id } }));
+      const idx = Math.max(
+        0,
+        ecosystemNodes.findIndex((n) => n.id === id)
+      );
+      window.dispatchEvent(
+        new CustomEvent('df:select-ecosystem-node', {
+          detail: { id, index: idx, total: ecosystemNodes.length },
+        })
+      );
     }
   };
 
@@ -394,43 +423,41 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right Architectural Studio Stage: Live 3D Sculpted DF. Monolith + Crisp Intelligence Ledger */}
+            {/* Right Architectural Studio Stage: Transparent Viewport Window over GlobalScene + Solid Ledger */}
             <div className="lg:col-span-5">
-              <div className="relative overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-[var(--shadow-card)]">
-                {/* Unobstructed 3D Studio Viewport */}
-                <Suspense
-                  fallback={
-                    <div
-                      className={`flex h-[240px] sm:h-[340px] items-center justify-center ${
-                        theme === 'day' ? 'bg-[#EAE7E0]' : 'bg-[#07070A]'
-                      }`}
-                    >
-                      <Logo
-                        variant="icon"
-                        theme={theme === 'day' ? 'light' : 'dark'}
-                        size="lg"
-                      />
-                    </div>
+              <div className="relative overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-transparent shadow-[var(--shadow-card)]">
+                {/* Unobstructed Transparent Aperture aligned with GlobalScene Hero Monolith */}
+                <div
+                  data-scene-anchor="hero"
+                  aria-label={
+                    isAr ? 'مجسم Digital Field ثلاثي الأبعاد' : 'Digital Field 3D studio stage'
                   }
+                  className="relative flex h-[220px] sm:h-[320px] w-full items-center justify-center border-b border-[var(--border-subtle)] bg-transparent"
                 >
-                  <DfStudioStage
-                    variant="emblem"
-                    poseIndex={activeHeroPose}
-                    className="h-[240px] sm:h-[340px] w-full border-b border-[var(--border-subtle)]"
-                  />
-                </Suspense>
+                  {/* Static architectural badge shown on mobile (<768px) or reduced-motion where WebGL is disabled */}
+                  <div className="flex items-center gap-4 md:hidden">
+                    <Logo
+                      variant="icon"
+                      theme={theme === 'day' ? 'light' : 'dark'}
+                      size="lg"
+                    />
+                    <TridiMark
+                      size={28}
+                      tone={theme === 'day' ? 'light' : 'dark'}
+                      className="opacity-75"
+                    />
+                  </div>
+                </div>
 
                 {/* Crisp Solid-Surface Pipeline Ledger below 3D Stage */}
-                <div className="relative z-10 p-6 sm:p-8 space-y-4">
+                <div className="relative z-10 bg-[var(--bg-elevated)]/92 p-6 sm:p-8 space-y-4">
                   <div className="flex items-center justify-between gap-3">
                     <p className="df-eyebrow text-[var(--text-primary)]">
                       {isAr
                         ? 'البيانات ← السياق ← الذكاء ← الإجراء'
                         : 'Data → Context → Intelligence → Action'}
                     </p>
-                    <span data-gsap="parallax" className="inline-flex">
-                      <TridiMark size={20} tone="auto" className="opacity-70 shrink-0" />
-                    </span>
+                    <TridiMark size={20} tone="auto" className="opacity-70 shrink-0" />
                   </div>
 
                   <ol
@@ -446,7 +473,7 @@ export default function HomePage() {
                             onMouseEnter={() => setHoveredHeroPose(idx)}
                             onFocus={() => setHoveredHeroPose(idx)}
                             onBlur={() => setHoveredHeroPose(null)}
-                            className={`group flex min-h-[48px] items-center justify-between gap-4 py-2.5 px-2 -mx-2 rounded-[10px] text-sm transition-[color,background-color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] ${
+                            className={`group flex min-h-[48px] flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 py-2.5 px-2 -mx-2 rounded-[10px] text-sm transition-[color,background-color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] ${
                               isStageHighlighted
                                 ? 'bg-[var(--bg-page)]/70 text-[var(--link-accent)]'
                                 : 'hover:text-[var(--link-accent)]'
@@ -472,7 +499,7 @@ export default function HomePage() {
                                 {stage.label}
                               </span>
                             </div>
-                            <span className="text-xs text-[var(--text-muted)] text-end truncate">
+                            <span className="text-xs text-[var(--text-muted)] text-start sm:text-end sm:truncate ps-7 sm:ps-0">
                               {stage.question}
                             </span>
                           </Link>
@@ -501,7 +528,7 @@ export default function HomePage() {
       </Section>
 
       {/* 02 THE PROBLEM & REFRAME — L-Shaped Editorial Framing */}
-      <Section surface="page" className="py-16 sm:py-24 lg:py-28">
+      <Section surface="page" data-scene-anchor="silo-gap" className="py-16 sm:py-24 lg:py-28">
         <Container>
           <div className="grid gap-10 lg:gap-14 lg:grid-cols-12 lg:items-start">
             {/* Vertical L-Stem Anchor: Claim-then-Reframe */}
@@ -567,6 +594,7 @@ export default function HomePage() {
       <Section
         ref={ecoPinRef}
         id="ecosystem-chapter"
+        data-scene-anchor="ecosystem"
         surface="tint"
         data-gsap-pinned={!reducedMotion ? 'true' : undefined}
         className="py-16 sm:py-24 lg:py-28"
@@ -621,7 +649,7 @@ export default function HomePage() {
                   </div>
                 }
               >
-                <SignalAlignmentModel />
+                <SignalAlignmentModel disablePin />
               </Suspense>
             </div>
 
@@ -697,14 +725,16 @@ export default function HomePage() {
       </Section>
 
       {/* 04 THE DF. INTELLIGENCE FRAMEWORK™ — Dedicated Dark Chapter */}
-      <Section surface="dark-mesh" className="relative overflow-hidden py-16 sm:py-24 lg:py-28">
+      <Section
+        surface="dark-mesh"
+        data-scene-anchor="intelligence"
+        className="relative overflow-hidden py-16 sm:py-24 lg:py-28"
+      >
         <Container className="relative z-10 space-y-10 sm:space-y-14">
           <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end border-b border-[var(--border-dark)] pb-8 sm:pb-12">
             <div data-gsap="headline" className="lg:col-span-8 space-y-3">
               <div className="flex items-center gap-3">
-                <span data-gsap="parallax" className="inline-flex">
-                  <TridiMark size={24} tone="dark" className="opacity-80 shrink-0" />
-                </span>
+                <TridiMark size={24} tone="dark" className="opacity-80 shrink-0" />
                 <p className="df-eyebrow df-eyebrow-dark">
                   {isAr
                     ? 'إطار الذكاء التجاري من DF.'
@@ -753,9 +783,24 @@ export default function HomePage() {
                     key={stage.id}
                     type="button"
                     data-gsap-item=""
-                    onMouseEnter={() => setActiveIntelIdx(idx)}
-                    onFocus={() => setActiveIntelIdx(idx)}
-                    onClick={() => setActiveIntelIdx(idx)}
+                    onMouseEnter={() => {
+                      setActiveIntelIdx(idx);
+                      window.dispatchEvent(
+                        new CustomEvent('df:select-intelligence-stage', { detail: { index: idx } })
+                      );
+                    }}
+                    onFocus={() => {
+                      setActiveIntelIdx(idx);
+                      window.dispatchEvent(
+                        new CustomEvent('df:select-intelligence-stage', { detail: { index: idx } })
+                      );
+                    }}
+                    onClick={() => {
+                      setActiveIntelIdx(idx);
+                      window.dispatchEvent(
+                        new CustomEvent('df:select-intelligence-stage', { detail: { index: idx } })
+                      );
+                    }}
                     aria-pressed={isSelected}
                     className={`group text-start border-t pt-6 pb-5 px-5 rounded-[20px] space-y-3 transition-[transform,border-color,background-color,opacity] duration-[var(--dur-base)] ease-[var(--ease-out)] cursor-pointer ${
                       isSelected
@@ -789,7 +834,7 @@ export default function HomePage() {
       </Section>
 
       {/* 05 CORE PRACTICES + DF. STUDIO — L-Shaped Architectural Chapter */}
-      <Section surface="page" className="py-16 sm:py-24 lg:py-28">
+      <Section surface="page" data-scene-anchor="services" className="py-16 sm:py-24 lg:py-28">
         <Container className="space-y-12 sm:space-y-16">
           <div className="grid gap-10 lg:gap-14 lg:grid-cols-12 lg:items-start">
             {/* Sticky Left Anchor: Thesis + Live Practice Context */}
@@ -974,7 +1019,7 @@ export default function HomePage() {
       </Section>
 
       {/* 06 HOSPITALITY & INDUSTRIES — Asymmetric Contrast Split */}
-      <Section surface="tint" className="py-16 sm:py-24 lg:py-28">
+      <Section surface="tint" data-scene-anchor="industries" className="py-16 sm:py-24 lg:py-28">
         <Container>
           <div className="grid gap-10 lg:grid-cols-12 lg:items-stretch">
             {/* Dark Hospitality Anchor */}
@@ -984,9 +1029,7 @@ export default function HomePage() {
                   <p className="df-eyebrow df-eyebrow-dark">
                     {isAr ? 'تخصص الضيافة' : 'Hospitality Practice'}
                   </p>
-                  <span data-gsap="parallax" className="inline-flex">
-                    <TridiMark size={26} tone="dark" className="opacity-75 shrink-0" />
-                  </span>
+                  <TridiMark size={26} tone="dark" className="opacity-75 shrink-0" />
                 </div>
 
                 <SectionHeading as="h2" size="h2" tone="dark">

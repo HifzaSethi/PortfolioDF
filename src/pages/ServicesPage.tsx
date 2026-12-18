@@ -162,7 +162,7 @@ export default function ServicesPage() {
       />
 
       {/* Desktop Horizontal Scroll-Pinned Sequence / Mobile Vertical Stack */}
-      <Section surface="page" className="overflow-x-clip">
+      <Section surface="page" data-scene-anchor="services" className="overflow-x-clip">
         <div
           ref={pinSectionRef}
           data-gsap-pinned={isDesktopPin && !reducedMotion ? 'true' : undefined}

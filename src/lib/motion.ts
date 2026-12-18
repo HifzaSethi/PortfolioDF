@@ -36,10 +36,19 @@ export function usePageChoreography(
       try {
         const isRtl = document.documentElement.dir === 'rtl';
         const isDesktop = window.innerWidth >= 768;
+        const fontReady =
+          document.fonts && typeof document.fonts.ready?.then === 'function'
+            ? Promise.race([
+                document.fonts.ready,
+                new Promise<void>((resolve) => window.setTimeout(resolve, 150)),
+              ])
+            : Promise.resolve();
+
         const [gsapMod, stMod, splitMod] = await Promise.all([
           import('gsap'),
           import('gsap/ScrollTrigger'),
           isRtl ? Promise.resolve(null) : import('gsap/SplitText'),
+          fontReady,
         ]);
         if (disposed || !containerRef.current) return;
 
@@ -314,8 +323,11 @@ export function usePageChoreography(
         }, activeScope);
 
         refreshTimer = window.setTimeout(() => {
-          if (!disposed) ScrollTrigger.refresh();
-        }, 100);
+          if (!disposed) {
+            ScrollTrigger.sort();
+            ScrollTrigger.refresh();
+          }
+        }, 120);
       } catch {
         // Fallback silently with natural CSS visibility
       }

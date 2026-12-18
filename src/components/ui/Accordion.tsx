@@ -67,7 +67,7 @@ export function Accordion({
               onClick={() => toggle(item.id)}
               className={`flex w-full min-h-[52px] items-center justify-between gap-4 py-4 px-2 text-start df-interactive ${
                 isDark
-                  ? 'text-[var(--white)] hover:text-[var(--blue-hi)]'
+                  ? 'text-[var(--white)] hover:text-[var(--pink-hi)]'
                   : 'text-[var(--text-primary)] hover:text-[var(--link-accent)]'
               }`}
             >

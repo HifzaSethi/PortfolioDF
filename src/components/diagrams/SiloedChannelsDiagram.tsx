@@ -213,9 +213,9 @@ export function SiloedChannelsDiagram() {
         </div>
 
         {/* Five vertical lanes separated by dashed walls + scroll-scrubbed unifying bridges */}
-        <div className="relative grid grid-cols-5 items-stretch gap-2 sm:gap-4 min-h-[146px] sm:min-h-[164px]">
+        <div className="relative grid grid-cols-2 sm:grid-cols-5 items-stretch gap-3 sm:gap-4 min-h-[146px] sm:min-h-[164px]">
           <svg
-            className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+            className="hidden sm:block pointer-events-none absolute inset-0 h-full w-full overflow-visible"
             viewBox="0 0 500 156"
             preserveAspectRatio="none"
           >
@@ -282,12 +282,14 @@ export function SiloedChannelsDiagram() {
                       : `opacity 520ms cubic-bezier(0.22, 1, 0.36, 1) ${transitionDelay}, transform 520ms cubic-bezier(0.22, 1, 0.36, 1) ${transitionDelay}`,
                   } as React.CSSProperties
                 }
-                className="relative flex flex-col items-center justify-between px-0.5 sm:px-1.5 py-2"
+                className={`relative flex flex-col items-center justify-between px-1 sm:px-1.5 py-2 ${
+                  index === LANES.length - 1 ? 'col-span-2 sm:col-span-1 max-w-[180px] sm:max-w-none w-full mx-auto' : ''
+                }`}
               >
                 {/* Dead-end pulse rising toward dashed boundary and fading before crossing */}
                 {lane.showDeadEndPulse && (
                   <span
-                    className="df-silo-deadend pointer-events-none absolute end-0 sm:end-1 top-6 h-1.5 w-1.5 rounded-[1px] bg-[var(--pink)]"
+                    className="hidden sm:block df-silo-deadend pointer-events-none absolute end-0 sm:end-1 top-6 h-1.5 w-1.5 rounded-[1px] bg-[var(--pink)]"
                   />
                 )}
 

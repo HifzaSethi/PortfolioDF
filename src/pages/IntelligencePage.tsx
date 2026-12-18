@@ -46,9 +46,9 @@ export default function IntelligencePage() {
         surface="dark-mesh"
         title={
           isAr ? (
-            <AccentWord tone="purple">الذكاء التجاري.</AccentWord>
+            <AccentWord>الذكاء التجاري.</AccentWord>
           ) : (
-            <AccentWord tone="purple">Intelligence.</AccentWord>
+            <AccentWord>Intelligence.</AccentWord>
           )
         }
         lead={

@@ -2,10 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { MOTION_CONFIG } from '../../config/motion';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { useTheme } from '../../hooks/useTheme';
 import { useLanguage } from '../../i18n/useLanguage';
 import { useIntro } from '../intro/IntroContext';
-import { createLiquidEngine, type LiquidEngineController } from './liquidEngine';
 
 const FINE_HOVER_QUERY = '(hover: hover) and (pointer: fine)';
 
@@ -15,13 +13,10 @@ export function LiquidCursor() {
   const { pathname } = useLocation();
   const { isActive: introActive } = useIntro();
   const reducedMotion = useReducedMotion();
-  const { theme } = useTheme();
   const { isRtl } = useLanguage();
 
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dotRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
-  const engineRef = useRef<LiquidEngineController | null>(null);
 
   const [fineHover, setFineHover] = useState<boolean>(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
@@ -38,37 +33,6 @@ export function LiquidCursor() {
   }, []);
 
   const enabled = fineHover && !reducedMotion && !introActive && !pathname.startsWith('/admin');
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!enabled || !canvas) return;
-
-    const controller = createLiquidEngine(canvas, {
-      mode: 'window',
-      theme,
-      maxRipples: 4,
-      maxBubbles: 4,
-      maxParticles: 10,
-      ambientDustCount: 10,
-      spawnDistancePx: 32,
-      rippleStartRadius: 6,
-      rippleEndRadius: 40,
-      rippleDurationMs: 700,
-      rippleAlpha: 0.085,
-      dprCap: 1.25,
-      idleStopMs: 1100,
-    });
-    engineRef.current = controller;
-
-    return () => {
-      controller.destroy();
-      engineRef.current = null;
-    };
-  }, [enabled]);
-
-  useEffect(() => {
-    engineRef.current?.setTheme(theme);
-  }, [theme]);
 
   // Precision cursor dot + lagging outer ring with contextual Drag/Interactive feedback
   useEffect(() => {
@@ -208,11 +172,6 @@ export function LiquidCursor() {
 
   return (
     <>
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[4] h-full w-full"
-      />
       <div ref={ringRef} aria-hidden="true" className="df-cursor-ring" data-cursor-state="default">
         <span className="df-cursor-label">{isRtl ? 'اسحب' : 'Drag'}</span>
       </div>

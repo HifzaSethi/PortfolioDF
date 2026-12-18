@@ -45,28 +45,28 @@ export function createDfStudioLighting(
   const isDay = theme === 'day';
   const backdropHex = getStudioBackdropHex(theme);
   scene.background = new THREE.Color(backdropHex);
-  scene.fog = new THREE.Fog(backdropHex, 10.5, 22);
+  scene.fog = new THREE.Fog(backdropHex, 12.5, 28);
 
   // Warm/Cool studio hemisphere fill (never flat ambient alone)
   const hemisphereLight = new THREE.HemisphereLight(
     isDay ? 0xffffff : 0xc8d4ff,
-    isDay ? 0xd4cdc0 : 0x090910,
-    isDay ? 1.1 : 0.48
+    isDay ? 0xd0c9bc : 0x090910,
+    isDay ? 1.05 : 0.48
   );
   scene.add(hemisphereLight);
 
-  // 1. Key Directional Light (Warm white studio key, tight shadow frustum on GPU)
-  const keyLight = new THREE.DirectionalLight(0xfff9f0, isDay ? 2.35 : 2.1);
+  // 1. Key Directional Light (Warm white studio key, wide shadow frustum on GPU)
+  const keyLight = new THREE.DirectionalLight(0xfff9f0, isDay ? 2.45 : 2.15);
   keyLight.position.set(-4.2, 5.4, 5.8);
   if (!isSoftwareGl) {
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.mapSize.set(512, 512);
     keyLight.shadow.camera.near = 1;
-    keyLight.shadow.camera.far = 18;
-    keyLight.shadow.camera.left = -3.6;
-    keyLight.shadow.camera.right = 3.6;
-    keyLight.shadow.camera.top = 3.6;
-    keyLight.shadow.camera.bottom = -3.6;
+    keyLight.shadow.camera.far = 22;
+    keyLight.shadow.camera.left = -6.5;
+    keyLight.shadow.camera.right = 6.5;
+    keyLight.shadow.camera.top = 5.0;
+    keyLight.shadow.camera.bottom = -5.0;
     keyLight.shadow.bias = -0.0004;
     keyLight.shadow.normalBias = 0.02;
     keyLight.shadow.radius = 3;

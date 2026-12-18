@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Logo } from '../components/brand/Logo';
@@ -17,21 +17,15 @@ import { FOUNDING_YEAR, SHOW_TM } from '../config/brand';
 import { SITE_CONFIG } from '../config/site';
 import { LEADERSHIP_MEMBERS } from '../data/leadership';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useTilt } from '../hooks/useTilt';
 import { useLocalizedData } from '../i18n/data.ar';
 import { useLanguage } from '../i18n/useLanguage';
 import { usePageChoreography } from '../lib/motion';
 
-const DfStudioStage = lazy(() => import('../components/three/DfStudioStage'));
-
-const CYCLING_WORDS_EN = ['Connects', 'Explains', 'Directs', 'Grows'] as const;
-
 export default function AboutPage() {
   usePageMeta('/about');
   const pageRef = useRef<HTMLDivElement | null>(null);
   const originTiltRef = useTilt<HTMLDListElement>(true);
-  const reducedMotion = useReducedMotion();
   usePageChoreography(pageRef);
 
   const { localePath } = useLanguage();
@@ -44,15 +38,6 @@ export default function AboutPage() {
     theDotCopy,
     intelligenceStages,
   } = useLocalizedData();
-
-  const [cycleIndex, setCycleIndex] = useState(0);
-  useEffect(() => {
-    if (isAr || reducedMotion) return;
-    const timer = window.setInterval(() => {
-      setCycleIndex((prev) => (prev + 1) % CYCLING_WORDS_EN.length);
-    }, 2400);
-    return () => window.clearInterval(timer);
-  }, [isAr, reducedMotion]);
 
   return (
     <div ref={pageRef}>
@@ -120,13 +105,7 @@ export default function AboutPage() {
                   </>
                 ) : (
                   <>
-                    Intelligence that{' '}
-                    <span
-                      key={CYCLING_WORDS_EN[cycleIndex]}
-                      className="font-extrabold text-[var(--pink)] inline-block transition-opacity duration-300"
-                    >
-                      {reducedMotion ? 'Connects' : CYCLING_WORDS_EN[cycleIndex]}
-                    </span>
+                    Intelligence that <AccentWord>Connects</AccentWord>
                   </>
                 )}
               </p>
@@ -265,22 +244,16 @@ export default function AboutPage() {
             ))}
           </div>
 
-          <div className="rounded-[28px] border border-[rgba(255,255,255,0.08)] bg-[#14141B] overflow-hidden grid lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-5">
-              <Suspense
-                fallback={
-                  <div className="flex h-[260px] sm:h-[300px] items-center justify-center bg-[#07070A]">
-                    <Logo variant="icon" theme="dark" size="md" />
-                  </div>
-                }
-              >
-                <DfStudioStage
-                  variant="dot-snap"
-                  className="h-[260px] sm:h-[300px] w-full border-b lg:border-b-0 lg:border-e border-[rgba(255,255,255,0.08)]"
-                />
-              </Suspense>
+          <div className="rounded-[28px] border border-[rgba(255,255,255,0.08)] bg-transparent overflow-hidden grid lg:grid-cols-12 lg:items-center">
+            <div
+              data-scene-anchor="the-dot"
+              className="lg:col-span-5 flex h-[240px] sm:h-[300px] w-full items-center justify-center border-b lg:border-b-0 lg:border-e border-[rgba(255,255,255,0.08)] bg-transparent"
+            >
+              <div className="flex items-center gap-4 md:hidden">
+                <Logo variant="icon" theme="dark" size="md" />
+              </div>
             </div>
-            <div data-gsap="body" className="lg:col-span-7 p-6 sm:p-12 space-y-4">
+            <div data-gsap="body" className="lg:col-span-7 bg-[#14141B]/90 p-6 sm:p-12 space-y-4">
               <div className="flex items-center gap-3">
                 <Logo variant="icon" theme="dark" size="sm" />
                 <span className="df-eyebrow df-eyebrow-dark">

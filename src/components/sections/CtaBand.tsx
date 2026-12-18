@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useT } from '../../i18n/useLanguage';
@@ -17,7 +17,7 @@ export function CtaBand({ serviceParam }: CtaBandProps) {
   const t = useT();
   const reducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [hovered, setHovered] = useState(false);
+  const glowRef = useRef<HTMLDivElement | null>(null);
 
   const destination = serviceParam
     ? `/contact?service=${encodeURIComponent(serviceParam)}`
@@ -30,7 +30,9 @@ export function CtaBand({ serviceParam }: CtaBandProps) {
     const y = e.clientY - rect.top;
     sectionRef.current.style.setProperty('--cta-mx', `${x.toFixed(0)}px`);
     sectionRef.current.style.setProperty('--cta-my', `${y.toFixed(0)}px`);
-    if (!hovered) setHovered(true);
+    if (glowRef.current) {
+      glowRef.current.style.opacity = '1';
+    }
   };
 
   return (
@@ -38,16 +40,19 @@ export function CtaBand({ serviceParam }: CtaBandProps) {
       ref={sectionRef}
       id="cta-band"
       data-cta-band="true"
+      data-scene-anchor="contact"
       surface="dark-mesh"
       onPointerMove={handlePointerMove}
-      onPointerLeave={() => setHovered(false)}
+      onPointerLeave={() => {
+        if (glowRef.current) glowRef.current.style.opacity = '0';
+      }}
       backdrop={
         !reducedMotion ? (
           <div
+            ref={glowRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-[var(--dur-slow)] ease-[var(--ease-out)]"
+            className="pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-[var(--dur-slow)] ease-[var(--ease-out)]"
             style={{
-              opacity: hovered ? 1 : 0,
               background:
                 'radial-gradient(380px circle at var(--cta-mx, 50%) var(--cta-my, 50%), rgba(226, 51, 137, 0.14), transparent 72%)',
             }}
@@ -60,9 +65,7 @@ export function CtaBand({ serviceParam }: CtaBandProps) {
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
           <div data-gsap="headline" className="lg:col-span-8 space-y-5">
             <div className="flex items-center gap-3">
-              <span data-gsap="parallax" className="inline-flex">
-                <TridiMark size={22} tone="dark" className="opacity-75 shrink-0" />
-              </span>
+              <TridiMark size={22} tone="dark" className="opacity-75 shrink-0" />
               <span className="df-eyebrow df-eyebrow-dark">
                 {t.footer.badgePerformance}
               </span>

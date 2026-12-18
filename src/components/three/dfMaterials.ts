@@ -198,33 +198,33 @@ export function createDfStudioMaterials(
 
   const blackHex = getCssToken('--black', '#07070A');
   const pinkHex = getCssToken('--pink', BRAND_DOT);
-  const ringAlloyHex = isDay ? '#363846' : '#3C3F4E';
-  const glassAttenHex = isDay ? '#2B2D3A' : '#3E3A4A';
+  const ringAlloyHex = isDay ? '#262936' : '#3E4254';
+  const glassAttenHex = isDay ? '#1C1E2B' : '#3E3A4A';
 
   // 1. Primary Sculpted DF. Silhouette — Brushed Satin Titanium
   const markBodyMaterial = isSoftwareGl
     ? new THREE.MeshStandardMaterial({
-        color: new THREE.Color(isDay ? '#14151C' : '#2C3042'),
+        color: new THREE.Color(isDay ? '#101118' : '#2C3042'),
         metalness: 0.86,
         roughness: 0.22,
         roughnessMap: textures.brushedRoughnessMap,
         normalMap: textures.brushedNormalMap,
         normalScale: new THREE.Vector2(0.16, 0.16),
-        envMapIntensity: isDay ? 1.7 : 2.45,
+        envMapIntensity: isDay ? 1.55 : 2.45,
       })
     : new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color(isDay ? '#13141B' : '#2A2E40'),
+        color: new THREE.Color(isDay ? '#0F1017' : '#2A2E40'),
         metalness: 0.92,
         roughness: 0.2,
         roughnessMap: textures.brushedRoughnessMap,
         normalMap: textures.brushedNormalMap,
         normalScale: new THREE.Vector2(0.18, 0.18),
-        clearcoat: 0.56,
+        clearcoat: 0.6,
         clearcoatRoughness: 0.1,
         anisotropy: 0.72,
         anisotropyRotation: -0.21,
         reflectivity: 1.0,
-        envMapIntensity: isDay ? 1.9 : 2.65,
+        envMapIntensity: isDay ? 1.75 : 2.65,
       });
 
   // 2. Sculpted Magenta Dot — High-Gloss Ruby-Magenta Lacquer
@@ -232,7 +232,7 @@ export function createDfStudioMaterials(
     ? new THREE.MeshStandardMaterial({
         color: new THREE.Color(pinkHex),
         emissive: new THREE.Color(pinkHex),
-        emissiveIntensity: isDay ? 0.16 : 0.34,
+        emissiveIntensity: isDay ? 0.14 : 0.34,
         metalness: 0.36,
         roughness: 0.12,
         envMapIntensity: 1.65,
@@ -240,7 +240,7 @@ export function createDfStudioMaterials(
     : new THREE.MeshPhysicalMaterial({
         color: new THREE.Color(pinkHex),
         emissive: new THREE.Color(pinkHex),
-        emissiveIntensity: isDay ? 0.12 : 0.28,
+        emissiveIntensity: isDay ? 0.1 : 0.28,
         metalness: 0.32,
         roughness: 0.08,
         clearcoat: 1.0,
@@ -248,42 +248,41 @@ export function createDfStudioMaterials(
         iridescence: 0.22,
         iridescenceIOR: 1.38,
         reflectivity: 1.0,
-        envMapIntensity: isDay ? 1.85 : 2.2,
+        envMapIntensity: isDay ? 1.8 : 2.2,
       });
 
-  // 3. Optical Crystal Ring — Smoky Crystal on Light, Clean Quartz on Dark
+  // 3. Optical Crystal Ring — Single-pass Clearcoat Smoked Quartz (avoids extra transmission FBO pass)
   const glassRingMaterial = isSoftwareGl
     ? new THREE.MeshStandardMaterial({
-        color: new THREE.Color(isDay ? '#3D404F' : '#8A8EA4'),
-        metalness: 0.24,
+        color: new THREE.Color(isDay ? '#2A2D3B' : '#8A8EA4'),
+        metalness: 0.28,
         roughness: 0.12,
         transparent: true,
-        opacity: isDay ? 0.56 : 0.36,
+        opacity: isDay ? 0.68 : 0.38,
         depthWrite: false,
         envMapIntensity: 1.55,
       })
     : new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color(isDay ? '#C8CCD8' : '#E2E4EC'),
-        metalness: 0.05,
+        color: new THREE.Color(isDay ? glassAttenHex : '#D4D7E4'),
+        metalness: 0.14,
         roughness: 0.06,
-        transmission: 0.88,
-        ior: 1.54,
-        thickness: 0.72,
-        attenuationColor: new THREE.Color(glassAttenHex),
-        attenuationDistance: isDay ? 1.25 : 2.1,
+        transparent: true,
+        opacity: isDay ? 0.42 : 0.26,
+        ior: 1.55,
+        reflectivity: 1.0,
         clearcoat: 1.0,
         clearcoatRoughness: 0.04,
         depthWrite: false,
-        envMapIntensity: isDay ? 1.75 : 2.05,
+        envMapIntensity: isDay ? 1.65 : 2.05,
       });
 
   // 4. Calibrated Anodized Bezel Ring — Satin Dark Platinum / Graphite
   const violetRingMaterial = new THREE.MeshStandardMaterial({
     color: new THREE.Color(ringAlloyHex),
     metalness: 0.88,
-    roughness: 0.24,
+    roughness: 0.22,
     roughnessMap: textures.brushedRoughnessMap,
-    envMapIntensity: isDay ? 1.65 : 2.0,
+    envMapIntensity: isDay ? 1.5 : 2.0,
   });
 
   // 5. Calibration Orbital Node — Machined Obsidian / Magenta Core
@@ -308,7 +307,7 @@ export function createDfStudioMaterials(
 
   // 6. Matte Architectural Plinth — Deep Matte Basalt / Warm Gallery Stone
   const plinthMatteMaterial = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(isDay ? '#DFDCD4' : '#0E0F16'),
+    color: new THREE.Color(isDay ? '#D7D3CA' : '#0E0F16'),
     metalness: 0.08,
     roughness: 0.86,
     roughnessMap: textures.matteRoughnessMap,
@@ -317,7 +316,7 @@ export function createDfStudioMaterials(
 
   // 7. Plinth Chamfer Collar — Dark Satin Graphite Trim
   const plinthTrimMaterial = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(isDay ? '#353742' : blackHex),
+    color: new THREE.Color(isDay ? '#2B2D38' : blackHex),
     metalness: 0.72,
     roughness: 0.32,
     roughnessMap: textures.brushedRoughnessMap,
@@ -328,7 +327,7 @@ export function createDfStudioMaterials(
   const shadowPlaneMaterial = new THREE.MeshBasicMaterial({
     map: textures.contactShadowMap,
     transparent: true,
-    opacity: isDay ? 0.54 : 0.62,
+    opacity: isDay ? 0.56 : 0.62,
     depthWrite: false,
   });
 
@@ -369,41 +368,40 @@ export function applyThemeToMaterials(
   const isDay = theme === 'day';
   const blackHex = getCssToken('--black', '#07070A');
   const pinkHex = getCssToken('--pink', BRAND_DOT);
-  const ringAlloyHex = isDay ? '#363846' : '#3C3F4E';
-  const glassAttenHex = isDay ? '#2B2D3A' : '#3E3A4A';
+  const ringAlloyHex = isDay ? '#262936' : '#3E4254';
+  const glassAttenHex = isDay ? '#1C1E2B' : '#3E3A4A';
 
-  mats.markBodyMaterial.color.set(isDay ? '#13141B' : '#2A2E40');
-  mats.markBodyMaterial.envMapIntensity = isDay ? (isSoftwareGl ? 1.7 : 1.9) : isSoftwareGl ? 2.45 : 2.65;
+  mats.markBodyMaterial.color.set(isDay ? '#0F1017' : '#2A2E40');
+  mats.markBodyMaterial.envMapIntensity = isDay ? (isSoftwareGl ? 1.55 : 1.75) : isSoftwareGl ? 2.45 : 2.65;
 
   mats.markDotMaterial.color.set(pinkHex);
   mats.markDotMaterial.emissive.set(pinkHex);
-  mats.markDotMaterial.emissiveIntensity = isDay ? (isSoftwareGl ? 0.16 : 0.12) : isSoftwareGl ? 0.34 : 0.28;
-  mats.markDotMaterial.envMapIntensity = isDay ? 1.85 : 2.2;
+  mats.markDotMaterial.emissiveIntensity = isDay ? (isSoftwareGl ? 0.14 : 0.1) : isSoftwareGl ? 0.34 : 0.28;
+  mats.markDotMaterial.envMapIntensity = isDay ? 1.8 : 2.2;
 
   if (mats.glassRingMaterial instanceof THREE.MeshPhysicalMaterial && !isSoftwareGl) {
-    mats.glassRingMaterial.color.set(isDay ? '#C8CCD8' : '#E2E4EC');
-    mats.glassRingMaterial.attenuationColor.set(glassAttenHex);
-    mats.glassRingMaterial.attenuationDistance = isDay ? 1.25 : 2.1;
-    mats.glassRingMaterial.envMapIntensity = isDay ? 1.75 : 2.05;
+    mats.glassRingMaterial.color.set(isDay ? glassAttenHex : '#D4D7E4');
+    mats.glassRingMaterial.opacity = isDay ? 0.42 : 0.26;
+    mats.glassRingMaterial.envMapIntensity = isDay ? 1.65 : 2.05;
   } else {
-    mats.glassRingMaterial.color.set(isDay ? '#3D404F' : '#8A8EA4');
-    mats.glassRingMaterial.opacity = isDay ? 0.56 : 0.36;
+    mats.glassRingMaterial.color.set(isDay ? '#2A2D3B' : '#8A8EA4');
+    mats.glassRingMaterial.opacity = isDay ? 0.68 : 0.38;
   }
 
   mats.violetRingMaterial.color.set(ringAlloyHex);
-  mats.violetRingMaterial.envMapIntensity = isDay ? 1.65 : 2.0;
+  mats.violetRingMaterial.envMapIntensity = isDay ? 1.5 : 2.0;
 
   mats.blueNodeMaterial.color.set(pinkHex);
   mats.blueNodeMaterial.emissive.set(pinkHex);
   mats.blueNodeMaterial.emissiveIntensity = isDay ? (isSoftwareGl ? 0.12 : 0.1) : isSoftwareGl ? 0.24 : 0.22;
 
-  mats.plinthMatteMaterial.color.set(isDay ? '#DFDCD4' : '#0E0F16');
+  mats.plinthMatteMaterial.color.set(isDay ? '#D7D3CA' : '#0E0F16');
   mats.plinthMatteMaterial.envMapIntensity = isDay ? 0.65 : 0.9;
 
-  mats.plinthTrimMaterial.color.set(isDay ? '#353742' : blackHex);
+  mats.plinthTrimMaterial.color.set(isDay ? '#2B2D38' : blackHex);
   mats.plinthTrimMaterial.envMapIntensity = isDay ? 1.3 : 1.5;
 
-  mats.shadowPlaneMaterial.opacity = isDay ? 0.54 : 0.62;
+  mats.shadowPlaneMaterial.opacity = isDay ? 0.56 : 0.62;
 }
 
 const _tmpColor = new THREE.Color();
@@ -418,14 +416,14 @@ export function tweenMaterialsTowardTheme(
   const isDay = theme === 'day';
   const blackHex = getCssToken('--black', '#07070A');
   const pinkHex = getCssToken('--pink', BRAND_DOT);
-  const ringAlloyHex = isDay ? '#363846' : '#3C3F4E';
-  const glassAttenHex = isDay ? '#2B2D3A' : '#3E3A4A';
+  const ringAlloyHex = isDay ? '#262936' : '#3E4254';
+  const glassAttenHex = isDay ? '#1C1E2B' : '#3E3A4A';
 
-  _tmpColor.set(isDay ? '#13141B' : '#2A2E40');
+  _tmpColor.set(isDay ? '#0F1017' : '#2A2E40');
   mats.markBodyMaterial.color.lerp(_tmpColor, a);
   mats.markBodyMaterial.envMapIntensity = THREE.MathUtils.lerp(
     mats.markBodyMaterial.envMapIntensity,
-    isDay ? (isSoftwareGl ? 1.7 : 1.9) : isSoftwareGl ? 2.45 : 2.65,
+    isDay ? (isSoftwareGl ? 1.55 : 1.75) : isSoftwareGl ? 2.45 : 2.65,
     a
   );
 
@@ -434,36 +432,34 @@ export function tweenMaterialsTowardTheme(
   mats.markDotMaterial.emissive.lerp(_tmpColor, a);
   mats.markDotMaterial.emissiveIntensity = THREE.MathUtils.lerp(
     mats.markDotMaterial.emissiveIntensity,
-    isDay ? (isSoftwareGl ? 0.16 : 0.12) : isSoftwareGl ? 0.34 : 0.28,
+    isDay ? (isSoftwareGl ? 0.14 : 0.1) : isSoftwareGl ? 0.34 : 0.28,
     a
   );
   mats.markDotMaterial.envMapIntensity = THREE.MathUtils.lerp(
     mats.markDotMaterial.envMapIntensity,
-    isDay ? 1.85 : 2.2,
+    isDay ? 1.8 : 2.2,
     a
   );
 
   if (mats.glassRingMaterial instanceof THREE.MeshPhysicalMaterial && !isSoftwareGl) {
-    _tmpColor.set(isDay ? '#C8CCD8' : '#E2E4EC');
+    _tmpColor.set(isDay ? glassAttenHex : '#D4D7E4');
     mats.glassRingMaterial.color.lerp(_tmpColor, a);
-    _tmpColor.set(glassAttenHex);
-    mats.glassRingMaterial.attenuationColor.lerp(_tmpColor, a);
-    mats.glassRingMaterial.attenuationDistance = THREE.MathUtils.lerp(
-      mats.glassRingMaterial.attenuationDistance,
-      isDay ? 1.25 : 2.1,
+    mats.glassRingMaterial.opacity = THREE.MathUtils.lerp(
+      mats.glassRingMaterial.opacity,
+      isDay ? 0.42 : 0.26,
       a
     );
     mats.glassRingMaterial.envMapIntensity = THREE.MathUtils.lerp(
       mats.glassRingMaterial.envMapIntensity,
-      isDay ? 1.75 : 2.05,
+      isDay ? 1.65 : 2.05,
       a
     );
   } else {
-    _tmpColor.set(isDay ? '#3D404F' : '#8A8EA4');
+    _tmpColor.set(isDay ? '#2A2D3B' : '#8A8EA4');
     mats.glassRingMaterial.color.lerp(_tmpColor, a);
     mats.glassRingMaterial.opacity = THREE.MathUtils.lerp(
       mats.glassRingMaterial.opacity,
-      isDay ? 0.56 : 0.36,
+      isDay ? 0.68 : 0.38,
       a
     );
   }
@@ -472,7 +468,7 @@ export function tweenMaterialsTowardTheme(
   mats.violetRingMaterial.color.lerp(_tmpColor, a);
   mats.violetRingMaterial.envMapIntensity = THREE.MathUtils.lerp(
     mats.violetRingMaterial.envMapIntensity,
-    isDay ? 1.65 : 2.0,
+    isDay ? 1.5 : 2.0,
     a
   );
 
@@ -482,7 +478,7 @@ export function tweenMaterialsTowardTheme(
     a
   );
 
-  _tmpColor.set(isDay ? '#DFDCD4' : '#0E0F16');
+  _tmpColor.set(isDay ? '#D7D3CA' : '#0E0F16');
   mats.plinthMatteMaterial.color.lerp(_tmpColor, a);
   mats.plinthMatteMaterial.envMapIntensity = THREE.MathUtils.lerp(
     mats.plinthMatteMaterial.envMapIntensity,
@@ -490,7 +486,7 @@ export function tweenMaterialsTowardTheme(
     a
   );
 
-  _tmpColor.set(isDay ? '#353742' : blackHex);
+  _tmpColor.set(isDay ? '#2B2D38' : blackHex);
   mats.plinthTrimMaterial.color.lerp(_tmpColor, a);
   mats.plinthTrimMaterial.envMapIntensity = THREE.MathUtils.lerp(
     mats.plinthTrimMaterial.envMapIntensity,
@@ -500,7 +496,7 @@ export function tweenMaterialsTowardTheme(
 
   mats.shadowPlaneMaterial.opacity = THREE.MathUtils.lerp(
     mats.shadowPlaneMaterial.opacity,
-    isDay ? 0.54 : 0.62,
+    isDay ? 0.56 : 0.62,
     a
   );
 }

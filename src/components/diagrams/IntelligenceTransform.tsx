@@ -7,7 +7,7 @@ import { useLanguage, useT } from '../../i18n/useLanguage';
 function hexToRgba(hex: string, alpha: number): string {
   const clean = hex.replace('#', '').trim();
   const parsed = Number.parseInt(clean, 16);
-  if (Number.isNaN(parsed)) return `rgba(157, 0, 255, ${alpha})`;
+  if (Number.isNaN(parsed)) return `rgba(226, 51, 137, ${alpha})`;
   return `rgba(${(parsed >> 16) & 255}, ${(parsed >> 8) & 255}, ${parsed & 255}, ${alpha})`;
 }
 
@@ -195,13 +195,12 @@ export function IntelligenceTransform({
 
     const isInsideDarkContainer = () => Boolean(host.closest('.df-mesh'));
 
-    const black = getCssToken('--black', '#010102');
-    const white = getCssToken('--white', '#F4F1EA');
-    const gray = getCssToken('--gray', '#C1C1C1');
-    const blue = getCssToken('--blue', '#0057FF');
-    const blueHi = getCssToken('--blue-hi', '#1A73FF');
-    const purple = getCssToken('--purple', '#B34FFF');
-    const purpleSoft = getCssToken('--purple-soft', '#B34FFF');
+    const black = getCssToken('--black', '#07070A');
+    const white = getCssToken('--white', '#F4F4F6');
+    const gray = getCssToken('--gray', '#9A9891');
+    const pink = getCssToken('--pink', '#E23389');
+    const pinkHi = getCssToken('--pink-hi', '#EC56A0');
+    const pinkDay = getCssToken('--pink-aa-day', '#C41C6F');
     const fontSans = getCssToken(
       '--font-sans',
       'ui-sans-serif, system-ui, -apple-system, sans-serif'
@@ -218,8 +217,8 @@ export function IntelligenceTransform({
     let timeSec = 0;
     let disposed = false;
 
-    const darkPalette = [purpleSoft, blueHi, white];
-    const lightPalette = [purple, blue, black];
+    const darkPalette = [pinkHi, pink, white];
+    const lightPalette = [pink, pinkDay, black];
     const slantedSkew = -0.21256; // tan(-12deg)
 
     const drawSlantRectDirect = (x: number, y: number, w: number, h: number) => {
@@ -239,12 +238,15 @@ export function IntelligenceTransform({
       if (alpha <= 0.02) return;
       ctx.save();
       ctx.globalAlpha = clamp01(alpha);
-      ctx.font = `600 11px ${activeFont}`;
+      const isNarrow = width < 420;
+      ctx.font = `600 ${isNarrow ? 10 : 11}px ${activeFont}`;
       const tw = ctx.measureText(label).width;
-      const pw = Math.max(58, tw + 22);
-      const ph = sub ? 34 : 24;
+      const pw = Math.max(isNarrow ? 50 : 58, tw + (isNarrow ? 16 : 22));
+      const ph = sub ? (isNarrow ? 30 : 34) : isNarrow ? 22 : 24;
+      const clampedX = Math.max(pw * 0.5 + 8, Math.min(width - pw * 0.5 - 8, cx));
+      const clampedY = Math.max(ph * 0.5 + 8, Math.min(height - ph * 0.5 - 8, cy));
 
-      ctx.translate(cx, cy);
+      ctx.translate(clampedX, clampedY);
       ctx.fillStyle = darkBg ? hexToRgba(black, 0.88) : hexToRgba(white, 0.94);
       ctx.strokeStyle =
         accentStroke ?? (darkBg ? hexToRgba(gray, 0.36) : hexToRgba(black, 0.24));
@@ -312,10 +314,11 @@ export function IntelligenceTransform({
       const wIntel = smoothstep(0.45, 0.62, p);
       const wAction = smoothstep(0.70, 0.86, p);
 
-      const dotCx = width * 0.43;
+      const isNarrow = width < 420;
+      const dotCx = width * (isNarrow ? 0.34 : 0.43);
       const dotCy = height * 0.50;
-      const chartStartX = width * 0.63;
-      const chartEndX = width * 0.90;
+      const chartStartX = width * (isNarrow ? 0.52 : 0.63);
+      const chartEndX = width * (isNarrow ? 0.93 : 0.90);
       const chartBaseY = height * 0.72;
       const chartTopY = height * 0.26;
 
@@ -396,12 +399,12 @@ export function IntelligenceTransform({
               ctx.strokeStyle =
                 i % 3 === 0
                   ? darkBg
-                    ? hexToRgba(purpleSoft, alpha)
-                    : hexToRgba(purple, alpha)
+                    ? hexToRgba(pinkHi, alpha)
+                    : hexToRgba(pink, alpha)
                   : i % 3 === 1
                     ? darkBg
-                      ? hexToRgba(blueHi, alpha)
-                      : hexToRgba(blue, alpha)
+                      ? hexToRgba(pink, alpha * 0.85)
+                      : hexToRgba(pinkDay, alpha * 0.85)
                     : darkBg
                       ? hexToRgba(white, alpha * 0.95)
                       : hexToRgba(black, alpha * 0.95);
@@ -422,8 +425,8 @@ export function IntelligenceTransform({
 
         if (!cachedBeamGrad || cachedBeamDark !== darkBg) {
           const grad = ctx.createLinearGradient(dotCx, dotCy, chartEndX, chartTopY);
-          grad.addColorStop(0, darkBg ? hexToRgba(purpleSoft, 0.34) : hexToRgba(purple, 0.22));
-          grad.addColorStop(0.55, darkBg ? hexToRgba(blueHi, 0.24) : hexToRgba(blue, 0.14));
+          grad.addColorStop(0, darkBg ? hexToRgba(pinkHi, 0.34) : hexToRgba(pink, 0.22));
+          grad.addColorStop(0.55, darkBg ? hexToRgba(pink, 0.22) : hexToRgba(pinkDay, 0.14));
           grad.addColorStop(1, darkBg ? hexToRgba(white, 0.14) : hexToRgba(black, 0.08));
           cachedBeamGrad = grad;
           cachedBeamDark = darkBg;
@@ -443,7 +446,7 @@ export function IntelligenceTransform({
         ctx.save();
         ctx.globalAlpha = wAction;
         const barSteps = 6;
-        const barW = (chartEndX - chartStartX) / barSteps - 6;
+        const barW = Math.max(4, (chartEndX - chartStartX) / barSteps - (isNarrow ? 4 : 6));
         for (let b = 0; b < barSteps; b++) {
           const frac = (b + 1) / barSteps;
           const bh = lerp(18, chartBaseY - chartTopY, Math.pow(frac, 1.15));
@@ -456,15 +459,15 @@ export function IntelligenceTransform({
                 : black
               : b >= barSteps - 2
                 ? darkBg
-                  ? purpleSoft
-                  : purple
+                  ? pinkHi
+                  : pink
                 : b >= barSteps - 4
                   ? darkBg
-                    ? blueHi
-                    : blue
+                    ? pink
+                    : pinkDay
                   : darkBg
-                    ? hexToRgba(blueHi, 0.72)
-                    : hexToRgba(purple, 0.56);
+                    ? hexToRgba(pink, 0.56)
+                    : hexToRgba(pinkDay, 0.48);
           ctx.fillRect(bx, by, barW, bh * wAction);
         }
 

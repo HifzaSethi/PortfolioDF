@@ -128,7 +128,7 @@ export default function IndustriesPage() {
       />
 
       {/* Typographic Sector Index + Context Panel */}
-      <Section surface="page">
+      <Section surface="page" data-scene-anchor="industries">
         <Container className="space-y-14">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
             <ul

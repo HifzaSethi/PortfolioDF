@@ -241,10 +241,6 @@ export function StudioCinema() {
             </>
           )}
 
-          <div
-            aria-hidden="true"
-            className="df-film-grain pointer-events-none absolute inset-0 z-20"
-          />
         </div>
 
         <div className="relative sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-0 z-30 border-t border-[var(--border-dark)] sm:border-t-0 bg-[var(--black)] sm:bg-transparent sm:bg-gradient-to-t sm:from-[#010102]/95 sm:via-[#010102]/70 sm:to-transparent p-4 sm:p-8 sm:pt-16 text-[var(--white)]">

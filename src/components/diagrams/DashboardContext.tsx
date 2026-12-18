@@ -57,7 +57,7 @@ export function DashboardContext({ tone = 'dark' }: DashboardContextProps) {
               </span>
               <span
                 className={`inline-flex items-center gap-1 text-3xl sm:text-4xl font-extrabold ${
-                  isDark ? 'text-[var(--blue-hi)]' : 'text-[var(--link-accent)]'
+                  isDark ? 'text-[var(--pink-hi)]' : 'text-[var(--link-accent)]'
                 }`}
               >
                 <ArrowUpRight aria-hidden="true" className="h-7 w-7 rtl:-scale-x-100" />

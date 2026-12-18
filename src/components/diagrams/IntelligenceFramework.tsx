@@ -1,11 +1,9 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { SHOW_TM } from '../../config/brand';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useLocalizedData } from '../../i18n/data.ar';
 import { useT } from '../../i18n/useLanguage';
 import { IntelligenceTransform, type TransformMode } from './IntelligenceTransform';
-
-const DfPipelineStage3D = lazy(() => import('../three/DfPipelineStage3D'));
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -243,6 +241,11 @@ export function IntelligenceFramework() {
     if (reducedMotion) {
       syncRailToProgress(STAGE_TARGETS[activeIndex] ?? 0.12);
     }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('df:select-intelligence-stage', { detail: { index: activeIndex } })
+      );
+    }
   }, [activeIndex, reducedMotion, syncRailToProgress]);
 
   const current = intelligenceStages[activeIndex] ?? intelligenceStages[0];
@@ -251,6 +254,7 @@ export function IntelligenceFramework() {
   return (
     <div
       ref={stickyStageRef}
+      data-scene-anchor="intelligence"
       data-gsap-pinned={isScrubbing ? 'true' : undefined}
       className="relative space-y-5 sm:space-y-6"
     >
@@ -272,40 +276,24 @@ export function IntelligenceFramework() {
         </p>
       </div>
 
-      {/* Interactive 3D Intelligence Pipeline Stage (with Canvas 2D fallback on low-power devices) */}
-      {(() => {
-        const canvasFallback = (
-          <IntelligenceTransform
-            mode={transformMode}
-            activeIndex={activeIndex}
-            progressRef={progressRef}
-            replayNonce={replayNonce}
-            onAutoplayAdvance={handleAutoplayAdvance}
-            onSelectStage={selectStage}
-            onReplay={handleReplay}
-          />
-        );
-
-        return (
-          <Suspense fallback={canvasFallback}>
-            <DfPipelineStage3D
-              stages={intelligenceStages}
-              activeIndex={activeIndex}
-              onSelectStage={selectStage}
-              fallback={canvasFallback}
-              className="h-[270px] sm:h-[320px] lg:h-[360px] w-full"
-            />
-          </Suspense>
-        );
-      })()}
+      {/* Interactive Intelligence Pipeline Spatial Model */}
+      <IntelligenceTransform
+        mode={transformMode}
+        activeIndex={activeIndex}
+        progressRef={progressRef}
+        replayNonce={replayNonce}
+        onAutoplayAdvance={handleAutoplayAdvance}
+        onSelectStage={selectStage}
+        onReplay={handleReplay}
+      />
 
       {/* Connected Stage SVG Rail & Travelling Light Comet */}
       <div className="hidden md:block mb-1 px-6" aria-hidden="true">
         <svg className="w-full h-5 overflow-visible rtl:-scale-x-100" viewBox="0 0 800 20" preserveAspectRatio="none">
           <defs>
             <linearGradient id="df-rail-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="var(--purple-soft)" />
-              <stop offset="52%" stopColor="var(--blue-hi)" />
+              <stop offset="0%" stopColor="var(--pink-hi)" />
+              <stop offset="52%" stopColor="var(--pink)" />
               <stop offset="100%" stopColor="var(--white)" />
             </linearGradient>
           </defs>
@@ -337,7 +325,7 @@ export function IntelligenceFramework() {
                 cy="10"
                 r={isCurr ? 5 : 3.5}
                 fill={
-                  isCurr ? 'var(--purple)' : isPast ? 'var(--blue-hi)' : 'rgba(244,241,234,0.34)'
+                  isCurr ? 'var(--pink)' : isPast ? 'var(--pink-hi)' : 'rgba(244,244,246,0.34)'
                 }
                 fillOpacity={isCurr ? 1 : isPast ? 0.85 : 0.45}
               />
@@ -350,7 +338,7 @@ export function IntelligenceFramework() {
                 cx="172"
                 cy="10"
                 r={cometBurst ? 13 : 8}
-                fill="var(--purple-soft)"
+                fill="var(--pink-hi)"
                 fillOpacity={cometBurst ? 0.46 : 0.24}
                 style={{ transition: 'r 260ms ease, fill-opacity 260ms ease' }}
               />
@@ -385,9 +373,9 @@ export function IntelligenceFramework() {
               data-spotlight=""
               className={`group relative text-start p-4 sm:p-5 df-interactive df-glass-dark transition-[opacity,border-color,background-color] duration-[var(--dur-fast)] ease-[var(--ease-out)] ${
                 isActive
-                  ? 'border-[var(--purple)] bg-[rgba(179,79,255,0.14)] opacity-100'
+                  ? 'border-[var(--pink)] bg-[rgba(226,51,137,0.14)] opacity-100'
                   : isCompleted
-                    ? 'opacity-82 hover:opacity-100 border-[var(--eyebrow-blue)]/45'
+                    ? 'opacity-82 hover:opacity-100 border-[var(--border-dark-strong)]'
                     : 'opacity-55 hover:opacity-90'
               }`}
             >
@@ -395,9 +383,9 @@ export function IntelligenceFramework() {
                 <span
                   className={
                     isActive
-                      ? 'text-[var(--eyebrow-accent)]'
+                      ? 'text-[var(--pink-hi)]'
                       : isCompleted
-                        ? 'text-[var(--eyebrow-blue)]'
+                        ? 'text-[var(--on-dark-muted)]'
                         : 'text-[var(--on-dark-subtle)]'
                   }
                 >
@@ -408,7 +396,7 @@ export function IntelligenceFramework() {
                     isActive
                       ? 'df-gradient-accent'
                       : isCompleted
-                        ? 'bg-[var(--eyebrow-blue)]/75'
+                        ? 'bg-[var(--on-dark-muted)]/75'
                         : 'bg-[var(--on-dark-subtle)]/30'
                   }`}
                   aria-hidden="true"

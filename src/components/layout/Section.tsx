@@ -68,7 +68,7 @@ export const Section = forwardRef<HTMLElement, SectionProps>(function Section(
       ref={setRefs}
       data-reveal={revealVariant}
       {...rest}
-      className={`relative overflow-x-clip ${surfaceClass} ${
+      className={`relative isolate overflow-x-clip ${surfaceClass} ${
         compact ? 'py-[var(--section-py-compact)]' : 'py-[var(--section-py)]'
       } ${revealVariant ? `df-reveal ${isInView ? 'is-visible' : ''}` : ''} ${className}`}
     >

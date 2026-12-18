@@ -18,14 +18,14 @@ export const MOTION_CONFIG = {
     revealMinMs: 700,
     revealMaxMs: 1100,
     heroMs: 920,
-    themeTweenMs: 550,
+    themeTweenMs: 800,
     introMaxMs: 1450,
   },
 
   scrub: {
-    default: 0.75,
-    pin: 0.85,
-    parallax: 0.8,
+    default: 1,
+    pin: 1,
+    parallax: 1,
   },
 
   stagger: {
@@ -67,6 +67,12 @@ export const MOTION_CONFIG = {
     dprDesktopCap: 1.75,
     /** ±12° pointer parallax in radians */
     maxPointerParallaxRad: (12 * Math.PI) / 180,
+    pointerSpring: {
+      stiffness: 135,
+      damping: 19,
+      repulsionRadius: 0.85,
+      repulsionStrength: 0.44,
+    },
   },
 } as const;
 

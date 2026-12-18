@@ -41,7 +41,7 @@ export class ErrorBoundary extends Component<Props, State> {
               </Button>
               <a
                 href="/"
-                className="inline-flex min-h-[44px] items-center rounded-[11px] px-5 py-2.5 text-sm font-semibold text-[var(--white)] border border-[var(--border-dark-strong)] hover:border-[var(--purple-soft)]"
+                className="inline-flex min-h-[44px] items-center rounded-[11px] px-5 py-2.5 text-sm font-semibold text-[var(--white)] border border-[var(--border-dark-strong)] hover:border-[var(--pink)]"
               >
                 Return Home
               </a>

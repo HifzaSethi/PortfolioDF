@@ -15,8 +15,8 @@ const LazyChatWidget = lazy(() => import('../components/chat/ChatWidget'));
 const LazyLiquidCursor = lazy(() =>
   import('../components/effects/LiquidCursor').then((m) => ({ default: m.LiquidCursor }))
 );
-const LazyGlobalFieldBackdrop = lazy(
-  () => import('../components/three/DfHeroFieldBackdrop')
+const LazyGlobalScene = lazy(
+  () => import('../components/three/GlobalScene')
 );
 
 interface LayoutProps {
@@ -63,7 +63,7 @@ export function Layout({ children }: LayoutProps) {
     <div className="relative flex min-h-screen flex-col df-surface-page text-[var(--text-primary)]">
       {!isAdmin && (
         <Suspense fallback={null}>
-          <LazyGlobalFieldBackdrop placement="global" />
+          <LazyGlobalScene />
         </Suspense>
       )}
       <div className="relative z-10 flex min-h-screen flex-col">
