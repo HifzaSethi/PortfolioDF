@@ -97,6 +97,11 @@ export default function ServicesPage() {
             const totalCards = cardRefs.current.length;
             if (totalCards > 1) {
               const activeFloat = self.progress * (totalCards - 1);
+              window.dispatchEvent(
+                new CustomEvent('df:select-service', {
+                  detail: { index: Math.round(activeFloat) },
+                })
+              );
               cardRefs.current.forEach((card, i) => {
                 if (!card) return;
                 const d = Math.min(1.5, Math.abs(i - activeFloat));
@@ -278,6 +283,12 @@ export default function ServicesPage() {
                 <article
                   ref={(el) => {
                     cardRefs.current[orderedPractices.length] = el;
+                  }}
+                  onMouseEnter={() => {
+                    window.dispatchEvent(new CustomEvent('df:select-service', { detail: { index: orderedPractices.length } }));
+                  }}
+                  onFocus={() => {
+                    window.dispatchEvent(new CustomEvent('df:select-service', { detail: { index: orderedPractices.length } }));
                   }}
                   className="w-[410px] shrink-0 flex flex-col justify-between rounded-[28px] df-mesh border border-[var(--pink)]/50 p-8 text-[var(--white)]"
                 >

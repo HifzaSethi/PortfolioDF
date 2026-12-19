@@ -138,7 +138,17 @@ export default function HospitalityPage() {
                   data-gsap-item=""
                   aria-selected={selected}
                   data-spotlight=""
-                  onClick={() => setActiveDimensionId(dim.id)}
+                  onClick={() => {
+                    setActiveDimensionId(dim.id);
+                    const dimIdx = hospitalityDimensions.findIndex((d) => d.id === dim.id);
+                    if (dimIdx >= 0 && typeof window !== 'undefined') {
+                      window.dispatchEvent(
+                        new CustomEvent('df:select-hospitality-node', {
+                          detail: { dimension: dimIdx, index: dimIdx * 3 },
+                        })
+                      );
+                    }
+                  }}
                   className={`rounded-[12px] p-4 sm:p-5 text-start border min-h-[76px] df-interactive cursor-pointer ${
                     selected
                       ? 'bg-[var(--bg-card-active)] text-[var(--text-on-card-active)] border-[var(--pink)]'

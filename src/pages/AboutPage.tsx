@@ -244,16 +244,12 @@ export default function AboutPage() {
             ))}
           </div>
 
-          <div className="rounded-[28px] border border-[rgba(255,255,255,0.08)] bg-transparent overflow-hidden grid lg:grid-cols-12 lg:items-center">
+          <div className="grid lg:grid-cols-12 lg:items-center gap-6">
             <div
               data-scene-anchor="the-dot"
-              className="lg:col-span-5 flex h-[240px] sm:h-[300px] w-full items-center justify-center border-b lg:border-b-0 lg:border-e border-[rgba(255,255,255,0.08)] bg-transparent"
-            >
-              <div className="flex items-center gap-4 md:hidden">
-                <Logo variant="icon" theme="dark" size="md" />
-              </div>
-            </div>
-            <div data-gsap="body" className="lg:col-span-7 bg-[#14141B]/90 p-6 sm:p-12 space-y-4">
+              className="lg:col-span-5 flex h-[220px] sm:h-[290px] w-full items-center justify-center bg-transparent"
+            />
+            <div data-gsap="body" className="lg:col-span-7 border-t border-[var(--border-dark-strong)] bg-[#14141B]/85 p-6 sm:p-10 space-y-4">
               <div className="flex items-center gap-3">
                 <Logo variant="icon" theme="dark" size="sm" />
                 <span className="df-eyebrow df-eyebrow-dark">

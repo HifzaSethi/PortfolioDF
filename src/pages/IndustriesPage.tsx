@@ -97,6 +97,10 @@ export default function IndustriesPage() {
   const hasActiveMedia = Boolean(activeCmsSrc);
 
   const selectVisualIndustry = (id: string, announce = false) => {
+    const idx = industries.findIndex((i) => i.id === id);
+    if (idx >= 0 && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('df:select-industry', { detail: { index: idx } }));
+    }
     if (id !== hoveredId) {
       setHoveredId(id);
     }
@@ -238,10 +242,10 @@ export default function IndustriesPage() {
                       0{activeIndex + 1} / 0{industries.length}
                     </span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                  <h2 className="df-industry-swap text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
                     {activeIndustry.name}
                   </h2>
-                  <p className="text-base leading-relaxed text-[var(--text-muted)]">
+                  <p className="df-industry-swap [animation-delay:45ms] text-base leading-relaxed text-[var(--text-muted)]">
                     {activeIndustry.approachNote}
                   </p>
                   <div className="pt-2">

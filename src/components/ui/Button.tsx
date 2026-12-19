@@ -9,13 +9,13 @@ export type ButtonVariant = 'primary' | 'gradient' | 'secondary' | 'ghost' | 'on
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   // Primary CTA: Hero Magenta (#E23389) fill with Near-black (#07070A) ink
   primary:
-    'df-btn-primary bg-[var(--pink)] text-[#07070A] border border-[var(--pink)] hover:bg-[var(--pink-hi)] hover:border-[var(--pink-hi)] hover:shadow-[var(--shadow-lift)]',
+    'df-btn-primary bg-[var(--pink)] text-[#07070A] border border-[var(--pink)] hover:bg-[var(--pink-hi)] hover:border-[var(--pink-hi)]',
   gradient:
-    'df-btn-primary bg-[var(--pink)] text-[#07070A] border border-[var(--pink)] hover:bg-[var(--pink-hi)] hover:border-[var(--pink-hi)] hover:shadow-[var(--shadow-lift)]',
+    'df-btn-primary bg-[var(--pink)] text-[#07070A] border border-[var(--pink)] hover:bg-[var(--pink-hi)] hover:border-[var(--pink-hi)]',
   secondary:
     'df-btn-secondary bg-transparent text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-[var(--pink)] hover:text-[var(--text-primary)]',
   ghost:
-    'bg-transparent text-current border border-transparent hover:text-[var(--link-accent)]',
+    'df-btn-ghost bg-transparent text-current border border-transparent hover:text-[var(--link-accent)]',
   'on-dark':
     'df-btn-primary bg-[var(--pink)] text-[#07070A] border border-[var(--pink)] hover:bg-[var(--pink-hi)] hover:border-[var(--pink-hi)]',
 };
@@ -29,9 +29,14 @@ function resolveDisplayClass(className: string): string {
   return DISPLAY_OVERRIDE_RE.test(className) ? '' : 'inline-flex';
 }
 
-const MAX_BTN_TILT_DEG = 3;
+const MAX_BTN_TILT_DEG = 3.2;
+const MAX_BTN_TILT_SECONDARY_DEG = 2.0;
 
-function useButtonTilt<T extends HTMLElement>(enabled: boolean) {
+/**
+ * Tracks fine-pointer coordinates for subtle 3D perspective tilt + specular light sheen.
+ * Cleans up inline CSS vars on leave/blur so resting buttons stay sharp and flat.
+ */
+function useButtonSurface<T extends HTMLElement>(enabled: boolean, maxTiltDeg: number) {
   const ref = useRef<T | null>(null);
   const reducedMotion = useReducedMotion();
 
@@ -40,8 +45,11 @@ function useButtonTilt<T extends HTMLElement>(enabled: boolean) {
     if (!el) return;
 
     const reset = () => {
+      el.removeAttribute('data-btn-hover');
       el.style.removeProperty('--btn-rx');
       el.style.removeProperty('--btn-ry');
+      el.style.removeProperty('--btn-gx');
+      el.style.removeProperty('--btn-gy');
     };
 
     if (
@@ -64,10 +72,13 @@ function useButtonTilt<T extends HTMLElement>(enabled: boolean) {
       if (rect.width <= 0 || rect.height <= 0) return;
       const px = Math.max(0, Math.min(1, (lastX - rect.left) / rect.width));
       const py = Math.max(0, Math.min(1, (lastY - rect.top) / rect.height));
-      const ry = (px - 0.5) * 2 * MAX_BTN_TILT_DEG;
-      const rx = (0.5 - py) * 2 * MAX_BTN_TILT_DEG;
+      const ry = (px - 0.5) * 2 * maxTiltDeg;
+      const rx = (0.5 - py) * 2 * maxTiltDeg;
+      el.dataset.btnHover = 'true';
       el.style.setProperty('--btn-rx', `${rx.toFixed(2)}deg`);
       el.style.setProperty('--btn-ry', `${ry.toFixed(2)}deg`);
+      el.style.setProperty('--btn-gx', `${(px * 100).toFixed(1)}%`);
+      el.style.setProperty('--btn-gy', `${(py * 100).toFixed(1)}%`);
     };
 
     const onMove = (e: PointerEvent) => {
@@ -98,7 +109,7 @@ function useButtonTilt<T extends HTMLElement>(enabled: boolean) {
       el.removeEventListener('blur', onLeave);
       reset();
     };
-  }, [enabled, reducedMotion]);
+  }, [enabled, maxTiltDeg, reducedMotion]);
 
   return ref;
 }
@@ -124,7 +135,9 @@ export function Button({
   ...props
 }: ButtonProps) {
   const isPrimaryVariant = variant === 'primary' || variant === 'gradient' || variant === 'on-dark';
-  const tiltRef = useButtonTilt<HTMLButtonElement>(isPrimaryVariant && !skewed);
+  const hasSurfaceMotion = variant !== 'ghost' && !skewed;
+  const maxTilt = isPrimaryVariant ? MAX_BTN_TILT_DEG : MAX_BTN_TILT_SECONDARY_DEG;
+  const tiltRef = useButtonSurface<HTMLButtonElement>(hasSurfaceMotion, maxTilt);
   const magneticRef = useMagnetic<HTMLSpanElement>(magnetic);
   const displayClass = resolveDisplayClass(className);
   const isSlanted = skewed && isPrimaryVariant;
@@ -138,6 +151,7 @@ export function Button({
       className={`${BASE_CLASSES} ${displayClass} ${VARIANT_CLASSES[variant]} ${isSlanted ? 'df-slant-block' : ''} ${className}`}
       {...props}
     >
+      {hasSurfaceMotion && <span aria-hidden="true" className="df-btn-spotlight" />}
       <span
         className={`relative z-10 inline-flex items-center justify-center gap-2.5 ${isSlanted ? 'df-unslant' : ''}`}
       >
@@ -181,7 +195,9 @@ export function LinkButton({
 }: LinkButtonProps) {
   const { localePath } = useLanguage();
   const isPrimaryVariant = variant === 'primary' || variant === 'gradient' || variant === 'on-dark';
-  const tiltRef = useButtonTilt<HTMLAnchorElement>(isPrimaryVariant && !skewed);
+  const hasSurfaceMotion = variant !== 'ghost' && !skewed;
+  const maxTilt = isPrimaryVariant ? MAX_BTN_TILT_DEG : MAX_BTN_TILT_SECONDARY_DEG;
+  const tiltRef = useButtonSurface<HTMLAnchorElement>(hasSurfaceMotion, maxTilt);
   const magneticRef = useMagnetic<HTMLSpanElement>(magnetic);
   const displayClass = resolveDisplayClass(className);
   const isSlanted = skewed && isPrimaryVariant;
@@ -196,6 +212,7 @@ export function LinkButton({
       className={`${BASE_CLASSES} ${displayClass} ${VARIANT_CLASSES[variant]} ${isSlanted ? 'df-slant-block' : ''} ${className}`}
       {...props}
     >
+      {hasSurfaceMotion && <span aria-hidden="true" className="df-btn-spotlight" />}
       <span
         className={`relative z-10 inline-flex items-center justify-center gap-2.5 ${isSlanted ? 'df-unslant' : ''}`}
       >

@@ -20,7 +20,6 @@ import { APPROVED_CASE_STUDIES, APPROVED_CLIENT_LOGOS } from '../data/proof';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useProjectPlate } from '../hooks/useProjectPlate';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { useTheme } from '../hooks/useTheme';
 import { useLocalizedData } from '../i18n/data.ar';
 import { useLanguage, useT } from '../i18n/useLanguage';
 import { usePageChoreography } from '../lib/motion';
@@ -34,7 +33,6 @@ const SignalAlignmentModel = lazy(() =>
 export default function HomePage() {
   usePageMeta('/');
   const { localePath } = useLanguage();
-  const { theme } = useTheme();
   const t = useT();
   const {
     isAr,
@@ -189,7 +187,9 @@ export default function HomePage() {
           }
 
           tl.call(() => {
-            if (!disposed) setHeroUnderlineDrawn(true);
+            if (!disposed) {
+              setHeroUnderlineDrawn(true);
+            }
           }, [], 0.42);
 
           const tailTargets = [leadEl, ctaEl].filter((el): el is HTMLElement => Boolean(el));
@@ -423,103 +423,87 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right Architectural Studio Stage: Transparent Viewport Window over GlobalScene + Solid Ledger */}
-            <div className="lg:col-span-5">
-              <div className="relative overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-transparent shadow-[var(--shadow-card)]">
-                {/* Unobstructed Transparent Aperture aligned with GlobalScene Hero Monolith */}
-                <div
-                  data-scene-anchor="hero"
-                  aria-label={
-                    isAr ? 'مجسم Digital Field ثلاثي الأبعاد' : 'Digital Field 3D studio stage'
-                  }
-                  className="relative flex h-[220px] sm:h-[320px] w-full items-center justify-center border-b border-[var(--border-subtle)] bg-transparent"
-                >
-                  {/* Static architectural badge shown on mobile (<768px) or reduced-motion where WebGL is disabled */}
-                  <div className="flex items-center gap-4 md:hidden">
-                    <Logo
-                      variant="icon"
-                      theme={theme === 'day' ? 'light' : 'dark'}
-                      size="lg"
-                    />
-                    <TridiMark
-                      size={28}
-                      tone={theme === 'day' ? 'light' : 'dark'}
-                      className="opacity-75"
-                    />
-                  </div>
+            {/* Right Column: Unobstructed Full-Bleed Space over HomeScene + Open Pipeline Ledger */}
+            <div className="lg:col-span-5 flex flex-col justify-end gap-6">
+              {/* Open Full-Bleed Breathing Space letting the exploded 3D ecosystem extend freely */}
+              <div
+                data-scene-anchor="hero"
+                aria-label={
+                  isAr ? 'مجسم Digital Field ثلاثي الأبعاد' : 'Digital Field 3D studio stage'
+                }
+                className="relative flex h-[220px] sm:h-[290px] w-full items-center justify-center bg-transparent"
+              />
+
+              {/* Crisp Editorial Pipeline Ledger sitting cleanly over the full-bleed world */}
+              <div className="relative z-10 border-t border-[var(--border-strong)] bg-[var(--bg-elevated)]/88 p-5 sm:p-7 space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="df-eyebrow text-[var(--text-primary)]">
+                    {isAr
+                      ? 'البيانات ← السياق ← الذكاء ← الإجراء'
+                      : 'Data → Context → Intelligence → Action'}
+                  </p>
+                  <TridiMark size={20} tone="auto" className="opacity-70 shrink-0" />
                 </div>
 
-                {/* Crisp Solid-Surface Pipeline Ledger below 3D Stage */}
-                <div className="relative z-10 bg-[var(--bg-elevated)]/92 p-6 sm:p-8 space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="df-eyebrow text-[var(--text-primary)]">
-                      {isAr
-                        ? 'البيانات ← السياق ← الذكاء ← الإجراء'
-                        : 'Data → Context → Intelligence → Action'}
-                    </p>
-                    <TridiMark size={20} tone="auto" className="opacity-70 shrink-0" />
-                  </div>
-
-                  <ol
-                    onMouseLeave={() => setHoveredHeroPose(null)}
-                    className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]"
-                  >
-                    {intelligenceStages.map((stage, idx) => {
-                      const isStageHighlighted = idx === activeHeroPose;
-                      return (
-                        <li key={stage.id}>
-                          <Link
-                            to={localePath('/services/intelligence')}
-                            onMouseEnter={() => setHoveredHeroPose(idx)}
-                            onFocus={() => setHoveredHeroPose(idx)}
-                            onBlur={() => setHoveredHeroPose(null)}
-                            className={`group flex min-h-[48px] flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 py-2.5 px-2 -mx-2 rounded-[10px] text-sm transition-[color,background-color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] ${
-                              isStageHighlighted
-                                ? 'bg-[var(--bg-page)]/70 text-[var(--link-accent)]'
-                                : 'hover:text-[var(--link-accent)]'
-                            }`}
-                          >
-                            <div className="flex items-baseline gap-3 min-w-0 shrink-0">
-                              <span
-                                className={`text-xs font-semibold tabular-nums transition-colors duration-[var(--dur-fast)] ${
-                                  isStageHighlighted
-                                    ? 'text-[var(--pink)]'
-                                    : 'text-[var(--text-subtle)]'
-                                }`}
-                              >
-                                0{idx + 1}
-                              </span>
-                              <span
-                                className={`font-bold transition-colors duration-[var(--dur-fast)] ${
-                                  isStageHighlighted
-                                    ? 'text-[var(--link-accent)]'
-                                    : 'text-[var(--text-primary)] group-hover:text-[var(--link-accent)]'
-                                }`}
-                              >
-                                {stage.label}
-                              </span>
-                            </div>
-                            <span className="text-xs text-[var(--text-muted)] text-start sm:text-end sm:truncate ps-7 sm:ps-0">
-                              {stage.question}
+                <ol
+                  onMouseLeave={() => setHoveredHeroPose(null)}
+                  className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]"
+                >
+                  {intelligenceStages.map((stage, idx) => {
+                    const isStageHighlighted = idx === activeHeroPose;
+                    return (
+                      <li key={stage.id}>
+                        <Link
+                          to={localePath('/services/intelligence')}
+                          onMouseEnter={() => setHoveredHeroPose(idx)}
+                          onFocus={() => setHoveredHeroPose(idx)}
+                          onBlur={() => setHoveredHeroPose(null)}
+                          className={`group flex min-h-[46px] flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 py-2 px-2 -mx-2 text-sm transition-[color,background-color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] ${
+                            isStageHighlighted
+                              ? 'bg-[var(--bg-page)]/70 text-[var(--link-accent)]'
+                              : 'hover:text-[var(--link-accent)]'
+                          }`}
+                        >
+                          <div className="flex items-baseline gap-3 min-w-0 shrink-0">
+                            <span
+                              className={`text-xs font-semibold tabular-nums transition-colors duration-[var(--dur-fast)] ${
+                                isStageHighlighted
+                                  ? 'text-[var(--pink)]'
+                                  : 'text-[var(--text-subtle)]'
+                              }`}
+                            >
+                              0{idx + 1}
                             </span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ol>
+                            <span
+                              className={`font-bold transition-colors duration-[var(--dur-fast)] ${
+                                isStageHighlighted
+                                  ? 'text-[var(--link-accent)]'
+                                  : 'text-[var(--text-primary)] group-hover:text-[var(--link-accent)]'
+                              }`}
+                            >
+                              {stage.label}
+                            </span>
+                          </div>
+                          <span className="text-xs text-[var(--text-muted)] text-start sm:text-end sm:truncate ps-7 sm:ps-0">
+                            {stage.question}
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ol>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
-                      {isAr ? 'دبي · الرياض' : 'Dubai · Riyadh'}
-                    </p>
-                    <Link
-                      to={localePath('/services')}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--link-accent)] df-link-sweep shrink-0"
-                    >
-                      <span>{t.common.allPractices}</span>
-                      <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 rtl:rotate-180" />
-                    </Link>
-                  </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
+                    {isAr ? 'دبي · الرياض' : 'Dubai · Riyadh'}
+                  </p>
+                  <Link
+                    to={localePath('/services')}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--link-accent)] df-link-sweep shrink-0"
+                  >
+                    <span>{t.common.allPractices}</span>
+                    <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 rtl:rotate-180" />
+                  </Link>
                 </div>
               </div>
             </div>

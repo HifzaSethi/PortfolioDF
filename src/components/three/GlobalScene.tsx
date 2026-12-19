@@ -15,21 +15,9 @@ export function GlobalScene() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<SceneController | null>(null);
 
-  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
-  );
   const [fallbackActive, setFallbackActive] = useState<boolean>(() => isLowPowerDevice());
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const onResize = () => {
-      setIsDesktopViewport(window.innerWidth >= 768);
-    };
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-
-  const enableWebGL = isDesktopViewport && !reducedMotion && !fallbackActive;
+  const enableWebGL = !reducedMotion && !fallbackActive;
 
   useEffect(() => {
     const mountEl = mountRef.current;

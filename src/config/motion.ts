@@ -120,3 +120,227 @@ export const HERO_STAGE_POSES: readonly HeroStagePose[] = [
     dotEmissiveBoost: 0.42,
   },
 ] as const;
+
+export type HeadlineMotionStyle =
+  | 'mask-rise'
+  | 'depth-perspective'
+  | 'rail-slide'
+  | 'tracking-resolve'
+  | 'env-crossfade'
+  | 'cinema-unveil'
+  | 'optical-focus'
+  | 'louver-wipe'
+  | 'strata-stack'
+  | 'loop-settle'
+  | 'chassis-lock'
+  | 'horizon-calm';
+
+export type RouteAccentTone = 'magenta' | 'blue' | 'platinum';
+
+export interface RouteMotionProfile {
+  headlineStyle: HeadlineMotionStyle;
+  /** Seconds for headline reveal */
+  durationSec: number;
+  /** Seconds between lines / staggered children */
+  staggerSec: number;
+  ease: string;
+  distanceY: number;
+  distanceX: number;
+  perspectivePx: number;
+  /** Accent tint for button spotlight sheen & cinematic route sweep */
+  accentTone: RouteAccentTone;
+  sweepColor: string;
+  buttonGlow: string;
+  /** Brief one-line cue emitted into CSS variable for micro-interaction coherence */
+  buttonShiftPx: number;
+}
+
+export const ROUTE_MOTION_PROFILES: Record<string, RouteMotionProfile> = {
+  home: {
+    headlineStyle: 'mask-rise',
+    durationSec: 0.9,
+    staggerSec: 0.06,
+    ease: 'power3.out',
+    distanceY: 22,
+    distanceX: 0,
+    perspectivePx: 1000,
+    accentTone: 'magenta',
+    sweepColor: 'rgba(226, 51, 137, 0.22)',
+    buttonGlow: 'rgba(226, 51, 137, 0.34)',
+    buttonShiftPx: 3,
+  },
+  about: {
+    headlineStyle: 'depth-perspective',
+    durationSec: 0.96,
+    staggerSec: 0.075,
+    ease: 'power3.out',
+    distanceY: 20,
+    distanceX: 0,
+    perspectivePx: 1100,
+    accentTone: 'platinum',
+    sweepColor: 'rgba(236, 86, 160, 0.16)',
+    buttonGlow: 'rgba(226, 51, 137, 0.26)',
+    buttonShiftPx: 3,
+  },
+  services: {
+    headlineStyle: 'rail-slide',
+    durationSec: 0.78,
+    staggerSec: 0.055,
+    ease: 'power3.out',
+    distanceY: 12,
+    distanceX: 28,
+    perspectivePx: 1000,
+    accentTone: 'blue',
+    sweepColor: 'rgba(0, 87, 255, 0.2)',
+    buttonGlow: 'rgba(0, 87, 255, 0.32)',
+    buttonShiftPx: 4,
+  },
+  intelligence: {
+    headlineStyle: 'optical-focus',
+    durationSec: 0.88,
+    staggerSec: 0.06,
+    ease: 'power3.out',
+    distanceY: 14,
+    distanceX: 0,
+    perspectivePx: 1050,
+    accentTone: 'blue',
+    sweepColor: 'rgba(41, 112, 255, 0.22)',
+    buttonGlow: 'rgba(41, 112, 255, 0.34)',
+    buttonShiftPx: 3,
+  },
+  'performance-marketing': {
+    headlineStyle: 'louver-wipe',
+    durationSec: 0.74,
+    staggerSec: 0.05,
+    ease: 'power4.out',
+    distanceY: 16,
+    distanceX: 16,
+    perspectivePx: 950,
+    accentTone: 'magenta',
+    sweepColor: 'rgba(226, 51, 137, 0.24)',
+    buttonGlow: 'rgba(226, 51, 137, 0.36)',
+    buttonShiftPx: 4,
+  },
+  'search-intelligence': {
+    headlineStyle: 'strata-stack',
+    durationSec: 0.82,
+    staggerSec: 0.065,
+    ease: 'power3.out',
+    distanceY: 26,
+    distanceX: 0,
+    perspectivePx: 1000,
+    accentTone: 'blue',
+    sweepColor: 'rgba(0, 87, 255, 0.19)',
+    buttonGlow: 'rgba(0, 87, 255, 0.3)',
+    buttonShiftPx: 3,
+  },
+  'growth-marketing': {
+    headlineStyle: 'loop-settle',
+    durationSec: 0.84,
+    staggerSec: 0.055,
+    ease: 'power3.out',
+    distanceY: 18,
+    distanceX: 12,
+    perspectivePx: 1000,
+    accentTone: 'magenta',
+    sweepColor: 'rgba(236, 86, 160, 0.21)',
+    buttonGlow: 'rgba(226, 51, 137, 0.32)',
+    buttonShiftPx: 4,
+  },
+  'digital-transformation': {
+    headlineStyle: 'chassis-lock',
+    durationSec: 0.76,
+    staggerSec: 0.05,
+    ease: 'power3.out',
+    distanceY: 14,
+    distanceX: 14,
+    perspectivePx: 1100,
+    accentTone: 'blue',
+    sweepColor: 'rgba(0, 87, 255, 0.22)',
+    buttonGlow: 'rgba(41, 112, 255, 0.32)',
+    buttonShiftPx: 3,
+  },
+  studio: {
+    headlineStyle: 'tracking-resolve',
+    durationSec: 0.94,
+    staggerSec: 0.07,
+    ease: 'power3.out',
+    distanceY: 16,
+    distanceX: 0,
+    perspectivePx: 1000,
+    accentTone: 'magenta',
+    sweepColor: 'rgba(226, 51, 137, 0.2)',
+    buttonGlow: 'rgba(226, 51, 137, 0.36)',
+    buttonShiftPx: 3,
+  },
+  industries: {
+    headlineStyle: 'env-crossfade',
+    durationSec: 0.8,
+    staggerSec: 0.055,
+    ease: 'power3.out',
+    distanceY: 18,
+    distanceX: 0,
+    perspectivePx: 1000,
+    accentTone: 'platinum',
+    sweepColor: 'rgba(255, 255, 255, 0.14)',
+    buttonGlow: 'rgba(226, 51, 137, 0.28)',
+    buttonShiftPx: 3,
+  },
+  hospitality: {
+    headlineStyle: 'cinema-unveil',
+    durationSec: 1.08,
+    staggerSec: 0.09,
+    ease: 'power2.out',
+    distanceY: 14,
+    distanceX: 0,
+    perspectivePx: 1200,
+    accentTone: 'magenta',
+    sweepColor: 'rgba(236, 86, 160, 0.18)',
+    buttonGlow: 'rgba(236, 86, 160, 0.28)',
+    buttonShiftPx: 2,
+  },
+  contact: {
+    headlineStyle: 'horizon-calm',
+    durationSec: 0.78,
+    staggerSec: 0.055,
+    ease: 'power2.out',
+    distanceY: 12,
+    distanceX: 0,
+    perspectivePx: 1000,
+    accentTone: 'magenta',
+    sweepColor: 'rgba(226, 51, 137, 0.18)',
+    buttonGlow: 'rgba(226, 51, 137, 0.3)',
+    buttonShiftPx: 3,
+  },
+  legal: {
+    headlineStyle: 'horizon-calm',
+    durationSec: 0.65,
+    staggerSec: 0.04,
+    ease: 'power2.out',
+    distanceY: 10,
+    distanceX: 0,
+    perspectivePx: 900,
+    accentTone: 'platinum',
+    sweepColor: 'rgba(255, 255, 255, 0.1)',
+    buttonGlow: 'rgba(226, 51, 137, 0.22)',
+    buttonShiftPx: 2,
+  },
+  'not-found': {
+    headlineStyle: 'depth-perspective',
+    durationSec: 0.85,
+    staggerSec: 0.06,
+    ease: 'power3.out',
+    distanceY: 18,
+    distanceX: 0,
+    perspectivePx: 1000,
+    accentTone: 'magenta',
+    sweepColor: 'rgba(226, 51, 137, 0.18)',
+    buttonGlow: 'rgba(226, 51, 137, 0.3)',
+    buttonShiftPx: 3,
+  },
+};
+
+export function getRouteMotionProfile(sceneId: string): RouteMotionProfile {
+  return ROUTE_MOTION_PROFILES[sceneId] ?? ROUTE_MOTION_PROFILES.home;
+}
+

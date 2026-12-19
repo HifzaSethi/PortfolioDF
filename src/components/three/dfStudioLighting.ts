@@ -163,8 +163,6 @@ export function createDfStudioLighting(
     if (rightSoftbox) {
       rightSoftbox.intensity = nextIsDay ? 2.2 : 3.0;
     }
-
-    renderer.toneMappingExposure = nextIsDay ? 1.02 : 1.16;
   };
 
   const tweenTheme = (nextTheme: DfTheme, alpha: number) => {
@@ -204,12 +202,6 @@ export function createDfStudioLighting(
     if (rightSoftbox) {
       rightSoftbox.intensity = THREE.MathUtils.lerp(rightSoftbox.intensity, nextIsDay ? 2.2 : 3.0, a);
     }
-
-    renderer.toneMappingExposure = THREE.MathUtils.lerp(
-      renderer.toneMappingExposure,
-      nextIsDay ? 1.02 : 1.16,
-      a
-    );
   };
 
   const dispose = () => {
